@@ -14,8 +14,11 @@
 #include "cr/mod/registry.hpp"
 #endif
 
+#include <algorithm>
+#include <cctype>
 #include <fstream>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <system_error>
 #include <utility>
@@ -70,6 +73,42 @@ namespace cr::ui {
             if (!record || record->dir.empty())
                 return {};
             return record->dir / kModAssetDir / std::filesystem::path(std::u8string(file.begin(), file.end()));
+#else
+            (void) relPath;
+            return {};
+#endif
+        }
+
+        constexpr std::string_view kModFilePrefix = "mod/";
+
+#if PC_MOD
+        bool isImageFile(std::string_view file) {
+            const size_t dot = file.rfind('.');
+            if (dot == std::string_view::npos)
+                return false;
+            std::string extension(file.substr(dot));
+            std::transform(extension.begin(), extension.end(), extension.begin(),
+                           [](unsigned char letter) { return static_cast<char>(std::tolower(letter)); });
+            return extension == ".png" || extension == ".jpg" || extension == ".jpeg";
+        }
+#endif
+
+        std::filesystem::path modFilePath(std::string_view relPath) {
+#if PC_MOD
+            relPath.remove_prefix(kModFilePrefix.size());
+            const size_t slash = relPath.find('/');
+            if (slash == std::string_view::npos || slash == 0)
+                return {};
+
+            const std::string_view file = relPath.substr(slash + 1);
+            if (file.empty() || file.front() == '/' || file.find("..") != std::string_view::npos ||
+                file.find_first_of("\\:") != std::string_view::npos || !isImageFile(file))
+                return {};
+
+            const std::optional<mod::registry::Record> record = mod::registry::find(relPath.substr(0, slash));
+            if (!record || record->dir.empty())
+                return {};
+            return record->dir / std::filesystem::path(std::u8string(file.begin(), file.end()));
 #else
             (void) relPath;
             return {};
@@ -169,6 +208,8 @@ namespace cr::ui {
             return engineRoot_ / toPath(relPath);
         if (isPackPreview(relPath))
             return texpack::previewPath(packName(relPath));
+        if (relPath.starts_with(kModFilePrefix))
+            return modFilePath(relPath);
         if (std::filesystem::path modAsset = modAssetPath(relPath); !modAsset.empty())
             return modAsset;
         return relPath.empty() ? root_ : root_ / toPath(relPath);

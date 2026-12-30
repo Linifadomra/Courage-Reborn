@@ -1,5 +1,6 @@
 #include "cr/mod/api/j2d.hpp"
 #include "cr/mod/bmg.hpp"
+#include "cr/mod/api/dialog.hpp"
 
 #include "cr/mod/context.hpp"
 #include "cr/mod/lua_util.hpp"
@@ -188,6 +189,11 @@ bool applyStoredText(JMessage::TControl* ctrl, const std::string& text) {
     ctrl->pMessageText_current_ = stored;
     refreshProcessors(ctrl, stored);
     return true;
+}
+
+bool applyDialogLine(JMessage::TControl* ctrl, u32 msgId) {
+    const std::string* line = dialogText(msgId);
+    return line != nullptr && applyStoredText(ctrl, *line);
 }
 
 bool applyOverride(JMessage::TControl* ctrl, u32 key) {
@@ -383,6 +389,7 @@ void J2DManager::onSetMessageIndex(void *msgObjPtr, u32 msgId, u32 revoArg, int 
         t_activeCtrl = static_cast<JMessage::TControl*>(msgObj->mpCtrl);
     }
     if (setCtrl && t_activeCtrl) {
+        if (applyDialogLine(t_activeCtrl, msgId)) return;
         if (tryShopFlow(t_activeShopItem, msgId, t_activeCtrl)) return;
         if (!hasAnyOverrides()) return;
         syncFlowContext(msgId, revoArg);
@@ -403,6 +410,7 @@ void J2DManager::onSetMessageID(void *ctrlPtr, u32 msgId) {
     auto* ctrl = static_cast<JMessage::TControl*>(ctrlPtr);
     t_pendingMsgId = msgId;
     t_activeCtrl = ctrl;
+    if (applyDialogLine(ctrl, msgId)) return;
     if (tryShopFlow(t_activeShopItem, msgId, ctrl)) return;
     if (!hasAnyOverrides()) return;
     syncFlowContext(msgId, t_pendingRevoArg);
@@ -679,7 +687,10 @@ int openCourageJ2d(lua_State *L) {
 
     lua::setFunction(L, "mapIsVisitedRoom", [](lua_State* s) -> int {
         int roomNo = static_cast<int>(luaL_checkinteger(s, 1));
-        lua_pushboolean(s, dMapInfo_n::isVisitedRoom(roomNo));
+        dStage_FileList2_dt_c* fileList = dStage_roomControl_c::getFileList2(dComIfGp_roomControl_getStayNo());
+        const bool known = roomNo >= 0 && roomNo < 64 && fileList != nullptr &&
+                           reinterpret_cast<uintptr_t>(fileList) > 0x1000;
+        lua_pushboolean(s, known && dMapInfo_n::isVisitedRoom(roomNo));
         return 1;
     });
 

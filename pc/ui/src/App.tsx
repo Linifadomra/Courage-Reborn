@@ -12,8 +12,8 @@ export function App() {
   return (
     <UiScaleProvider>
       <MusicProvider>
-        <Router />
         <ModPopupHost />
+        <Router />
         <StartFailedToast />
         <GameToasts />
         <ModPanelHost />

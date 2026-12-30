@@ -178,6 +178,10 @@ namespace cr::ui {
             return false;
         }
 
+        bool isGameplayKey(const SDL_Event *ev) {
+            return ev->type == SDL_EVENT_KEY_DOWN && mod::keyMappedInPlay(ev->key.scancode);
+        }
+
         bool isScreenshotEvent(const SDL_Event *ev) {
             if (ev->type == SDL_EVENT_KEY_DOWN && !ev->key.repeat)
                 return ev->key.key == SDLK_F12;
@@ -265,6 +269,7 @@ namespace cr::ui {
             input.escape = isEscapeEvent(ev, toggleKey);
             input.confirm = isConfirmEvent(ev);
             input.capture = isCaptureInput(ev);
+            input.gameplayKey = isGameplayKey(ev);
             if (ev->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN)
                 input.buttonEvent = menuButtonEvent(ev->gbutton.button);
             else if (ev->type == SDL_EVENT_GAMEPAD_BUTTON_UP)
@@ -621,6 +626,8 @@ namespace cr::ui {
         if (input.escape) {
             if (booting || visible_)
                 pushEvent(R"({"type":"input/escape"})");
+            else if (input.gameplayKey)
+                return false;
             else
                 openMenu(kPauseScreen);
             return true;

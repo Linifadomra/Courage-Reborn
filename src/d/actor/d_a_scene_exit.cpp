@@ -9,6 +9,9 @@
 #include "d/d_com_inf_game.h"
 #include "d/actor/d_a_player.h"
 #include "m_Do/m_Do_mtx.h"
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/exits.hpp"
+#endif
 
 int daScex_c::checkWork() {
     if (getArg1() == 0xFF || getArg1() == 0 || getArg1() == 3) {
@@ -60,7 +63,11 @@ int daScex_c::execute() {
     daPy_py_c* player = daPy_getPlayerActorClass();
     cXyz spC;
 
+#if PLATFORM_PC && PC_MOD
+    if (checkWork() && !cr::mod::api::sceneExitHeld(getArg0())) {
+#else
     if (checkWork()) {
+#endif
         mDoMtx_multVec(mMatrix, &player->current.pos, &spC);
 
         if (spC.y >= 0.0f && spC.y <= scale.y && fabsf(spC.x) <= scale.x && fabsf(spC.z) <= scale.z) {

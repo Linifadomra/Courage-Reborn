@@ -607,6 +607,20 @@ namespace cr::mod::overrides {
         return std::make_shared<const std::vector<std::uint8_t>>(std::move(bytes));
     }
 
+    Bytes readModFile(const std::filesystem::path &path) {
+        std::lock_guard<std::mutex> lock(sMutex);
+        std::vector<std::uint8_t> bytes;
+        if (!readFile(path, bytes))
+            return {};
+        try {
+            bytes = toNative(pathString(path.filename()), std::move(bytes), path);
+        } catch (const std::exception &e) {
+            LOG_ERROR("mod file {} could not be converted: {}", pathString(path), e.what());
+            return {};
+        }
+        return std::make_shared<const std::vector<std::uint8_t>>(std::move(bytes));
+    }
+
     void invalidate() {
         sStale.store(true, std::memory_order_relaxed);
     }

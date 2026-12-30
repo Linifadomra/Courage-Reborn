@@ -17,6 +17,10 @@
 #include "delta_time.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 
 enum OC_ACTIONS {
     E_OC_ACTION_WAIT,
@@ -637,10 +641,29 @@ void daE_OC_c::offTgSph() {
 }
 
 void daE_OC_c::damage_check() {
+#if PLATFORM_PC && PC_MOD
+    const bool downed = mActionMode == E_OC_ACTION_BIG_DAMAGE && (mOcState == 5 || mOcState == 6)
+        && cr::mod::api::openWhileDown(this, field_0x6cc, field_0x6c0);
+    if (downed && field_0x6cc == 0) {
+        mSphs_cc[0].OnTgSetBit();
+        mSphs_cc[1].OnTgSetBit();
+    } else if (downed) {
+        offTgSph();
+    }
+#endif
     if (checkCutDownHitFlg()) {
         // Following needed to use r31 for debug asm:
         int unused;
         offCutDownHitFlg();
+#if PLATFORM_PC && PC_MOD
+        if (cr::mod::api::enemySurvivesFinisher(this)) {
+            setBck(0x17, 0, 5.0f, 1.0f);
+            mSound.startCreatureVoice(Z2SE_EN_OC_V_STAND, -1);
+            mOcState = 6;
+            offDownFlg();
+            return;
+        }
+#endif
         health = 0;
         setActionMode(E_OC_ACTION_DEATH, 1);
         offTgSph();
@@ -699,7 +722,11 @@ void daE_OC_c::damage_check() {
             field_0x6d6 = 0x1e;
         }
 
-        if (daPy_getPlayerActorClass()->getCutType() == daPy_py_c::CUT_TYPE_HEAD_JUMP) {
+        if (daPy_getPlayerActorClass()->getCutType() == daPy_py_c::CUT_TYPE_HEAD_JUMP
+#if PLATFORM_PC && PC_MOD
+            && !cr::mod::api::healthManaged(this)
+#endif
+        ) {
             health = 0;
         }
     } else if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_SHIELD_ATTACK)) {
@@ -712,17 +739,29 @@ void daE_OC_c::damage_check() {
         }
     } else if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_BOMB)) {
         my_val = 5;
+#if PLATFORM_PC && PC_MOD
+        if (!cr::mod::api::healthManaged(this))
+#endif
         health = 0;
     } else if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_IRON_BALL)) {
         my_val = 5;
+#if PLATFORM_PC && PC_MOD
+        if (!cr::mod::api::healthManaged(this)) {
+#endif
         if (dComIfGp_checkPlayerStatus0(0,0x400)) {
             S16_ADD(health, 140);
         } else {
             S16_ADD(health, 80);
         }
+#if PLATFORM_PC && PC_MOD
+        }
+#endif
     } else if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_BOOMERANG)) {
         my_val = 4;
     } else if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_40)) {
+#if PLATFORM_PC && PC_MOD
+        if (!cr::mod::api::healthManaged(this))
+#endif
         S16_ADD(health, 10);
     } else if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_SLINGSHOT)) {
         // This happens to work with MWCC since the member will only ever be initialized a pointer to a
@@ -732,11 +771,20 @@ void daE_OC_c::damage_check() {
 #else
         if (mName == "E_OC") {
 #endif
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyTakesHit(this, 5, "slingshot");
+#else
             S16_SUB(health, 5);
+#endif
             if (health < 0) {
                 health = 0;
                 mSound.startCollisionSE(0x40007,0x20);
                 dComIfGp_setHitMark(3, this, &my_vec_0, NULL, NULL, 0);
+#if PLATFORM_PC && PC_MOD
+                if (downed) {
+                    offDownFlg();
+                }
+#endif
                 setActionMode(E_OC_ACTION_BIG_DAMAGE, 0);
                 offTgSph();
                 mAtInfo.mHitDirection.y = fopAcM_searchPlayerAngleY(this);
@@ -755,6 +803,24 @@ void daE_OC_c::damage_check() {
     }
 
     cc_at_check(this, &mAtInfo);
+#if PLATFORM_PC && PC_MOD
+    if (downed && health >= 1) {
+        mSound.startCreatureVoice(Z2SE_EN_OC_V_DAMAGE, -1);
+        field_0x6c0 = 0;
+        return;
+    }
+    if (downed) {
+        attention_info.flags = 0;
+        offDownFlg();
+        if (mOcState == 5) {
+            setActionMode(E_OC_ACTION_DEATH, 1);
+        } else {
+            setActionMode(E_OC_ACTION_BIG_DAMAGE, 0);
+        }
+        offTgSph();
+        return;
+    }
+#endif
     if ( ((dCcD_GObjInf*)mAtInfo.mpCollider)->GetAtSpl() == 1
         && (!((dCcD_GObjInf*)mAtInfo.mpCollider)->ChkAtType(AT_TYPE_NORMAL_SWORD) || !daPy_py_c::checkWoodSwordEquip())
         && my_val < 5
@@ -762,7 +828,11 @@ void daE_OC_c::damage_check() {
         my_val = 5;
     }
 
-    if (health <= 1) {
+    if (health <= 1
+#if PLATFORM_PC && PC_MOD
+        && !cr::mod::api::enemyKeptAlive(this, mAtInfo)
+#endif
+    ) {
         attention_info.flags = 0;
         if (my_val < 5) {
             my_val = 5;
@@ -2170,6 +2240,11 @@ void daE_OC_c::checkFall() {
             || dComIfG_Bgsp().GetGroundCode(gnd_chk) == 10
             || dComIfG_Bgsp().GetGroundCode(gnd_chk) == 5) {
             if (field_0x69c > current.pos.y) {
+#if PLATFORM_PC && PC_MOD
+                if (health > 0) {
+                    cr::mod::api::enemyDefeated(this, "environment");
+                }
+#endif
                 setActionMode(E_OC_ACTION_FALL_DEAD, 0);
             }
         } else if (mActionMode != E_OC_ACTION_BIG_DAMAGE && (field_0x69c - 100.0f) > current.pos.y
@@ -2438,6 +2513,11 @@ void daE_OC_c::action() {
     field_0x6df = 0;
 
     if (mActionMode != E_OC_ACTION_WATER_DEATH && checkWaterSurface()) {
+#if PLATFORM_PC && PC_MOD
+        if (health > 0) {
+            cr::mod::api::enemyDefeated(this, "environment");
+        }
+#endif
         setActionMode(E_OC_ACTION_WATER_DEATH, 0);
     }
 

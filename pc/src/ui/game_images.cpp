@@ -1,6 +1,7 @@
 #include "cr/ui/game_images.hpp"
 
 #include "JSystem/JKernel/JKRExpHeap.h"
+#include "cr/ui/archive_textures.hpp"
 #include "cr/ui/item_icons.hpp"
 #include "cr/ui/layout_images.hpp"
 #include "m_Do/m_Do_ext.h"
@@ -22,6 +23,7 @@ namespace cr::ui::gameImages {
         constexpr Producer kProducers[] = {
             {layoutImages::kPrefix, layoutImages::build},
             {itemIcons::kPrefix, itemIcons::build},
+            {archiveTextures::kPrefix, archiveTextures::build},
         };
 
         std::mutex mutex;

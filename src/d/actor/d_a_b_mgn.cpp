@@ -13,6 +13,10 @@
 #include "m_Do/m_Do_graphic.h"
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 enum B_MGN_RES_FILE_ID {
     /* BCK */
     /* 0x06 */ BCK_MGN_APPROACH = 6,
@@ -1083,6 +1087,9 @@ void daB_MGN_c::damage_check() {
 
                 field_0xb07 = 0;
                 health = prev_hp;
+#if PLATFORM_PC && PC_MOD
+                cr::mod::api::enemyHitUndone(this, mAtInfo);
+#endif
                 mAtSph.OffAtSetBit();
 
                 if (cM_rnd() < 0.5f) {
@@ -2840,6 +2847,9 @@ void daB_MGN_c::executeDeath() {
         }
 
         Z2GetAudioMgr()->bgmStop(0x1E, 0);
+#if PLATFORM_PC && PC_MOD
+        cr::mod::api::enemyDefeated(this, "sword");
+#endif
 
         if (mSwBit != 0xFF) {
             dComIfGs_onSwitch(mSwBit, fopAcM_GetRoomNo(this));

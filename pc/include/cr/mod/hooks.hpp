@@ -75,6 +75,8 @@ namespace cr::mod::hooks {
     inline Hook<J3DModel*>                     modelCalc     = nullptr;
     inline Hook<mDoExt_bckAnm*, f32*>          bckEntry      = nullptr;
     inline Hook<fopAc_ac_c*>                   attachActorDraw   = nullptr;
+    inline Hook<>                              sceneDraw         = nullptr;
+    inline Hook<>                              sceneDraw2D       = nullptr;
     inline Hook<fopAc_ac_c*>                   animActorPreDraw  = nullptr;
     inline Hook<fopAc_ac_c*>                                    attnActorPostExec = nullptr;
     inline Hook<fopAc_ac_c*, fopAc_ac_c*, u32, u8, const cXyz*>       hit         = nullptr;

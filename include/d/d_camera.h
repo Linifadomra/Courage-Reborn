@@ -1386,7 +1386,10 @@ public:
     f32 mHdCamDead;
     f32 mHdCamHorseZoom;
     f32 mCamStyleElapsed;
+    f32 mMousePitch;
+    f32 mMouseDistance;
     bool hdCamGearStep(f32 i_values[5]);
+    bool mouseLookAllowed();
 #endif
 };  // Size: 0xB10
 

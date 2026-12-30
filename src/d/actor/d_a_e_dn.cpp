@@ -15,6 +15,10 @@
 #include "Z2AudioLib/Z2Instances.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_DN_HIO_c : public JORReflexible {
 public:
     daE_DN_HIO_c();
@@ -963,7 +967,11 @@ static void e_dn_wolfbite(e_dn_class* i_this) {
             anm_init(i_this, ANM_HANGED, 3.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
             i_this->mode = 1;
             i_this->sound.startCreatureVoice(Z2SE_EN_DN_V_DRAWBACK, -1);
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyTakesHit(actor, 10, "wolf");
+#else
             S16_SUB(actor->health, 10);
+#endif
             break;
 
         case 1:
@@ -983,7 +991,11 @@ static void e_dn_wolfbite(e_dn_class* i_this) {
             if (actor->health <= 0 || enemy->checkWolfBiteDamage()) {
                 enemy->offWolfBiteDamage();
                 anm_init(i_this, ANM_HANGED_DAMAGE, 2.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
+#if PLATFORM_PC && PC_MOD
+                cr::mod::api::enemyTakesHit(actor, 10, "wolf");
+#else
                 S16_SUB(actor->health, 10);
+#endif
                 if (actor->health <= 0) {
                     player->offWolfEnemyHangBite();
                     i_this->field_0x750 = (actor->shape_angle.y - 0x8000) - player->shape_angle.y;
@@ -1783,7 +1795,11 @@ static void e_dn_damage(e_dn_class* i_this) {
         actor->attention_info.flags = 0;
     }
 
+#if PLATFORM_PC && PC_MOD
+    if (daPy_py_c::checkNowWolf() != 0 && !enemy->checkCutDownHitFlg()) {
+#else
     if (daPy_py_c::checkNowWolf() != 0) {
+#endif
         if (i_this->field_0x6f3 == 0 && enemy->checkWolfDownStartFlg()) {
             if (i_this->timer[0] > 40) {
                 i_this->timer[0] = 90;
@@ -1808,6 +1824,11 @@ static void e_dn_damage(e_dn_class* i_this) {
         }
     } else if (enemy != NULL && enemy->checkCutDownHitFlg()) {
         enemy->offCutDownHitFlg();
+#if PLATFORM_PC && PC_MOD
+        if (cr::mod::api::enemySurvivesFinisher(actor)) {
+            i_this->timer[0] = 0;
+        } else {
+#endif
         i_this->mode = 3;
         actor->health = 0;
         i_this->timer[0] = 100;
@@ -1818,6 +1839,9 @@ static void e_dn_damage(e_dn_class* i_this) {
         i_this->death_flag = 1;
         daPy_getPlayerActorClass()->onEnemyDead();
         i_this->death_jnt_rot_counter = TREG_S(7) + 15;
+#if PLATFORM_PC && PC_MOD
+        }
+#endif
     }
 
     switch (i_this->mode) {
@@ -2070,6 +2094,12 @@ static void e_dn_damage(e_dn_class* i_this) {
             } else if (reachedThisTick(i_this->timer[1], 1.0f)) {
                 enemy->onWolfDownPullEndFlg();
                 enemy->offCutDownHitFlg();
+#if PLATFORM_PC && PC_MOD
+                if (cr::mod::api::enemySurvivesFinisher(actor)) {
+                    i_this->timer[0] = 0;
+                    break;
+                }
+#endif
                 actor->health = 0;
                 i_this->timer[0] = 1000;
                 i_this->timer[1] = 35;
@@ -2128,6 +2158,11 @@ static void e_dn_backdrop(e_dn_class* i_this) {
                 i_this->action = ACTION_DAMAGE;
                 i_this->mode = 0;
                 i_this->field_0x704 = 0.0f;
+#if PLATFORM_PC && PC_MOD
+                if (actor->health > 0) {
+                    cr::mod::api::enemyDefeated(actor, "environment");
+                }
+#endif
                 actor->health = 0;
             }
     }
@@ -2334,6 +2369,20 @@ static void damage_check(e_dn_class* i_this) {
 
     i_this->stts.Move();
 
+#if PLATFORM_PC && PC_MOD
+    if (i_this->action == ACTION_DAMAGE && (i_this->mode == 3 || i_this->mode == 20)) {
+        const cr::mod::api::DownedHit downedHit = cr::mod::api::downedHit(actor, i_this->cc_sph, 3, i_this->at_info, i_this->invulnerability_timer, i_this->timer[0]);
+        if (downedHit == cr::mod::api::DownedHit::Hurt) {
+            i_this->sound.startCreatureVoice(Z2SE_EN_DN_V_DAMAGE, -1);
+        } else if (downedHit == cr::mod::api::DownedHit::Killed && i_this->mode == 20) {
+            anm_init(i_this, i_this->anm_no == ANM_DIE_LEFT_UP ? ANM_DIE_LEFT : ANM_DIE_RIGHT, 8.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
+        }
+        if (downedHit != cr::mod::api::DownedHit::Closed) {
+            return;
+        }
+    }
+#endif
+
     if (i_this->invulnerability_timer == 0) {
         fopEn_enemy_c* enemy = (fopEn_enemy_c*)actor;
         dCcU_AtInfo atInfo;
@@ -2381,7 +2430,14 @@ static void damage_check(e_dn_class* i_this) {
                     }
 
                     i_this->learn |= i_this->at_info.mHitBit;
-                    if (i_this->at_info.mHitType == 16 || i_this->at_info.mpCollider->ChkAtType(AT_TYPE_HOOKSHOT)) {
+                    if ((i_this->at_info.mHitType == 16 || i_this->at_info.mpCollider->ChkAtType(AT_TYPE_HOOKSHOT))
+#if PLATFORM_PC && PC_MOD
+                        && !(cr::mod::api::healthManaged(actor) && actor->health <= 0)
+#endif
+                    ) {
+#if PLATFORM_PC && PC_MOD
+                        if (!cr::mod::api::healthManaged(actor))
+#endif
                         actor->health = oldHealth2;
                         i_this->action = ACTION_DRAWBACK;
                         i_this->mode = 0;
@@ -2548,6 +2604,11 @@ static void action(e_dn_class* i_this) {
         f32 fVar1 = i_this->field_0xa5c - dComIfG_Bgsp().GroundCross(&obj_gnd_chk);
         if (actor->current.pos.y < i_this->field_0xa5c && fVar1 > 100.0f) {
             OS_REPORT("DN YOGAN \n");
+#if PLATFORM_PC && PC_MOD
+            if (actor->health > 0) {
+                cr::mod::api::enemyDefeated(actor, "environment");
+            }
+#endif
             i_this->action = ACTION_WATER;
             if (dComIfG_Bgsp().GetPolyAtt0(spl_chk) == 6) {
                 i_this->mode = 1;
@@ -3065,6 +3126,11 @@ static int daE_DN_Execute(e_dn_class* i_this) {
                 i_this->field_0x724.x = -0x3000;
                 i_this->unk_timer_4 = 50 + DREG_S(2);
                 i_this->invulnerability_timer = 1000;
+#if PLATFORM_PC && PC_MOD
+                if (actor->health > 0) {
+                    cr::mod::api::enemyDefeated(actor, "environment");
+                }
+#endif
                 actor->health = 0;
             }
 
@@ -3262,6 +3328,12 @@ static int daE_DN_Execute(e_dn_class* i_this) {
     actor->attention_info.flags |= fopAc_AttnFlag_UNK_0x200000;
 
     if ((actor->current.pos.y - actor->home.pos.y) < -5000.0f) {
+#if PLATFORM_PC && PC_MOD
+        if (actor->health > 0) {
+            cr::mod::api::enemyDefeated(actor, "environment");
+            actor->health = 0;
+        }
+#endif
         fopAcM_delete(actor);
         OS_REPORT("DN NARAKU\n");
         int swBit = (fopAcM_GetParam(actor) & 0xFF000000) >> 24;
@@ -3275,6 +3347,11 @@ static int daE_DN_Execute(e_dn_class* i_this) {
     //  then the fan in the middle turns on.
     if (strcmp(dComIfGp_getStartStageName(), "D_MN07") == 0 && fopAcM_GetRoomNo(actor) == 8
         && actor->health != 0 && actor->current.pos.y <= -300.0f) {
+#if PLATFORM_PC && PC_MOD
+        if (actor->health > 0) {
+            cr::mod::api::enemyDefeated(actor, "environment");
+        }
+#endif
         i_this->action = ACTION_DAMAGE;
         i_this->mode = 0;
         i_this->field_0x704 = 0.0;

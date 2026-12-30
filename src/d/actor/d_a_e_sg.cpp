@@ -11,6 +11,10 @@
 #include "d/actor/d_a_obj_kbox.h"
 #include "d/actor/d_a_player.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 enum Action {
     /* 0x0 */ ACT_MOVE,
     /* 0x1 */ ACT_SEARCH,
@@ -821,7 +825,13 @@ static void damage_check(e_sg_class* i_this) {
                 i_this->mMode = MODE_IDLE;
                 i_this->speed.setall(0.0f);
 
-            } else {
+            } else
+#if PLATFORM_PC && PC_MOD
+            if (cr::mod::api::enemySurvivesTouch(i_this, i_this->mAtInfo, 20)) {
+                i_this->mInvincibilityTimer = 10;
+            } else
+#endif
+            {
                 i_this->mAction = ACT_DAMAGE;
                 i_this->mMode = MODE_IDLE;
                 i_this->mInvincibilityTimer = 1000;
@@ -829,7 +839,11 @@ static void damage_check(e_sg_class* i_this) {
                 i_this->mSound.startCreatureVoice(Z2SE_EN_SG_V_DEATH, -1);
             }
         }
-        if (i_this->health <= 1) {
+        if (i_this->health <= 1
+#if PLATFORM_PC && PC_MOD
+            && !cr::mod::api::managedAlive(i_this)
+#endif
+        ) {
             i_this->health = 0;
             i_this->mSph.SetTgHitMark(CcG_Tg_UNK_MARK_3);
         }

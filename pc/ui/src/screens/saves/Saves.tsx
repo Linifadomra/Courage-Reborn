@@ -97,7 +97,8 @@ export function Saves() {
 
     sound.click();
     setSlotIndex(index);
-    setView(ESavesView.Log);
+    if (opened && opened.missingMods.length > 0) showToast(`Needs mods: ${opened.missingMods.join(", ")}`, EToastTone.Warn);
+    else setView(ESavesView.Log);
   };
 
   const closeLog = (): void => {

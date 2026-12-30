@@ -27,6 +27,7 @@ namespace cr::ui {
         bool escape = false;
         bool confirm = false;
         bool capture = false;
+        bool gameplayKey = false;
         const char *buttonEvent = nullptr;
     };
 

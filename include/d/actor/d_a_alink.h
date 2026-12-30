@@ -1364,6 +1364,9 @@ public:
         /* 0x15D */ PROC_GLARE,
         /* 0x15E */ PROC_HORSE_CALL_WAIT,
         /* 0x15F */ PROC_QUAKE_WAIT,
+#if PLATFORM_PC && PC_MOD
+        PROC_MOD_ACTION,
+#endif
 
         PROC_MAX,
     };
@@ -2680,6 +2683,10 @@ public:
     int procBottleOpen();
     int procBottleSwingInit(fopAc_ac_c* i_catchActor, int);
     int procBottleSwing();
+#if PLATFORM_PC && PC_MOD
+    int procModActionInit();
+    int procModAction();
+#endif
     int procBottleGetInit(BOOL);
     int procBottleGet();
     BOOL checkWaterInKandelaarOffset(f32);

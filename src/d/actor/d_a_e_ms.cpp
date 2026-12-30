@@ -13,6 +13,10 @@
 #include "f_op/f_op_actor_enemy.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_MS_HIO_c : public JORReflexible {
 public:
     daE_MS_HIO_c();
@@ -530,6 +534,12 @@ static void e_ms_damage(e_ms_class* i_this) {
                 i_this->mMode = 0;
             }
             i_this->mSound.startCreatureSound(Z2SE_CM_BODYFALL_S, 0, -1);
+#if PLATFORM_PC && PC_MOD
+        } else if (i_this->speed.y <= 0.0f && i_this->mInWater && i_this->health > 0 &&
+                   cr::mod::api::healthManaged(i_this)) {
+            i_this->mAction = 1;
+            i_this->mMode = 0;
+#endif
         } else if (i_this->speed.y <= 0.0f && i_this->mInWater) {
             anm_init(i_this, 7, 3.0f, 0, 1.0f);
             sibuki_set(i_this);
@@ -597,7 +607,11 @@ static void damage_check(e_ms_class* i_this) {
             if (i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_HOOKSHOT) ||
                 i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_SLINGSHOT))
             {
+#if PLATFORM_PC && PC_MOD
+                cr::mod::api::enemySurvivesTouch(i_this, i_this->mAtInfo, 1);
+#else
                 i_this->health = 0;
+#endif
             }
 
             if (i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_UNK)) {
@@ -607,6 +621,9 @@ static void damage_check(e_ms_class* i_this) {
             }
 
             if (i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_WOLF_ATTACK) &&
+#if PLATFORM_PC && PC_MOD
+                !cr::mod::api::enemyKeptAlive(i_this, i_this->mAtInfo) &&
+#endif
                 player->onWolfEnemyCatch(i_this))
             {
                 i_this->mAction = 5;
@@ -620,6 +637,9 @@ static void damage_check(e_ms_class* i_this) {
             i_this->mMode = 0;
             i_this->current.angle.y = i_this->mAtInfo.mHitDirection.y;
             if (i_this->health != 0 && i_this->mAtInfo.mHitType == 0x10) {
+#if PLATFORM_PC && PC_MOD
+                if (!cr::mod::api::healthManaged(i_this))
+#endif
                 i_this->health = 1;
             } else {
                 i_this->mSound.startCreatureVoice(Z2SE_EN_MS_V_DEATH, -1);

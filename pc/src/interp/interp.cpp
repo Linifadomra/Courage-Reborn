@@ -64,6 +64,16 @@ unsigned ticksThisDraw() {
     return state().drawTicks;
 }
 
+bool drawnProjViewMtx(float (*pOut)[4]) {
+    State& rState = state();
+    if (!rState.camera.drawnValid) {
+        return false;
+    }
+
+    std::memcpy(pOut, rState.camera.drawnProjView, sizeof(Mtx44));
+    return true;
+}
+
 float drawAlpha() {
     State& rState = state();
     return rState.enabled.load(std::memory_order_relaxed) ? rState.drawAlpha : 1.0f;
@@ -120,6 +130,7 @@ void beginDraw(float alpha, bool ticked) {
     State& rState = state();
     rState.fx.scratch.clear();
     applyPendingEnable(rState);
+    rState.camera.drawnValid = false;
     const CameraState& rCamera = rState.camera.track;
     const bool cameraCut = rCamera.cut && rCamera.curTick == rState.tick;
     rState.drawAlpha = (rState.syncLastTick >= rState.tick || cameraCut) ? 1.0f : alpha;

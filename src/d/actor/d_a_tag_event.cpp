@@ -6,6 +6,10 @@
 #include "d/d_debug_viewer.h"
 #include "d/d_s_play.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/holds.hpp"
+#endif
+
 static fopAc_ac_c* daTag_getBk(u32 param_0) {
     return fopAcM_searchFromName("Bk", 0xF, param_0);
 }
@@ -232,6 +236,11 @@ int daTag_Event_c::actionHunt() {
     if (swbit != 0xFF && dComIfGs_isSwitch(swbit, fopAcM_GetRoomNo(this))) {
         setActio(ACTION_WAIT);
     } else if (arrivalTerms() && checkArea()) {
+#if PLATFORM_PC && PC_MOD
+        if (cr::mod::api::areaEventsHeld()) {
+            return 1;
+        }
+#endif
 #if DEBUG
         mEventIdx = dComIfGp_getEventManager().getEventIdx(this, getEventNo());
 #endif

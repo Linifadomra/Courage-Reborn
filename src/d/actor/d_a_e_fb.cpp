@@ -10,6 +10,10 @@
 #include "d/actor/d_a_obj_carry.h"
 #include "d/d_s_play.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 #if DEBUG
 #include "d/d_debug_viewer.h"
 #endif
@@ -196,6 +200,9 @@ void daE_FB_c::damage_check() {
     fopAc_ac_c* tg_hit_ac = NULL;
     fopAc_ac_c* player = dComIfGp_getPlayer(0);
     mStts.Move();
+#if PLATFORM_PC && PC_MOD
+    if (!cr::mod::api::healthManaged(this))
+#endif
     field_0x560 = health = 200;
     if (mSphere.ChkTgHit()) {
         mAtInfo.mpCollider = mSphere.GetTgHitObj();
@@ -210,8 +217,17 @@ void daE_FB_c::damage_check() {
                     field_0x68e = 3;
                 }
 
+#if PLATFORM_PC && PC_MOD
+                if (player == tg_hit_ac && cr::mod::api::healthManaged(this)) {
+                    field_0x68e = cr::mod::api::enemySurvivesKill(this, mAtInfo) ? 2 : 3;
+                }
+#endif
+
                 if (field_0x68e > 2) {
                     health = 0;
+#if PLATFORM_PC && PC_MOD
+                    cr::mod::api::enemyDefeated(this, "ballAndChain");
+#endif
                     dComIfGp_getVibration().StartShock(VIBMODE_S_POWER5, 0x1F, cXyz(0.0f, 1.0f, 0.0f));
                     fopAcM_OffStatus(this, 0);
                     attention_info.flags &= ~fopAc_AttnFlag_BATTLE_e;
@@ -248,8 +264,17 @@ void daE_FB_c::damage_check() {
                     field_0x68e = 3;
                 }
 
+#if PLATFORM_PC && PC_MOD
+                if (player == tg_hit_ac && cr::mod::api::healthManaged(this)) {
+                    field_0x68e = cr::mod::api::enemySurvivesKill(this, mAtInfo) ? 2 : 3;
+                }
+#endif
+
                 if (field_0x68e > 2) {
                     health = 0;
+#if PLATFORM_PC && PC_MOD
+                    cr::mod::api::enemyDefeated(this, "ballAndChain");
+#endif
                     dComIfGp_getVibration().StartShock(VIBMODE_S_POWER5, 0x1F, cXyz(0.0f, 1.0f, 0.0f));
                     fopAcM_OffStatus(this, 0);
                     attention_info.flags &= ~fopAc_AttnFlag_BATTLE_e;

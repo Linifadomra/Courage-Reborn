@@ -332,6 +332,9 @@ void dGrass_data_c::WorkAt(fopAc_ac_c* i_hitActor, u32 i_massFlg, int i_roomNo, 
 
     fopAcM_createItemFromTable(&m_pos, m_tableNo, itemBitNo, i_roomNo, NULL, 0, NULL, NULL, NULL,
                                create_direct);
+#if PLATFORM_PC && PC_MOD
+    cr::mod::api::queueWorldAction(cr::mod::api::WorldAction::GrassCut, m_pos, i_roomNo, "grass");
+#endif
 
     field_0x02 = -1;
 

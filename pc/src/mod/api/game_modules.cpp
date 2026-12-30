@@ -6,14 +6,38 @@
 #include "cr/mod/api/attention.hpp"
 #include "cr/mod/api/actor_class.hpp"
 #include "cr/mod/api/audio.hpp"
+#include "cr/mod/api/combat.hpp"
+#include "cr/mod/api/corpses.hpp"
+#include "cr/mod/api/darknut.hpp"
+#include "cr/mod/api/pace.hpp"
+#include "cr/mod/api/tracks.hpp"
+#include "cr/mod/api/cutscenes.hpp"
+#include "cr/mod/api/dialog.hpp"
+#include "cr/mod/api/enemies.hpp"
+#include "cr/mod/api/exits.hpp"
+#include "cr/mod/api/game.hpp"
+#include "cr/mod/api/game_music.hpp"
+#include "cr/mod/api/holds.hpp"
+#include "cr/mod/api/hud.hpp"
+#include "cr/mod/api/input.hpp"
 #include "cr/mod/api/microphone.hpp"
+#include "cr/mod/api/mounts.hpp"
+#include "cr/mod/api/npcs.hpp"
+#include "cr/mod/api/mods.hpp"
+#include "cr/mod/api/player.hpp"
 #include "cr/mod/api/component.hpp"
+#include "cr/mod/api/items.hpp"
 #include "cr/mod/api/j2d.hpp"
 #include "cr/mod/api/layout.hpp"
 #include "cr/mod/api/res_redirect.hpp"
 #include "cr/mod/api/game_events.hpp"
 #include "cr/mod/api/shaders.hpp"
+#include "cr/mod/api/spawns.hpp"
 #include "cr/mod/api/stage.hpp"
+#include "cr/mod/api/travel.hpp"
+#include "cr/mod/api/world_actions.hpp"
+#include "cr/mod/api/world_labels.hpp"
+#include "cr/mod/api/world_props.hpp"
 #include "cr/mod/context.hpp"
 #include "cr/mod/events.hpp"
 #include "cr/mod/lua_util.hpp"
@@ -67,11 +91,19 @@ namespace cr::mod {
         petrichor::luau_register_module("Courage.Model", openCourageApiModel);
         petrichor::luau_register_module("Courage.Microphone", api::openCourageMicrophone);
         petrichor::luau_register_module("Courage.GameEvents", api::openCourageGameEvents);
+        petrichor::luau_register_module("Courage.Mods", api::openCourageMods);
+        petrichor::luau_register_module("Courage.Combat", api::openCourageCombat);
+        petrichor::luau_register_module("Courage.Hud", api::openCourageHud);
+        petrichor::luau_register_module("Courage.Items", api::openCourageItems);
+        petrichor::luau_register_module("Courage.Dialog", api::openCourageDialog);
+        petrichor::luau_register_module("Courage.Npcs", api::openCourageNpcs);
 
         api::AttachmentManager::instance().install();
         api::AnimationManager::instance().install();
         api::AttentionManager::instance().install();
         api::ResRedirectManager::instance().install();
+        api::WorldPropManager::instance().install();
+        api::WorldLabelManager::instance().install();
 
         ModuleRegistry::instance().registerModule(&api::AttachmentManager::instance());
         ModuleRegistry::instance().registerModule(&api::AnimationManager::instance());
@@ -86,10 +118,33 @@ namespace cr::mod {
         ModuleRegistry::instance().registerModule(&api::StageManager::instance());
         ModuleRegistry::instance().registerModule(&api::ActorClassManager::instance());
         ModuleRegistry::instance().registerModule(&api::MicrophoneManager::instance());
+        ModuleRegistry::instance().registerModule(&api::WorldPropManager::instance());
+        ModuleRegistry::instance().registerModule(&api::WorldLabelManager::instance());
+        ModuleRegistry::instance().registerModule(&api::WorldActionQueue::instance());
+        ModuleRegistry::instance().registerModule(&api::HitEventQueue::instance());
+        ModuleRegistry::instance().registerModule(&api::CorpseManager::instance());
+        ModuleRegistry::instance().registerModule(&api::PaceManager::instance());
+        ModuleRegistry::instance().registerModule(&api::DarknutManager::instance());
+        ModuleRegistry::instance().registerModule(&api::TrackManager::instance());
+        ModuleRegistry::instance().registerModule(&api::SpawnManager::instance());
+        ModuleRegistry::instance().registerModule(&api::DialogManager::instance());
+        ModuleRegistry::instance().registerModule(&api::ExitHoldManager::instance());
+        ModuleRegistry::instance().registerModule(&api::UnlockedDoorManager::instance());
+        ModuleRegistry::instance().registerModule(&api::MountHoldManager::instance());
+        ModuleRegistry::instance().registerModule(&api::HoldManager::instance());
+        ModuleRegistry::instance().registerModule(&api::CutsceneManager::instance());
+        ModuleRegistry::instance().registerModule(&api::GameMusicManager::instance());
+        ModuleRegistry::instance().registerModule(&api::NpcManager::instance());
 
         addReleaseHandler([](std::string_view modId) {
             ModuleRegistry::instance().notifyModUnload(modId);
         });
+        addReleaseHandler(&api::releaseCombat);
+        addReleaseHandler(&api::releaseGame);
+        addReleaseHandler(&api::releaseHud);
+        addReleaseHandler(&api::releaseItems);
+        addReleaseHandler(&api::releaseInput);
+        addReleaseHandler(&api::releasePlayer);
     }
 
     void shutdownGameModules() {

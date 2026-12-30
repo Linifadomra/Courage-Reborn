@@ -9,6 +9,10 @@
 
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_AI_HIO_c : public JORReflexible {
 public:
     daE_AI_HIO_c();
@@ -191,6 +195,9 @@ void e_ai_class::damage_check() {
     }
 
     m_ccAtStts.Move();
+#if PLATFORM_PC && PC_MOD
+    if (!cr::mod::api::healthManaged(this))
+#endif
     health = 1000;
 
     u8 hitmark;
@@ -273,6 +280,9 @@ void e_ai_class::damage_check() {
                 field_0x6ba = 200;
                 m_atInfo.mHitStatus = 2;
                 m_hitCount = 3;
+#if PLATFORM_PC && PC_MOD
+                cr::mod::api::enemyDefeated(this, "other");
+#endif
 
                 dScnPly_c::setPauseTimer(5);
                 m_timers[2] = 0;
@@ -280,6 +290,13 @@ void e_ai_class::damage_check() {
                 m_invulnerabilityTimer = 5;
                 if (m_atInfo.mHitType != 0x10) {
                     m_sound.startCreatureVoice(Z2SE_EN_AI_V_DAMAGE, -1);
+#if PLATFORM_PC && PC_MOD
+                    if (cr::mod::api::healthManaged(this)) {
+                        const u8 hitType = m_atInfo.mHitType;
+                        m_hitCount = cr::mod::api::enemySurvivesKill(this, m_atInfo) ? 0 : 2;
+                        m_atInfo.mHitType = hitType;
+                    }
+#endif
                     if (m_hitCount >= 2) {
                         hitmark = 3;
                         m_sound.startCreatureSound(Z2SE_EN_AI_BREAK_LAST, 0, -1);
@@ -293,6 +310,9 @@ void e_ai_class::damage_check() {
                         m_timers[2] = 0;
                         m_atInfo.mHitStatus = 2;
                         m_hitCount++;
+#if PLATFORM_PC && PC_MOD
+                        cr::mod::api::enemyDefeated(this, "other");
+#endif
                     } else {
                         hitstun_time = 3;
                         m_hitCount++;

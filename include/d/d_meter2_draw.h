@@ -157,6 +157,7 @@ public:
     f32 mHeartsPosX;
     f32 mHeartsPosY;
     void applyHeartsTrans();
+    bool isMidnaCalling() { return field_0x738 != 0.0f; }
 #endif
 
 private:

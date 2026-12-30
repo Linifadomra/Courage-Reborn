@@ -1,6 +1,6 @@
 #include "rainfall/mem/card.hpp"
-#include "cr/core/config/config.hpp"
 #include "cr/core/paths.hpp"
+#include "cr/core/save_folder.hpp"
 #include "cr/utility/region_format.hpp"
 
 #include "cr/cr.hpp"
@@ -162,13 +162,13 @@ protected:
     std::string resolveGciPath(int, std::string_view name) override {
         std::string fileName(name);
         if (fileName.empty() || fileName == "gczelda2") {
-            fileName = Config::paths.active_save.value;
+            fileName = cr::saveFolder::activeSave();
         }
         if (fileName.empty()) {
             fileName = "gczelda2";
         }
 
-        const std::string folder = Paths::UserDirFolder(Config::paths.save_folder.value).string();
+        const std::string folder = cr::saveFolder::path().string();
         if (fileName.size() >= 4 && fileName.compare(fileName.size() - 4, 4, kSaveExtension) == 0) {
             return folder + "/" + fileName;
         }
@@ -234,7 +234,7 @@ protected:
     }
 
     void ensureStorage(int) override {
-        Paths::EnsureDirectory(Paths::UserDirFolder(Config::paths.save_folder.value));
+        Paths::EnsureDirectory(cr::saveFolder::path());
     }
 
     void onFlushed(const card::File&) override {
@@ -248,7 +248,6 @@ CRMemcardBackend s_backend;
 
 void cr::rf::initCard()
 {
-    Paths::EnsureDirectory(
-        Paths::UserDirFolder(Config::paths.save_folder.value));
+    Paths::EnsureDirectory(cr::saveFolder::path());
     rainfall::card::SetBackend(&s_backend);
 }

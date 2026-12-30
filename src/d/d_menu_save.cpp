@@ -25,6 +25,9 @@
 #include "cr/core/config/config.hpp"
 #include "cr/core/render/letterbox.hpp"
 #endif
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/save_slots.hpp"
+#endif
 
 static int SelStartFrameTbl[3] = {
     59,
@@ -1464,6 +1467,9 @@ void dMenu_save_c::memCardDataSaveWait2() {
         mDoAud_seStart(Z2SE_SY_FILE_SAVE_OK, NULL, 0, 0);
         dComIfGs_setDataNum(mSelectedFile);
         dComIfGs_setNoFile(0);
+#if PLATFORM_PC && PC_MOD
+        cr::mod::saveSlots::slotWritten(mSelectedFile);
+#endif
 
         if (mUseType == TYPE_WHITE_EVENT || mUseType == TYPE_BLACK_EVENT) {
             headerTxtSet(0x530);  // Saved.

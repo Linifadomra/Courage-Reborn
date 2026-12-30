@@ -9213,6 +9213,10 @@ int daAlink_c::procWolfDig() {
 
         setWolfDigEffect();
     } else if (checkAnmEnd(frame_ctrl)) {
+#if PLATFORM_PC && PC_MOD
+        cr::mod::api::queueWorldAction(cr::mod::api::WorldAction::WolfDig, field_0x37c8, fopAcM_GetRoomNo(this),
+                                       cr::mod::api::wolfDigKind(mProcVar2.mDigType));
+#endif
         if (mProcVar2.mDigType == 1) {
             setSingleAnimeWolfParam(WANM_DIG_IN, &mpHIO->mWolf.mWlChain.m.mDigFallAnm);
             mProcVar3.mDigChangeArea = true;

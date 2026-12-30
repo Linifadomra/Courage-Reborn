@@ -14,6 +14,11 @@
 #include "d/d_com_inf_game.h"
 #include "f_op/f_op_actor_mng.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/combat.hpp"
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 static int plCutLRC[58] = {
     0,  //
     0,  // CUT_VERTICAL
@@ -428,20 +433,20 @@ fopAc_ac_c* cc_at_check(fopAc_ac_c* i_enemy, dCcU_AtInfo* i_AtInfo) {
 #if PLATFORM_PC
         if (i_AtInfo->mAttackPower != 0 &&
             static_cast<dCcD_GObjInf*>(i_AtInfo->mpCollider)->GetAtMtrl() != dCcD_MTRL_LIGHT) {
+            f32 dealtScale = std::clamp(Config::enhancements.damage_dealt_multiplier.value, 0.5f, 4.0f);
+#if PC_MOD
+            dealtScale *= cr::mod::api::dealtDamageScale();
+#endif
             i_AtInfo->mAttackPower = static_cast<u16>(
-                std::round(
-                    i_AtInfo->mAttackPower *
-                    std::clamp(
-                        Config::enhancements.damage_dealt_multiplier.value,
-                        0.5f,
-                        4.0f
-                    )
-                ));
+                std::clamp(std::round(i_AtInfo->mAttackPower * dealtScale), 1.0f, 65535.0f));
         }
 #endif
 
         if (i_AtInfo->mAttackPower != 0) {
             i_enemy->health -= i_AtInfo->mAttackPower;
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyHit(i_enemy, *i_AtInfo);
+#endif
         }
 
         s8 pause_time = 0;

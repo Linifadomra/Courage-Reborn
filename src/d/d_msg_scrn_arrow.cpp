@@ -6,6 +6,10 @@
 #include "d/d_com_inf_game.h"
 #include "d/d_pane_class.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/input/key_cap.hpp"
+#endif
+
 dMsgScrnArrow_c::dMsgScrnArrow_c() {
     mpScreen = JKR_NEW J2DScreen();
     JUT_ASSERT(0, mpScreen != NULL);
@@ -66,6 +70,16 @@ dMsgScrnArrow_c::~dMsgScrnArrow_c() {
 
 void dMsgScrnArrow_c::draw() {
     J2DGrafContext* graf_ctx = dComIfGp_getCurrentGrafPort();
+#if PLATFORM_PC && PC_MOD
+    CPaneMgr* marker = mpArw_c->isVisible() ? mpArw_c : mpDot_c;
+    if (marker->isVisible() && cr::input::keyCap::wanted()) {
+        marker->hide();
+        mpScreen->draw(0.0f, 0.0f, graf_ctx);
+        marker->show();
+        cr::input::keyCap::draw(marker->getPanePtr(), mBpkFrame / (f32)mpBpk->getFrameMax());
+        return;
+    }
+#endif
     mpScreen->draw(0.0f, 0.0f, graf_ctx);
 }
 

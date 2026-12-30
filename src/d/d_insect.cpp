@@ -11,6 +11,10 @@
 #include "f_op/f_op_camera_mng.h"
 #include "m_Do/m_Do_lib.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/world_actions.hpp"
+#endif
+
 dInsect_c::dInsect_c() {
     m_itemId = -1;
     field_0x56c = 0;
@@ -33,6 +37,10 @@ void dInsect_c::Insect_GetDemoMain() {
             m_itemId = fopAcM_createItemForTrBoxDemo(&current.pos, m_itemNo, -1,
                                                      fopAcM_GetRoomNo(this), NULL, NULL);
             m_mode = 1;
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::queueWorldAction(cr::mod::api::WorldAction::BugCaught, current.pos, fopAcM_GetRoomNo(this),
+                                           "goldenBug", m_itemNo);
+#endif
 
             if (dMenu_Insect_c::isCatchNotGiveInsect(m_itemNo) != 0) {
                 field_0x585 = 1;

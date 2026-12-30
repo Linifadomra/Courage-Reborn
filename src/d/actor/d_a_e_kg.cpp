@@ -9,6 +9,10 @@
 #include "d/d_cc_d.h"
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_KG_HIO_c {
 public:
     daE_KG_HIO_c();
@@ -97,7 +101,14 @@ static void damage_check(e_kg_class* i_this) {
                 i_this->field_0x69c = 10;
             }
 
-            if (i_this->mAtInfo.mpCollider->ChkAtType(0x2000000)) {
+            if (i_this->mAtInfo.mpCollider->ChkAtType(0x2000000)
+#if PLATFORM_PC && PC_MOD
+                && !cr::mod::api::enemyKeptAlive(i_this, i_this->mAtInfo)
+#endif
+            ) {
+#if PLATFORM_PC && PC_MOD
+                cr::mod::api::enemyDefeatedBy(i_this, i_this->mAtInfo);
+#endif
                 i_this->health = 0;
             }
 

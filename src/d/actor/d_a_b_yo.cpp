@@ -25,6 +25,10 @@
 #include "Z2AudioLib/Z2Instances.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daB_YO_HIO_c {
 public:
     daB_YO_HIO_c();
@@ -520,6 +524,9 @@ void daB_YO_c::damage_check() {
                         mLastPhaseDamage = 3;
                         setIcicleOperate(10);
                         setActionMode(ACT_DEATH, 0);
+#if PLATFORM_PC && PC_MOD
+                        cr::mod::api::enemyDefeated(this, "ballAndChain");
+#endif
                     } else {
                         setIcicleOperate(9);
                         setActionMode(ACT_DAMAGE, 0);

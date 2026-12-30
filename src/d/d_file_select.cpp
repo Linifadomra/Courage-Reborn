@@ -17,6 +17,9 @@
 #include "cr/core/config/config.hpp"
 #include "cr/menu/main_menu.hpp"
 #endif
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/save_slots.hpp"
+#endif
 #include "d/d_lib.h"
 #include "d/d_meter2_info.h"
 #include "d/d_msg_string.h"
@@ -1239,6 +1242,12 @@ void dFile_select_c::menuSelect() {
 
 // Handles copy / start / delete actions depending on which menu is selected from menuSelect
 void dFile_select_c::menuSelectStart() {
+#if PLATFORM_PC && PC_MOD
+    if (mSelectMenuNum == 1 && cr::mod::saveSlots::refusesLoad(mSelectNum)) {
+        mDoAud_seStart(Z2SE_SY_FILE_ERROR, NULL, 0, 0);
+        return;
+    }
+#endif
     mDoAud_seStart(Z2SE_SY_CURSOR_OK, NULL, 0, 0);
 
     if (mSelectMenuNum == 1) {
@@ -2390,6 +2399,9 @@ void dFile_select_c::CommandExec() {
         dComIfGs_setInitDataToCard((u8*)mSaveData, mSelectNum);
         mDoMemCdRWm_SetCheckSumGameData((u8*)mSaveData, mSelectNum);
         dataSave();
+#if PLATFORM_PC && PC_MOD
+        cr::mod::saveSlots::slotErased(mSelectNum);
+#endif
         mDataSelProc = DATASELPROC_DATA_ERASE_WAIT;
         break;
     case 0:
@@ -2401,6 +2413,9 @@ void dFile_select_c::CommandExec() {
         mDoMemCdRWm_SetCheckSumGameData((u8*)mSaveData, mCpDataToNum);
         mDoMemCd_setCopyToPos(mCpDataToNum);
         dataSave();
+#if PLATFORM_PC && PC_MOD
+        cr::mod::saveSlots::slotCopied(mCpDataNum, mCpDataToNum);
+#endif
         mDataSelProc = DATASELPROC_DATA_COPY_WAIT;
         break;
     }

@@ -2,6 +2,7 @@
 
 #include "cr/core/config/config.hpp"
 #include "cr/core/paths.hpp"
+#include "cr/core/save_folder.hpp"
 #include "cr/mod/texture_pack.hpp"
 #include "cr/ui/open_folder.hpp"
 #include "cr/ui/screenshots.hpp"
@@ -38,7 +39,7 @@ namespace cr::ui::bridge {
                 if (target == "url")
                     openWebUrl(message.value("url", ""));
                 else if (target == "saves")
-                    openFolder(Paths::UserDirFolder(Config::paths.save_folder.value));
+                    openFolder(saveFolder::path());
                 else if (target == "mods")
                     openFolder(mods);
                 else if (target == "texturepacks")

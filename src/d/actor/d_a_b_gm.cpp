@@ -21,6 +21,10 @@
 #include "f_op/f_op_msg_mng.h"
 #include "Z2AudioLib/Z2Instances.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 #define ANM_EYE_TEST            6
 #define ANM_GM_BEAM             7
 #define ANM_GOMA_ATTACK_01      8
@@ -1711,6 +1715,9 @@ static int daB_GM_Execute(b_gm_class* i_this) {
                 i_this->field_0x1cf8 = kogoma->CheckDeath();
 
                 if (i_this->field_0x1cf8 != 0) {
+#if PLATFORM_PC && PC_MOD
+                    cr::mod::api::enemyDefeated(i_this, "other");
+#endif
                     if (i_this->field_0x1cf8 == 1) {
                         i_this->mDemoMode = 40;
                     } else {

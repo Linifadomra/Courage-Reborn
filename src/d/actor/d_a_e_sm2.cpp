@@ -14,6 +14,10 @@
 #include "f_op/f_op_camera_mng.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_SM2_HIO_c : public fOpAcm_HIO_entry_c {
 public:
     daE_SM2_HIO_c();
@@ -887,11 +891,18 @@ static void damage_check(e_sm2_class* i_this) {
             if (i_this->ccSph[i].ChkTgHit()) {
                 i_this->invulernabilityTimer = 6;
                 i_this->atInfo.mpCollider = i_this->ccSph[i].GetTgHitObj();
+#if PLATFORM_PC && PC_MOD
+                if (!cr::mod::api::healthManaged(actor))
+#endif
                 actor->health = 100;
                 cc_at_check(actor, &i_this->atInfo);
 
                 i_this->invulernabilityTimer = 10;
-                if (i_this->atInfo.mHitType == 0x10) {
+                if (i_this->atInfo.mHitType == 0x10
+#if PLATFORM_PC && PC_MOD
+                    || (i_this->sizetype == 0 && cr::mod::api::enemySurvivesTouch(actor, i_this->atInfo, 10))
+#endif
+                ) {
                     i_this->field_0x82c = 8.0f;
                     return;
                 }
@@ -1031,6 +1042,11 @@ static void action(e_sm2_class* i_this) {
         f32 temp_f26 = ground_y - dComIfG_Bgsp().GroundCross(&sp10C);
 
         if (actor->current.pos.y < ground_y && temp_f26 > 100.0f) {
+#if PLATFORM_PC && PC_MOD
+            if (actor->health > 0) {
+                cr::mod::api::enemyDefeated(actor, "environment");
+            }
+#endif
             i_this->action = ACTION_WATER;
             i_this->mode = 0;
             actor->current.pos.y = ground_y;
@@ -1388,6 +1404,12 @@ static int daE_SM2_Execute(e_sm2_class* i_this) {
     setMidnaBindEffect((fopEn_enemy_c*)actor, &i_this->sound, &actor->eyePos, &effsize);
 
     if (actor->home.pos.y - actor->current.pos.y > 5000.0f) {
+#if PLATFORM_PC && PC_MOD
+        if (actor->health > 0) {
+            cr::mod::api::enemyDefeated(actor, "environment");
+            actor->health = 0;
+        }
+#endif
         fopAcM_delete(actor);
 
         int bitsw = (fopAcM_GetParam(actor) & 0xFF000000) >> 0x18;

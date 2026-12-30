@@ -12,6 +12,10 @@
 #include "f_op/f_op_actor_enemy.h"
 #include "delta_time.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_KK_HIO_c : public JORReflexible {
 public:
     daE_KK_HIO_c();
@@ -223,7 +227,11 @@ static u8 hio_set;
 static daE_KK_HIO_c l_HIO;
 
 void daE_KK_c::damage_check() {
-    if (health <= 1 || field_0x679 == 1 || mActionMode == 10) {
+    if ((health <= 1
+#if PLATFORM_PC && PC_MOD
+         && !cr::mod::api::managedAlive(this)
+#endif
+        ) || field_0x679 == 1 || mActionMode == 10) {
         return;
     }
     cXyz effPos;
@@ -287,11 +295,23 @@ void daE_KK_c::damage_check() {
                         !dComIfGp_checkPlayerStatus0(0, 0x400)) ||
                        mCutTypeCheck(2))
             {
+#if PLATFORM_PC && PC_MOD
+                if (cr::mod::api::enemySurvivesKill(this, mAtInfo)) {
+                    def_se_set(&mCreatureSound, mAtInfo.mpCollider, 0x1F, NULL);
+                    setActionMode(7, field_0x67d == 0 ? 0 : 1);
+                } else {
+                if (health > 0) {
+                    cr::mod::api::enemyDefeated(this, mCyl.GetTgHitObj()->ChkAtType(AT_TYPE_IRON_BALL) ? "ballAndChain" : "sword");
+                }
+#endif
                 mCyl.OnTgNoHitMark();
                 health = 0;
                 dScnPly_c::setPauseTimer(5);
                 mCreatureSound.startCollisionSE(Z2SE_HIT_HAMMER, 0x20);
                 setActionMode(10, 0);
+#if PLATFORM_PC && PC_MOD
+                }
+#endif
             } else {
                 dComIfGp_particle_set(0x85BA, &position, &shape_angle, &hioScale);
                 if (field_0x67d == 0) {
@@ -308,7 +328,16 @@ void daE_KK_c::damage_check() {
                     }
                 } else {
                     cc_at_check(this, &mAtInfo);
-                    if (health <= 1 || mCyl.GetTgHitObj()->ChkAtType(AT_TYPE_BOMB)) {
+                    if ((health <= 1 || mCyl.GetTgHitObj()->ChkAtType(AT_TYPE_BOMB))
+#if PLATFORM_PC && PC_MOD
+                        && !cr::mod::api::enemyKeptAlive(this, mAtInfo)
+#endif
+                    ) {
+#if PLATFORM_PC && PC_MOD
+                        if (health > 0) {
+                            cr::mod::api::enemyDefeatedBy(this, mAtInfo);
+                        }
+#endif
                         if (field_0x67d == 0) {
                             Z2GetAudioMgr()->seStart(Z2SE_EN_KK_CRASH, &field_0x698, 0, 0, 1.0f,
                                                      1.0f, -1.0f, -1.0f, 0);
@@ -1144,10 +1173,20 @@ void daE_KK_c::action() {
             gndChk.SetPos(&position);
             position.y = dComIfG_Bgsp().GroundCross(&gndChk);
             if (position.y == -G_CM3D_F_INF) {
+#if PLATFORM_PC && PC_MOD
+                if (health > 0) {
+                    cr::mod::api::enemyDefeated(this, "environment");
+                }
+#endif
                 mTimer = 100;
                 setActionMode(10, 2);
             } else {
                 if (field_0x760 - current.pos.y > 200.0f) {
+#if PLATFORM_PC && PC_MOD
+                    if (health > 0) {
+                        cr::mod::api::enemyDefeated(this, "environment");
+                    }
+#endif
                     setActionMode(10, 2);
                 } else {
                     if (mObjAcch.ChkGroundHit()) {

@@ -17,6 +17,10 @@
 #include <cstring>
 #endif
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/world_actions.hpp"
+#endif
+
 const daObj_Pumpkin_HIOParam daObj_Pumpkin_Param_c::m = {
     0.0f,
     -5.0f,
@@ -848,6 +852,9 @@ void daObj_Pumpkin_c::crash() {
     }
 
     fopAcM_seStart(this, Z2SE_OBJ_PUMPKIN_CRASH, 0);
+#if PLATFORM_PC && PC_MOD
+    cr::mod::api::queueWorldAction(cr::mod::api::WorldAction::PotBreak, current.pos, fopAcM_GetRoomNo(this), "pumpkin");
+#endif
     if (field_0xBA8) {
         dComIfGp_particle_set(-1, dPa_RM(ID_ZI_S_PUMPKIN_LEAF_A), &current.pos, &shape_angle, &scale);
         dComIfGp_particle_set(-1, dPa_RM(ID_ZI_S_PUMPKIN_LEAF_B), &current.pos, &shape_angle, &scale);

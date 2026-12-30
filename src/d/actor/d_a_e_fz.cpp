@@ -14,6 +14,10 @@
 #include "d/d_item.h"
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 
 class daE_FZ_HIO_c {
 public:
@@ -174,7 +178,11 @@ void daE_FZ_c::damage_check() {
     cXyz pos2;
     cXyz pos3;
 
-    if (1 < health) {
+    if (1 < health
+#if PLATFORM_PC && PC_MOD
+        || cr::mod::api::managedAlive(this)
+#endif
+    ) {
         scale.set(l_HIO.field_0x0c, l_HIO.field_0x0c, l_HIO.field_0x0c);
         setMidnaBindEffect(this, &mCreature, &current.pos, &scale);
 
@@ -230,9 +238,17 @@ void daE_FZ_c::damage_check() {
                     dComIfGp_particle_set(0x85ba, &current.pos, &shape_angle, &cStack_54);
 
                     if (mTgCoSph.GetTgHitObj()->ChkAtType(AT_TYPE_HOOKSHOT)) {
+#if PLATFORM_PC && PC_MOD
+                        cr::mod::api::enemyTakesHit(this, 20, "clawshot");
+#else
                         health -= 20;
+#endif
 
-                        if (1 < health) {
+                        if (1 < health
+#if PLATFORM_PC && PC_MOD
+                            || cr::mod::api::managedAlive(this)
+#endif
+                        ) {
                             current.angle.y = fopAcM_searchPlayerAngleY(this) + 32768;
 
                             f32 tmp_l_hio = l_HIO.field_0x28;
@@ -248,12 +264,34 @@ void daE_FZ_c::damage_check() {
                             return;
                         }
 
+#if PLATFORM_PC && PC_MOD
+                        if (health > 0) {
+                            cr::mod::api::enemyDefeated(this, "clawshot");
+                        }
+#endif
                         deadnextSet(true);
                         dComIfGp_setHitMark(1, this, &pos3, &s_pos, 0, AT_TYPE_0);
                         return;
                     }
 
+#if PLATFORM_PC && PC_MOD
+                    if (mTgCoSph.GetTgHitObj()->ChkAtType(AT_TYPE_IRON_BALL) &&
+                        cr::mod::api::enemySurvivesKill(this, mAtInfo)) {
+                        mCreature.startCreatureSound(Z2SE_EN_FZ_DAMAGE, 0, -1);
+                        speedF = l_HIO.field_0x28;
+                        field_0x6fc = l_HIO.field_0x28;
+                        setActionMode(ACT_DAMAGE, 1);
+                        mTgCoSph.ClrTgHit();
+                        dComIfGp_setHitMark(3, this, &pos3, &s_pos, 0, AT_TYPE_0);
+                        return;
+                    }
+#endif
                     if (mTgCoSph.GetTgHitObj()->ChkAtType(AT_TYPE_IRON_BALL)) {
+#if PLATFORM_PC && PC_MOD
+                        if (health > 0) {
+                            cr::mod::api::enemyDefeated(this, "ballAndChain");
+                        }
+#endif
                         deadnextSet(false);
                         mTgCoSph.ClrTgHit();
                         dComIfGp_setHitMark(3, this, &pos3, &s_pos, 0, AT_TYPE_0);
@@ -273,7 +311,11 @@ void daE_FZ_c::damage_check() {
                     current.angle.y += -32768;
                     field_0x712 = 10;
 
-                    if (1 < health) {
+                    if (1 < health
+#if PLATFORM_PC && PC_MOD
+                        || cr::mod::api::enemyKeptAlive(this, mAtInfo)
+#endif
+                    ) {
                         mCreature.startCreatureSound(Z2SE_EN_FZ_DAMAGE, 0, -1);
                         f32 tmp_l_hio = l_HIO.field_0x28;
                         speedF = tmp_l_hio;
@@ -282,6 +324,11 @@ void daE_FZ_c::damage_check() {
                         return;
                     }
 
+#if PLATFORM_PC && PC_MOD
+                    if (health > 0) {
+                        cr::mod::api::enemyDefeatedBy(this, mAtInfo);
+                    }
+#endif
                     deadnextSet(true);
                     return;
                 } else {
@@ -598,6 +645,11 @@ void daE_FZ_c::executeDamage() {
         }
         break;
     case 6:
+#if PLATFORM_PC && PC_MOD
+        if (health > 0) {
+            cr::mod::api::enemyDefeated(this, "environment");
+        }
+#endif
         health = 0;
         if (reachedThisTick(field_0x710, 1.0f) || mObjAcch.ChkGroundHit()) {
             mActionPhase = 0;
@@ -750,6 +802,11 @@ void daE_FZ_c::action() {
 
                     if (dComIfG_Bgsp().LineCross(&lin_chk)) {
                         if (dComIfG_Bgsp().LineCross(&lin_chk2)) {
+#if PLATFORM_PC && PC_MOD
+                            if (field_0x714 != 3) {
+                                cr::mod::api::enemyDefeated(this, "environment");
+                            }
+#endif
                             deadnextSet(false);
                             break;
                         }

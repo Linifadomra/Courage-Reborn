@@ -10,6 +10,10 @@
 #include "f_op/f_op_actor_enemy.h"
 #include "f_op/f_op_camera_mng.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_GI_HIO_c : public JORReflexible {
 public:
     daE_GI_HIO_c();
@@ -180,7 +184,11 @@ void daE_GI_c::damage_check() {
         if (mAtInfo.mpCollider != NULL) {
             mIsOnHeadLock = FALSE;
 
-            if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_NORMAL_SWORD) && ((dCcD_GObjInf*)mAtInfo.mpCollider)->GetAtAtp() >= 4 && ((dCcD_GObjInf*)mAtInfo.mpCollider)->GetAtSpl() == 1) {
+            if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_NORMAL_SWORD) && ((dCcD_GObjInf*)mAtInfo.mpCollider)->GetAtAtp() >= 4 && ((dCcD_GObjInf*)mAtInfo.mpCollider)->GetAtSpl() == 1
+#if PLATFORM_PC && PC_MOD
+                && !cr::mod::api::healthManaged(this)
+#endif
+            ) {
                 health = 0;
             }
 
@@ -715,7 +723,11 @@ void daE_GI_c::executeBiteDamage() {
             offWolfBiteDamage();
             mWolfBiteCount++;
 
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyTakesHit(this, 20, "wolf");
+#else
             health -= 20;
+#endif
             if (health < 0) {
                 player->offWolfEnemyHangBite();
                 mSound.startCollisionSE(Z2SE_HIT_WOLFBITE, 0x20);

@@ -20,6 +20,10 @@
 
 #include "Z2AudioLib/Z2Instances.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daB_GND_HIO_c : public JORReflexible {
 public:
     daB_GND_HIO_c();
@@ -2057,6 +2061,9 @@ static void b_gnd_g_down(b_gnd_class* i_this) {
         if (daPy_getPlayerActorClass()->getCutType() == daPy_py_c::CUT_TYPE_DOWN) {
             i_this->mDemoCamMode = 60;
             i_this->mActionMode = ACTION_END;
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyDefeated(i_this, "sword");
+#endif
             i_this->mMoveMode = 0;
             Z2GetAudioMgr()->bgmStop(30, 0);
         }

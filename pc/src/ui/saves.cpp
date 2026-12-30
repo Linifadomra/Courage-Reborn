@@ -1,7 +1,8 @@
 #include "cr/ui/saves.hpp"
 
-#include "cr/core/config/config.hpp"
 #include "cr/core/paths.hpp"
+#include "cr/core/save_folder.hpp"
+#include "cr/mod/save_slots.hpp"
 #include "cr/ui/collect_model.hpp"
 #include "cr/ui/session.hpp"
 #include "cr/utility/log.hpp"
@@ -155,6 +156,7 @@ namespace cr::ui::saves {
             std::optional<collectModel::Selection> model;
             int64_t lastPlayed = 0;
             int64_t savedTicks = 0;
+            std::vector<std::string> missingMods;
         };
 
         struct CardInfo {
@@ -176,11 +178,9 @@ namespace cr::ui::saves {
         std::optional<std::string> sListJson;
         std::vector<CardInfo> sCards;
         std::array<u8, SAVEFILE_SIZE> sCardBuffer = {};
+        fs::path sScannedFolder;
+        bool sRescanQueued = false;
         std::string sLastError;
-
-        fs::path saveFolder() {
-            return Paths::UserDirFolder(Config::paths.save_folder.value);
-        }
 
         bool fail(std::string message) {
             LOG_WARN("save start refused: {}", message);
@@ -211,7 +211,7 @@ namespace cr::ui::saves {
         }
 
         fs::path cardPath(std::string_view id) {
-            return saveFolder() / toUtf8Path(std::string(id) + std::string(kExtension));
+            return saveFolder::path() / toUtf8Path(std::string(id) + std::string(kExtension));
         }
 
         int countFusedShadows(const dSv_player_collect_c &collect) {
@@ -331,8 +331,12 @@ namespace cr::ui::saves {
 
             CardInfo card;
             card.id = id;
-            for (size_t index = 0; index < card.slots.size(); index++)
-                card.slots[index] = readSlot(saves.data() + index * SAVEDATA_SIZE, fileSeconds);
+            for (size_t index = 0; index < card.slots.size(); index++) {
+                SlotInfo &slot = card.slots[index];
+                slot = readSlot(saves.data() + index * SAVEDATA_SIZE, fileSeconds);
+                if (slot.used)
+                    slot.missingMods = mod::saveSlots::missingMods(id, static_cast<int>(index));
+            }
             return card;
         }
 
@@ -374,7 +378,7 @@ namespace cr::ui::saves {
         std::vector<fs::directory_entry> cardEntries() {
             std::vector<fs::directory_entry> entries;
             std::error_code ec;
-            const fs::path folder = saveFolder();
+            const fs::path folder = saveFolder::path();
             if (!fs::is_directory(folder, ec))
                 return entries;
 
@@ -466,6 +470,7 @@ namespace cr::ui::saves {
                 {"equipped", slot.equipped},
                 {"collectModel", model},
                 {"lastPlayedISO", slot.used && slot.lastPlayed > 0 ? Json(isoUtc(slot.lastPlayed)) : Json(nullptr)},
+                {"missingMods", slot.missingMods},
             };
         }
 
@@ -483,15 +488,12 @@ namespace cr::ui::saves {
         bool setActiveSave(const std::string &id) {
             if (phase() != Phase::Boot)
                 return false;
-            if (Config::paths.active_save.value != id) {
-                Config::paths.active_save.value = id;
-                Config::WriteConfig();
-            }
+            saveFolder::setActiveSave(id);
             return true;
         }
 
         std::string activeCardId() {
-            const std::string stem = stripExtension(Config::paths.active_save.value);
+            const std::string stem = stripExtension(saveFolder::activeSave());
             return stem.empty() ? std::string(kDefaultCardId) : stem;
         }
 
@@ -526,7 +528,7 @@ namespace cr::ui::saves {
 
         bool isSaveFolderWritable() {
             std::error_code ec;
-            const fs::path folder = saveFolder();
+            const fs::path folder = saveFolder::path();
             fs::create_directories(folder, ec);
             return !ec && Paths::IsDirectoryWritable(folder);
         }
@@ -544,6 +546,7 @@ namespace cr::ui::saves {
             const std::optional<std::string> id = unusedCardId();
             if (!id)
                 return fail("There is no free save file name left");
+            mod::saveSlots::cardDeleted(*id);
             return startFresh(*id, 0, names);
         }
 
@@ -690,6 +693,20 @@ namespace cr::ui::saves {
             dComIfGp_setNextStage("F_SP108", 21, 1, 13);
         }
 
+        bool isLoadable(const SlotInfo &slot) {
+            return slot.used && slot.missingMods.empty();
+        }
+
+        std::string commaList(const std::vector<std::string> &items) {
+            std::string text;
+            for (const std::string &item: items) {
+                if (!text.empty())
+                    text += ", ";
+                text += item;
+            }
+            return text;
+        }
+
         bool isReady(const std::future<std::vector<CardInfo>> &scan) {
             return scan.valid() && scan.wait_for(std::chrono::seconds(0)) == std::future_status::ready;
         }
@@ -698,11 +715,19 @@ namespace cr::ui::saves {
             sCards = std::move(cards);
             sListJson = filesJson(sCards).dump(-1, ' ', false, Json::error_handler_t::replace);
         }
+
+        bool isScanOutdated() {
+            return sRescanQueued || sScannedFolder != saveFolder::path();
+        }
     } // namespace
 
     void rescan() {
-        if (sNewestScan.valid() || sScan.valid())
+        if (sNewestScan.valid() || sScan.valid()) {
+            sRescanQueued = true;
             return;
+        }
+        sRescanQueued = false;
+        sScannedFolder = saveFolder::path();
         sNewestScan = std::async(std::launch::async, readNewestCard);
         sScan = std::async(std::launch::async, readCards);
     }
@@ -710,16 +735,29 @@ namespace cr::ui::saves {
     bool finishScan() {
         if (isReady(sNewestScan)) {
             std::vector<CardInfo> newest = sNewestScan.get();
-            if (sScan.valid()) {
+            if (sScan.valid() && !isScanOutdated()) {
                 publish(std::move(newest));
                 return true;
             }
         }
         if (isReady(sScan)) {
-            publish(sScan.get());
+            std::vector<CardInfo> cards = sScan.get();
+            if (isScanOutdated()) {
+                rescan();
+                return false;
+            }
+            publish(std::move(cards));
             return true;
         }
         return false;
+    }
+
+    void rescanIfFolderChanged() {
+        if (sScannedFolder == saveFolder::path())
+            return;
+        sCards.clear();
+        sListJson.reset();
+        rescan();
     }
 
     std::string listJson() {
@@ -744,7 +782,7 @@ namespace cr::ui::saves {
         size_t newestSlot = 0;
         for (const CardInfo &card: cards) {
             for (size_t i = 0; i < card.slots.size(); i++) {
-                if (card.slots[i].used && (!newestCard || card.slots[i].lastPlayed > newestCard->slots[newestSlot].lastPlayed)) {
+                if (isLoadable(card.slots[i]) && (!newestCard || card.slots[i].lastPlayed > newestCard->slots[newestSlot].lastPlayed)) {
                     newestCard = &card;
                     newestSlot = i;
                 }
@@ -767,6 +805,8 @@ namespace cr::ui::saves {
             return fail("That save file cannot be read");
         if (!card->slots[slot].used)
             return fail("That quest log is empty");
+        if (!card->slots[slot].missingMods.empty())
+            return fail("Needs mods: " + commaList(card->slots[slot].missingMods));
         if (!setActiveSave(stem))
             return fail("A game is already running");
         sPendingLoad = {.active = true, .slot = slot};
@@ -865,12 +905,13 @@ namespace cr::ui::saves {
         const std::string stem = stripExtension(id);
         if (!isValidId(stem))
             return false;
-        if (phase() != Phase::Boot && stem == stripExtension(Config::paths.active_save.value))
+        if (phase() != Phase::Boot && stem == stripExtension(saveFolder::activeSave()))
             return false;
         std::error_code ec;
         const fs::path path = cardPath(stem);
-        if (!fs::is_regular_file(path, ec))
+        if (!fs::is_regular_file(path, ec) || !fs::remove(path, ec))
             return false;
-        return fs::remove(path, ec);
+        mod::saveSlots::cardDeleted(stem);
+        return true;
     }
 } // namespace cr::ui::saves

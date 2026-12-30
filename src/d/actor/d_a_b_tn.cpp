@@ -15,6 +15,10 @@
 #include "f_op/f_op_actor_enemy.h"
 #include "f_op/f_op_camera_mng.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daB_TN_HIO_c {
 public:
     daB_TN_HIO_c();
@@ -1144,8 +1148,21 @@ u32 daB_TN_c::getCutType() {
 void daB_TN_c::setDamage(dCcD_Sph* i_sph, int param_2) {
     u8 uVar5;
 
+#if PLATFORM_PC && PC_MOD
+    const bool managed = cr::mod::api::healthManaged(this);
+    const bool armored = mActionMode1 < 8;
+    const s16 managedHealth = health;
+    if (managed && armored) {
+        health = 30000;
+    } else if (!managed)
+#endif
     health = 100;
     cc_at_check(this, &mAtInfo);
+#if PLATFORM_PC && PC_MOD
+    if (managed && armored) {
+        health = managedHealth;
+    }
+#endif
     if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_UNK)) {
         mInvincibilityTimer = 20;
     } else if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_BOMB)) {
@@ -1207,6 +1224,13 @@ void daB_TN_c::setDamage(dCcD_Sph* i_sph, int param_2) {
             }
         }
 
+#if PLATFORM_PC && PC_MOD
+        if (managed) {
+            if (health <= 0) {
+                field_0x6fc = field_0x700;
+            }
+        } else
+#endif
         if (field_0x6fc > field_0x700 - 50.0f && mCutFlag) {
             field_0x6fc += 50;
         } else {
@@ -1215,6 +1239,9 @@ void daB_TN_c::setDamage(dCcD_Sph* i_sph, int param_2) {
 
         if (field_0x6fc >= field_0x700) {
             setActionMode(ACT_ENDING, ACTION2_0_e);
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyDefeated(this, "sword");
+#endif
             dComIfGp_setHitMark(3, this, i_sph->GetTgHitPosP(), NULL, NULL, 0);
         } else {
             setActionMode(ACT_DAMAGEL, mNextActionMode2);
@@ -1490,8 +1517,16 @@ void daB_TN_c::damage_check() {
                 setShieldEffect(&dStack_160);
                 setActionMode(ACT_GUARDL, ACTION2_0_e);
             } else {
+#if PLATFORM_PC && PC_MOD
+                const s16 managedHealth = health;
+#endif
                 health = 100;
                 cc_at_check(this, &mAtInfo);
+#if PLATFORM_PC && PC_MOD
+                if (cr::mod::api::healthManaged(this)) {
+                    health = managedHealth;
+                }
+#endif
                 mNextActionMode2 = ACTION2_0_e;
                 if (cM_rnd() < 0.5f) {
                     mNextActionMode2 = ACTION2_1_e;

@@ -14,6 +14,8 @@ namespace cr::ui::saves {
 
     void rescan();
 
+    void rescanIfFolderChanged();
+
     bool finishScan();
 
     std::string listJson();

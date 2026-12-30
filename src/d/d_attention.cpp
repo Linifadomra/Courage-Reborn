@@ -15,6 +15,9 @@
 #if PLATFORM_PC
 #include "d/actor/d_a_midna.h"
 #include "cr/core/config/config.hpp"
+#if PC_MOD
+#include "cr/mod/api/holds.hpp"
+#endif
 #endif
 
 #define DRAW_TYPE_YELLOW 0
@@ -299,6 +302,11 @@ dAttList_c* dAttention_c::getActionBtnB() {
 
     for (i = 0; i < mActionCount; i++) {
         if (mActionList[i].mType == fopAc_attn_SPEAK_e) {
+#if PLATFORM_PC && PC_MOD
+            if (cr::mod::api::farTalkHeld(mActionList[i].mDistance)) {
+                continue;
+            }
+#endif
             actor = mActionList[i].getActor();
             if (!(actor->attention_info.flags & fopAc_AttnFlag_NOTALK_e)) {
                 return &mActionList[i];

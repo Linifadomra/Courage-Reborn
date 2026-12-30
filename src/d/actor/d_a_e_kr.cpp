@@ -12,6 +12,10 @@
 #include "d/d_cc_uty.h"
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class e_krHIO_c : public fOpAcm_HIO_entry_c {
 public:
     e_krHIO_c() {
@@ -1586,6 +1590,11 @@ static s8 e_kr_damage(e_kr_class* i_this) {
 
     if (enemy->checkCutDownHitFlg()) {
         enemy->offCutDownHitFlg();
+#if PLATFORM_PC && PC_MOD
+        if (cr::mod::api::enemySurvivesFinisher(actor)) {
+            i_this->field_0x69c[0] = 0;
+        } else {
+#endif
         i_this->field_0x672 = 3;
         i_this->field_0xefc = 1;
         i_this->field_0x69c[0] = 0x46;
@@ -1600,6 +1609,9 @@ static s8 e_kr_damage(e_kr_class* i_this) {
         i_this->field_0xeb4 = cM_rndF(400.0f);
         i_this->field_0xebe = 15 + TREG_S(7);
         actor->health = 0;
+#if PLATFORM_PC && PC_MOD
+        }
+#endif
     }
 
     s8 retVal = 1;
@@ -1776,9 +1788,17 @@ static void damage_check(e_kr_class* i_this) {
             } else {
                 i_this->field_0x6d4 = -(cM_rndF(1000.0f) + 1000.0f);
             }
+#if PLATFORM_PC && PC_MOD
+            if (cr::mod::api::enemySurvivesTouch(actor, i_this->mAtInfo, 40)) {
+                i_this->mSound.startCreatureVoice(Z2SE_EN_KR_V_DAMAGE, -1);
+            } else {
+#endif
             i_this->mSound.startCreatureVoice(Z2SE_EN_KR_V_DEATH, -1);
             i_this->field_0xefc = 1;
             actor->health = 0;
+#if PLATFORM_PC && PC_MOD
+            }
+#endif
         } else {
             dKy_Sound_set(actor->current.pos, 100, fopAcM_GetID(i_this), 5);
             if (i_this->mAtInfo.mAttackPower == 0) {

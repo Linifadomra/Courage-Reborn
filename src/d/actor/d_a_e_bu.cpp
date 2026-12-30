@@ -8,6 +8,10 @@
 #include "d/actor/d_a_e_bu.h"
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_BU_HIO_c : public JORReflexible {
 public:
     daE_BU_HIO_c();
@@ -188,7 +192,11 @@ static void damage_check(e_bu_class* i_this) {
             }
         }
 
-        if (actor->health <= 1) {
+        if (actor->health <= 1
+#if PLATFORM_PC && PC_MOD
+            && !cr::mod::api::managedAlive(actor)
+#endif
+        ) {
             actor->health = 0;
             i_this->ccSph.SetTgHitMark((CcG_Tg_HitMark)3);
         }
@@ -820,6 +828,16 @@ static s8 action(e_bu_class* i_this) {
 
     if (enemy->checkCutDownHitFlg()) {
         enemy->offCutDownHitFlg();
+#if PLATFORM_PC && PC_MOD
+        if (cr::mod::api::enemySurvivesFinisher(actor)) {
+            i_this->sound.startCreatureVoice(Z2SE_EN_BU_V_DMG, -1);
+            enemy->offDownFlg();
+            actor->current.angle.z = 0;
+            anm_init(i_this, 7, 10.0f, 2, 1.0f);
+            i_this->action = ACTION_FIGHT;
+            i_this->mode = 0;
+        } else {
+#endif
         enemy->offDownFlg();
         actor->health = 0;
         i_this->timers[3] = 10;
@@ -828,6 +846,9 @@ static s8 action(e_bu_class* i_this) {
         i_this->sound.startCreatureVoice(Z2SE_EN_BU_V_DEAD, -1);
         i_this->modelMorf->setPlaySpeed(0.0f);
         i_this->ccSph.OffCoSetBit();
+#if PLATFORM_PC && PC_MOD
+        }
+#endif
     }
 
     if (i_this->hit_speed > 0.1f) {

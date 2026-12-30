@@ -18,6 +18,10 @@
 #include "SSystem/SComponent/c_counter.h"
 #include "delta_time.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_BG_HIO_c : public JORReflexible {
 public:
     daE_BG_HIO_c();
@@ -216,6 +220,9 @@ void daE_BG_c::damage_check() {
         dScnPly_c::setPauseTimer(0);
         mSphere.ClrTgHit();
         mCreatureSound.startCreatureVoice(Z2SE_EN_BG_V_DAMAGE, -1);
+#if PLATFORM_PC && PC_MOD
+        cr::mod::api::enemyDefeatedBy(this, mAtInfo);
+#endif
         if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_HOOKSHOT)) {
             setActionMode(6, 0);
         } else {

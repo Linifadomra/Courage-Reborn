@@ -12,6 +12,10 @@
 #include "Z2AudioLib/Z2Instances.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/world_actions.hpp"
+#endif
+
 #include "d_grass.inc" // IWYU pragma: keep
 #include "d_flower.inc"
 

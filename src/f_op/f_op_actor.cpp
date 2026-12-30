@@ -21,6 +21,7 @@
 
 #if PLATFORM_PC && PC_MOD
 #include "cr/mod/hooks.hpp"
+#include "cr/mod/api/corpses.hpp"
 #endif
 
 #if PLATFORM_PC
@@ -274,7 +275,15 @@ static int fopAc_Draw(void* i_this) {
             }
 #endif
 
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::corpseDrawBegin(actor);
+#endif
+
             ret = fpcLf_DrawMethod((leafdraw_method_class*)actor->sub_method, actor);
+
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::corpseDrawEnd();
+#endif
 
 #if PC_MOD
             if (cr::mod::hooks::actorPostDraw != NULL) {
@@ -321,6 +330,16 @@ static bool isFrozenByFreecam(const fopAc_ac_c*) {
 }
 #endif
 
+#if PLATFORM_PC && PC_MOD
+static bool isHeldCorpse(const fopAc_ac_c* actor) {
+    return cr::mod::api::corpseHeld(actor);
+}
+#else
+static bool isHeldCorpse(const fopAc_ac_c*) {
+    return false;
+}
+#endif
+
 static int fopAc_Execute(void* i_this) {
     fopAc_ac_c* actor = (fopAc_ac_c*)i_this;
     int ret = 1;
@@ -355,7 +374,7 @@ static int fopAc_Execute(void* i_this) {
     JUT_ASSERT(685, -1.0e32f < actor->current.pos.x && actor->current.pos.x < 1.0e32f && -1.0e32f < actor->current.pos.y && actor->current.pos.y < 1.0e32f && -1.0e32f < actor->current.pos.z && actor->current.pos.z < 1.0e32f);
     #endif
 
-    if (!dComIfGp_isPauseFlag() && !dScnPly_c::isPause() && !dComIfA_PauseCheck() && !isFrozenByFreecam(actor)) {
+    if (!dComIfGp_isPauseFlag() && !dScnPly_c::isPause() && !dComIfA_PauseCheck() && !isFrozenByFreecam(actor) && !isHeldCorpse(actor)) {
         daSus_c::check(actor);
         actor->eventInfo.beforeProc();
         s32 move = dComIfGp_event_moveApproval(actor);

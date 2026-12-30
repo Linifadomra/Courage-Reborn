@@ -343,6 +343,7 @@ void daNpcT_MotionSeqMngr_c::initialize() {
     mEndSequence = false;
 }
 #if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/npcs.hpp"
 #include "cr/mod/hooks.hpp"
 #endif
 
@@ -2094,6 +2095,9 @@ void daNpcT_c::evtChange() {
         }
 
         mEvtId = dComIfGp_getEventManager().getEventIdx(this, mpEvtData[mEvtNo].eventName, 0xFF);
+#if PLATFORM_PC && PC_MOD
+        cr::mod::api::noteNpcTalkEvent(this);
+#endif
         dComIfGp_getEvent()->reset(this);
         fopAcM_orderChangeEventId(this, mEvtId, 1, 0xFFFF);
     }

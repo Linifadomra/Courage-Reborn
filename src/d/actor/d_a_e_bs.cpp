@@ -8,6 +8,10 @@
 #include "d/actor/d_a_e_bs.h"
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_BS_HIO_c : public JORReflexible {
 public:
     daE_BS_HIO_c();
@@ -443,7 +447,11 @@ static void damage_check(e_bs_class* i_this) {
                 cc_at_check(actor, &i_this->atInfo);
 
                 if (i_this->atInfo.mpCollider->ChkAtType(AT_TYPE_HOOKSHOT)) {
+#if PLATFORM_PC && PC_MOD
+                    cr::mod::api::enemyTakesHit(actor, 10, "clawshot");
+#else
                     actor->health -= 10;
+#endif
                 }
 
                 if (i_this->atInfo.mpCollider->ChkAtType(AT_TYPE_WOLF_ATTACK | AT_TYPE_WOLF_CUT_TURN | AT_TYPE_10000000 | AT_TYPE_MIDNA_LOCK)) {
@@ -488,7 +496,11 @@ static void damage_check(e_bs_class* i_this) {
         }
 
         for (int i = 0; i < 2; i++) {
-            if (actor->health <= 1) {
+            if (actor->health <= 1
+#if PLATFORM_PC && PC_MOD
+                && !cr::mod::api::managedAlive(actor)
+#endif
+            ) {
                 actor->health = 0;
                 i_this->ccSph[i].SetTgHitMark((CcG_Tg_HitMark)3);
             }

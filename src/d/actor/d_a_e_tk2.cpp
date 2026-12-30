@@ -11,6 +11,10 @@
 #include "d/d_s_play.h"
 #include "delta_time.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 enum Action {
     /* 0x0 */ ACT_TK2_WAIT,
     /* 0x1 */ ACT_TK2_FIND,
@@ -147,7 +151,11 @@ static void damage_check(e_tk2_class* i_this) {
                 i_this->mActionTimer[0] = 50;
             } else {
                 cc_at_check(actor, &i_this->mAtInfo);
-                if (i_this->mAtInfo.mHitType == HIT_TYPE_STUN) {
+                if (i_this->mAtInfo.mHitType == HIT_TYPE_STUN
+#if PLATFORM_PC && PC_MOD
+                    || cr::mod::api::enemySurvivesTouch(actor, i_this->mAtInfo, 1)
+#endif
+                ) {
                     i_this->mAction = ACT_TK2_S_DAMAGE;
                 } else {
                     i_this->mAction = ACT_TK2_DAMAGE;
@@ -156,11 +164,19 @@ static void damage_check(e_tk2_class* i_this) {
             }
         }
 
-        if (actor->health <= 1) {
+        if (actor->health <= 1
+#if PLATFORM_PC && PC_MOD
+            && !cr::mod::api::managedAlive(actor)
+#endif
+        ) {
             actor->health = 0;
             i_this->mSph.SetTgHitMark(CcG_Tg_UNK_MARK_3);
         }
-        if (actor->health <= 1) {  // Yes, this is a duplicate (??)
+        if (actor->health <= 1
+#if PLATFORM_PC && PC_MOD
+            && !cr::mod::api::managedAlive(actor)
+#endif
+        ) {  // Yes, this is a duplicate (??)
             actor->health = 0;
             i_this->mSph.SetTgHitMark(CcG_Tg_UNK_MARK_3);
         }

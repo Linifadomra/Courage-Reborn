@@ -15,6 +15,23 @@
 #include "SSystem/SComponent/c_math.h"
 #include "Z2AudioLib/Z2Instances.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+
+static bool swarmKilled(e_bee_class* i_this) {
+    bool killed = false;
+    for (int i = 0; i < i_this->mNumBees; i++) {
+        s8 action = i_this->mBees[i].mAction;
+        if (action == bee_s::ACT_FAIL) {
+            killed = true;
+        } else if (action != bee_s::ACT_DEAD) {
+            return false;
+        }
+    }
+    return killed;
+}
+#endif
+
 static bool hio_set;
 
 static daE_Bee_HIO_c l_HIO;
@@ -510,6 +527,10 @@ static void bee_control(e_bee_class* i_this) {
         i_this->mBoomerangAngle = 0;
     }
 
+#if PLATFORM_PC && PC_MOD
+    bool wasKilled = swarmKilled(i_this);
+#endif
+
     bee_s* bee;
     bee = i_this->mBees;
     s8 active_bees;
@@ -584,6 +605,12 @@ static void bee_control(e_bee_class* i_this) {
             bee->mSound.framework(0, dComIfGp_getReverb(fopAcM_GetRoomNo(a_this)));
         }
     }
+
+#if PLATFORM_PC && PC_MOD
+    if (!wasKilled && swarmKilled(i_this)) {
+        cr::mod::api::enemyDefeated(a_this, "other");
+    }
+#endif
 
     if (active_bees == 0) {
         fopAcM_delete(a_this);

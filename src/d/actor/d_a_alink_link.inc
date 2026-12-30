@@ -193,6 +193,15 @@ BOOL daAlink_c::setBodyAngleToCamera() {
                 sp8 = sp8 + (s16)(gyro_y * gyro_scale);
             }
         }
+        {
+            f32 mouse_scale = DEG2S_CONSTANT;
+            if (dComIfGp_checkPlayerStatus0(0, 0x200000)) {
+                mouse_scale /= dComIfGp_getCameraZoomScale(field_0x317c);
+            }
+            s16 mouse_pitch = (s16)(cr::input::mouseLook::pitchDegrees() * mouse_scale);
+            shape_angle.y = shape_angle.y - (s16)(cr::input::mouseLook::yawDegrees() * mouse_scale);
+            sp8 = tp_aim ? sp8 + mouse_pitch : sp8 - mouse_pitch;
+        }
 #endif
 
         if (checkNotItemSinkLimit() && sp8 > 0) {

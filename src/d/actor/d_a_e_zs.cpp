@@ -9,6 +9,17 @@
 #include "f_op/f_op_actor_enemy.h"
 #include "d/actor/d_a_b_ds.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#include "d/d_cc_uty.h"
+
+static bool survivesBlow(fopAc_ac_c* i_this, cCcD_Obj* i_collider) {
+    dCcU_AtInfo hit = {};
+    hit.mpCollider = i_collider;
+    return cr::mod::api::enemySurvivesKill(i_this, hit);
+}
+#endif
+
 class daE_ZS_HIO_c {
 public:
     daE_ZS_HIO_c();
@@ -82,7 +93,11 @@ static daE_ZS_HIO_c l_HIO;
 void daE_ZS_c::damage_check() {
     static u16 eff_Damage_id[] = {0x8BE9, 0x8BEA, 0x8BEB};
 
+#if PLATFORM_PC && PC_MOD
+    if ((health > 1 || (health > 0 && cr::mod::api::healthManaged(this))) && field_0x670 == 0 && field_0x673 && mAction != 3 && mCyl.ChkTgSet()) {
+#else
     if (health > 1 && field_0x670 == 0 && field_0x673 && mAction != 3 && mCyl.ChkTgSet()) {
+#endif
         cXyz eff_pos;
         mDoMtx_stack_c::copy(mpMorf->getModel()->getAnmMtx(1));
         mDoMtx_stack_c::multVecZero(&eff_pos);
@@ -102,14 +117,21 @@ void daE_ZS_c::damage_check() {
                 }
             }
 
-            if ((mCyl.GetTgHitObj()->ChkAtType(AT_TYPE_SPINNER) && daPy_getPlayerActorClass()->checkSpinnerTriggerAttack())
+            if (((mCyl.GetTgHitObj()->ChkAtType(AT_TYPE_SPINNER) && daPy_getPlayerActorClass()->checkSpinnerTriggerAttack())
                 || mCyl.GetTgHitObj()->ChkAtType(AT_TYPE_NORMAL_SWORD)
                 || mCyl.GetTgHitObj()->ChkAtType(AT_TYPE_CSTATUE_BOSS_SWING)
                 || mCyl.GetTgHitObj()->ChkAtType(AT_TYPE_MIDNA_LOCK)
                 || mCyl.GetTgHitObj()->ChkAtType(AT_TYPE_IRON_BALL)
-                || mCyl.GetTgHitObj()->ChkAtType(AT_TYPE_BOMB)) {
+                || mCyl.GetTgHitObj()->ChkAtType(AT_TYPE_BOMB))
+#if PLATFORM_PC && PC_MOD
+                && !survivesBlow(this, mpCollider)
+#endif
+            ) {
                 health = 0;
                 field_0x560 = 0;
+#if PLATFORM_PC && PC_MOD
+                cr::mod::api::enemyDefeated(this, "other");
+#endif
                 def_se_set(&mSound, mpCollider, 0x1F, NULL);
                 dComIfGp_setHitMark(3, this, &my_vec_1, &shape_angle, NULL, 0);
                 if (mCyl.GetTgHitObj()->ChkAtType(AT_TYPE_CSTATUE_BOSS_SWING) == 0

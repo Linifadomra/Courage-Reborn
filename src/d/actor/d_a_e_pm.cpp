@@ -20,6 +20,10 @@
 #include "f_op/f_op_actor_enemy.h"
 #include "f_op/f_op_camera_mng.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_PM_HIO_c {
 public:
     daE_PM_HIO_c();
@@ -2538,6 +2542,9 @@ void daE_PM_c::ObjHit() {
                         mBossHealth--;
                         if (mBossHealth == 0) {
                             daPy_getPlayerActorClass()->onPlayerNoDraw();
+#if PLATFORM_PC && PC_MOD
+                            cr::mod::api::enemyDefeated(this, "other");
+#endif
                         }
                     } else {
                         mAction = ACT_DAMAGE;
@@ -2547,6 +2554,9 @@ void daE_PM_c::ObjHit() {
                     mBossHealth--;
                     if (mBossHealth == 0) {
                         daPy_getPlayerActorClass()->onPlayerNoDraw();
+#if PLATFORM_PC && PC_MOD
+                        cr::mod::api::enemyDefeated(this, "other");
+#endif
                     }
                 }
             }

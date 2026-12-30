@@ -12,6 +12,10 @@
 #include "Z2AudioLib/Z2Instances.h"
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_FK_HIO_c : public JORReflexible {
 public:
     daE_FK_HIO_c();
@@ -610,6 +614,9 @@ void daE_FK_c::At_Check(int i_sphIdx) {
 
         if ((s16)mAtInfo.mAttackPower > 0) {
             S16_SUB(health, mAtInfo.mAttackPower);
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyHit(this, mAtInfo);
+#endif
         }
 
         int unk_r29 = 0;

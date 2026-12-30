@@ -14,6 +14,10 @@
 #include "Z2AudioLib/Z2Instances.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 
 static s16 mAttackNo = 3;
 
@@ -611,7 +615,11 @@ static void damage_check(e_po_class* i_this) {
     }
     if (i_this->mActionID == ACT_DAMAGE || i_this->mActionID == ACT_AVOID ||
         i_this->mActionID == ACT_OPENING || i_this->mActionID == ACT_HOLL_DEMO ||
-        a_this->health <= 1)
+        (a_this->health <= 1
+#if PLATFORM_PC && PC_MOD
+         && !cr::mod::api::managedAlive(a_this)
+#endif
+        ))
     {
         return;
     }
@@ -666,7 +674,11 @@ static void damage_check(e_po_class* i_this) {
 
         dComIfGp_setHitMark(3, &i_this->enemy, &temp_vec, &i_this->enemy.shape_angle, NULL, 0);
         i_this->mType = 0;
-        if (a_this->health <= 1) {
+        if (a_this->health <= 1
+#if PLATFORM_PC && PC_MOD
+            && !cr::mod::api::enemyKeptAlive(a_this, i_this->mAtInfo)
+#endif
+        ) {
             a_this->health = 0;
             if (mArg0Check(i_this, 0xFF) == 2) {
                 mRollHp = a_this->health;
@@ -749,11 +761,19 @@ static void e_po_wolfbite(e_po_class* i_this) {
         }
         if (a_this->health <= 0 || a_this->checkWolfBiteDamage()) {
             a_this->offWolfBiteDamage();
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyTakesHit(a_this, 4, "wolf");
+#else
             a_this->health -= 4;
+#endif
             if (mArg0Check(i_this, 0xFF) == 2) {
                 mRollHp = a_this->health;
             }
-            if (a_this->health <= 1) {
+            if (a_this->health <= 1
+#if PLATFORM_PC && PC_MOD
+                && !cr::mod::api::managedAlive(a_this)
+#endif
+            ) {
                 player_p->offWolfEnemyHangBite();
                 i_this->mActionID = ACT_DEAD;
                 i_this->mType = 0;
@@ -1201,6 +1221,11 @@ static void e_po_dead(e_po_class* i_this) {
 
     case 20:
         if ((int)i_this->mpMorf->getFrame() < 1) {
+#if PLATFORM_PC && PC_MOD
+            if (cr::mod::api::healthManaged(a_this)) {
+                a_this->health = 1;
+            } else
+#endif
             a_this->health = 90;
             if (mArg0Check(i_this, 0xFF) == 2) {
                 mRollHp = a_this->health;
@@ -2518,7 +2543,11 @@ static void action(e_po_class* i_this) {
             }
         }
     }
-    if (i_this->field_0x759 == 0 && a_this->health > 1) {
+    if (i_this->field_0x759 == 0 && (a_this->health > 1
+#if PLATFORM_PC && PC_MOD
+        || cr::mod::api::managedAlive(a_this)
+#endif
+        )) {
         if (i_this->mAnmID == ANM_RUN_AFTER2) {
             i_this->mSound1.startCreatureSoundLevel(Z2SE_EN_PO_MOVE, 0, -1);
         } else {
@@ -2741,7 +2770,11 @@ static int daE_PO_Execute(e_po_class* i_this) {
                                 i_this->field_0x76C * cM_ssin((s16)(int)(i_this->field_0x740 * 2000)), 2,
                                 0x800);
             i_this->field_0x764.z = i_this->field_0x76C * cM_ssin((s16)(int)((f64)i_this->field_0x740 * 2500));
-            if (a_this->health > 1) {
+            if (a_this->health > 1
+#if PLATFORM_PC && PC_MOD
+                || cr::mod::api::managedAlive(a_this)
+#endif
+            ) {
                 i_this->mSound1.startCreatureSoundLevel(Z2SE_EN_PO_LAMP, 0, -1);
             }
         }
@@ -2772,7 +2805,11 @@ static int daE_PO_Execute(e_po_class* i_this) {
     }
 
     i_this->field_0xA68 = 0;
-    if (a_this->health <= 1) {
+    if (a_this->health <= 1
+#if PLATFORM_PC && PC_MOD
+        && !cr::mod::api::managedAlive(a_this)
+#endif
+    ) {
         i_this->field_0x764.x = 0;
         i_this->field_0x764.y = a_this->shape_angle.y - 22000;
         i_this->field_0x764.z = 20000;

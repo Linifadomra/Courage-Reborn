@@ -20,6 +20,7 @@ void endDraw();
 bool isReplayDraw();
 unsigned ticksThisDraw();
 float drawAlpha();
+bool drawnProjViewMtx(float (*pOut)[4]);
 
 void setItem3DList(bool active);
 

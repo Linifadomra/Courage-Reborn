@@ -11,6 +11,10 @@
 #include "SSystem/SComponent/c_counter.h"
 #include "delta_time.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_RB_HIO_c : public JORReflexible {
 public:
     daE_RB_HIO_c();
@@ -104,7 +108,11 @@ static void damage_check(e_rb_class* i_this) {
 
             i_this->field_0xa50 = i_this->atInfo.mHitDirection.y;
 
-            if (i_this->atInfo.mpCollider->ChkAtType(AT_TYPE_BOOMERANG | AT_TYPE_HOOKSHOT | AT_TYPE_40 | AT_TYPE_SHIELD_ATTACK)) {
+            if (i_this->atInfo.mpCollider->ChkAtType(AT_TYPE_BOOMERANG | AT_TYPE_HOOKSHOT | AT_TYPE_40 | AT_TYPE_SHIELD_ATTACK)
+#if PLATFORM_PC && PC_MOD
+                && !cr::mod::api::healthManaged(enemy)
+#endif
+            ) {
                 enemy->health = 1;
             }
 
@@ -128,7 +136,11 @@ static void damage_check(e_rb_class* i_this) {
             i_this->field_0xa2c = 1.5f + JREG_F(4);
         }
 
-        if (enemy->health <= 1) {
+        if (enemy->health <= 1
+#if PLATFORM_PC && PC_MOD
+            && !cr::mod::api::managedAlive(enemy)
+#endif
+        ) {
             enemy->health = 0;
             i_this->ccSph.SetTgHitMark((CcG_Tg_HitMark)3);
         }

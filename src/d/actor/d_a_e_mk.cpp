@@ -21,6 +21,10 @@
 #include "Z2AudioLib/Z2Instances.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_MK_HIO_c : public JORReflexible {
 public:
     virtual ~daE_MK_HIO_c() {}
@@ -821,7 +825,11 @@ static void damage_check(e_mk_class* i_this) {
         }
     }
 
-    if (actor->health <= 1) {
+    if (actor->health <= 1
+#if PLATFORM_PC && PC_MOD
+        && !cr::mod::api::managedAlive(actor)
+#endif
+    ) {
         actor->health = 0;
         i_this->tgSph.SetTgHitMark((CcG_Tg_HitMark)3);
     }

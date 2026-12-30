@@ -16,6 +16,10 @@
 #include <cstdio>
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/save_slots.hpp"
+#endif
+
 #if PLATFORM_WII || PLATFORM_SHIELD
 #include <revolution/sc.h>
 #include <revolution/wpad.h>
@@ -1481,6 +1485,10 @@ void dSv_info_c::init() {
     unk_0x0 = 0;
     unk_0x1 = 0;
 #endif
+
+#if PLATFORM_PC && PC_MOD
+    cr::mod::saveSlots::reset();
+#endif
 }
 
 static void dummy() {
@@ -1878,6 +1886,9 @@ int dSv_info_c::card_to_memory(char* i_cardPtr, int i_dataNum) {
     dMeter2Info_setSaveStageName(g_dComIfG_gameInfo.info.getPlayer().getPlayerReturnPlace().getName());
 
     OS_REPORT("########### save stage ====> %s\n", dMeter2Info_getSaveStageName());
+#if PLATFORM_PC && PC_MOD
+    cr::mod::saveSlots::slotLoaded(i_dataNum);
+#endif
     if (i_cardPtr - var_r30 > (QUEST_LOG_SIZE - 8)) {
         printf("LOAD size over(%d/%d)\n", (QUEST_LOG_SIZE - 8), (int)(i_cardPtr - var_r30));
         return -1;

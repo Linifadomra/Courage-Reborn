@@ -13,6 +13,10 @@
 #include "d/d_com_inf_game.h"
 #include "Z2AudioLib/Z2Instances.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 daE_SB_HIO_c::daE_SB_HIO_c() {
     field_0x04 = -1;
     search_area = 1100.0f;
@@ -430,6 +434,12 @@ void daE_SB_c::Attack_Motion() {
 
 void daE_SB_c::Bomb_Death_Motion() {
     if (field_0x5c8 == 0) {
+#if PLATFORM_PC && PC_MOD
+        if (health > 0) {
+            cr::mod::api::enemyDefeated(this, "bomb");
+            health = 0;
+        }
+#endif
         dBomb_c::createNormalBombExplode(&current.pos);
         mCyl.OffAtSetBit();
         mCyl.OnTgNoHitMark();
@@ -781,7 +791,15 @@ void daE_SB_c::Search_Bomb() {
 }
 
 void daE_SB_c::ChanceMotion() {
+#if PLATFORM_PC && PC_MOD
+    if (health <= 0 || (field_0x5e6 <= 0 && !cr::mod::api::healthManaged(this))) {
+        if (health > 0) {
+            cr::mod::api::enemyDefeated(this, "sword");
+            health = 0;
+        }
+#else
     if (field_0x5e6 <= 0) {
+#endif
         mSound.startCreatureSound(Z2SE_EN_SB_DEATH, 0, -1);
         mCyl.OffAtSetBit();
         mCyl.OnTgNoHitMark();
@@ -839,7 +857,23 @@ void daE_SB_c::Obj_Damage() {
         }
 
         cCcD_Obj* tg_hit_obj = mCyl.GetTgHitObj();
+#if PLATFORM_PC && PC_MOD
+        const u32 hitCutType = daPy_getPlayerActorClass()->getCutType();
+        const s16 hitAngle = shape_angle.y - s_TargetAngle;
+        const bool counterHit = tg_hit_obj->ChkAtType(AT_TYPE_NORMAL_SWORD) &&
+                                !tg_hit_obj->ChkAtType(AT_TYPE_SHIELD_ATTACK | AT_TYPE_HOOKSHOT | AT_TYPE_BOMB) &&
+                                (field_0x5b0 == 0 || field_0x602 == 1) && hitAngle > -0x3000 && hitAngle < 0x3000 &&
+                                ((field_0x5e8 == 1 && daPy_getPlayerActorClass()->getCutCount() > 1) ||
+                                 (hitCutType != daPy_py_c::CUT_TYPE_NM_VERTICAL && hitCutType != daPy_py_c::CUT_TYPE_JUMP));
+        const s16 shellHealth = health;
+#endif
         cc_at_check(this, &mAtInfo);
+#if PLATFORM_PC && PC_MOD
+        if (!counterHit) {
+            health = shellHealth;
+            cr::mod::api::enemyHitUndone(this, mAtInfo);
+        }
+#endif
         field_0x60c = 0xF;
         if (tg_hit_obj->ChkAtType(AT_TYPE_SHIELD_ATTACK)) {
             field_0x60c = 10;
@@ -927,7 +961,17 @@ void daE_SB_c::Obj_Damage() {
                     }
 
                     if (field_0x5ac == 3) {
+#if PLATFORM_PC && PC_MOD
+                        if (!cr::mod::api::managedAlive(this)) {
+                            if (health > 0) {
+                                cr::mod::api::enemyDefeatedBy(this, mAtInfo);
+                                health = 0;
+                            }
+                            field_0x603 = 1;
+                        }
+#else
                         field_0x603 = 1;
+#endif
                     } else {
                         ChanceMotion();
                         --field_0x5e6;
@@ -1144,6 +1188,9 @@ cPhs_Step daE_SB_c::Create() {
         }
 
         field_0x5e6 = 3;
+#if PLATFORM_PC && PC_MOD
+        health = 100;
+#endif
         daE_SB_Execute(this);
     }
 

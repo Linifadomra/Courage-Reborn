@@ -62,6 +62,11 @@ void daAlink_c::setHorseWhistleModel() {
 }
 
 int daAlink_c::procGrassWhistleGetInit() {
+#if PLATFORM_PC && PC_MOD
+    if (cr::mod::api::blockWhistle(mPriActorOwn)) {
+        return procWaitInit();
+    }
+#endif
     if (mEquipItem != dItemNo_NONE_e) {
         return procPreActionUnequipInit(PROC_GRASS_WHISTLE_GET, mPriActorOwn);
     }

@@ -76,6 +76,7 @@ CR_FILENAME_LOGGER();
 
 #include "cr/boot/assets/setup.hpp"
 #include "cr/core/input/setup.hpp"
+#include "cr/input/mouse_look.hpp"
 
 #include "gcesfa/gcesfa.hpp"
 
@@ -327,6 +328,7 @@ namespace {
             cr::ui::overlay().tick(dtSeconds);
 #endif
             cr::mod::tickIdle(dtSeconds);
+            cr::input::mouseLook::update();
 
             const bool running = gameRunning();
             const bool worldFrozen = cr::freecam::freezesWorld();

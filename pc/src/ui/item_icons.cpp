@@ -8,6 +8,11 @@ CR_FILENAME_LOGGER();
 #include "cr/ui/game_textures.hpp"
 #include "d/d_item_data.h"
 
+#include <algorithm>
+#include <charconv>
+#include <iterator>
+#include <optional>
+
 namespace cr::ui::itemIcons {
     namespace {
         constexpr const char *kArchivePath = "/res/Layout/itemicon.arc";
@@ -33,22 +38,46 @@ namespace cr::ui::itemIcons {
             {"heartPiece", dItemNo_KAKERA_HEART_e},
         };
 
-        const IconItem *findIcon(std::string_view name) {
+        std::optional<u8> findItem(std::string_view name) {
             for (const IconItem &icon: kIcons) {
                 if (icon.name == name)
-                    return &icon;
+                    return icon.item;
             }
-            return nullptr;
+
+            unsigned int number = 0;
+            const char *end = name.data() + name.size();
+            const auto parsed = std::from_chars(name.data(), end, number);
+            if (parsed.ec != std::errc() || parsed.ptr != end || number >= std::size(dItem_data::item_resource))
+                return std::nullopt;
+            return static_cast<u8>(number);
+        }
+
+        gameTextures::Image padToSquare(const gameTextures::Image &image) {
+            const int side = std::max(image.width, image.height);
+            if (image.rgba.empty() || (image.width == side && image.height == side))
+                return image;
+
+            gameTextures::Image square{side, side, {}};
+            square.rgba.resize(static_cast<size_t>(side) * side * 4);
+            const int left = (side - image.width) / 2;
+            const int top = (side - image.height) / 2;
+            const size_t rowBytes = static_cast<size_t>(image.width) * 4;
+            for (int row = 0; row < image.height; row++) {
+                const auto source = image.rgba.begin() + static_cast<size_t>(row) * rowBytes;
+                const size_t target = (static_cast<size_t>(top + row) * side + left) * 4;
+                std::copy(source, source + rowBytes, square.rgba.begin() + target);
+            }
+            return square;
         }
 
         std::vector<std::uint8_t> encodeIcon(JKRArchive &archive, std::string_view name) {
-            const IconItem *icon = findIcon(name);
-            if (!icon) {
+            const std::optional<u8> item = findItem(name);
+            if (!item) {
                 LOG_WARN("Unknown item icon {}", name);
                 return {};
             }
 
-            const s16 index = dItem_data::getTexture(icon->item);
+            const s16 index = dItem_data::getTexture(*item);
             if (index < 0)
                 return {};
 
@@ -56,7 +85,7 @@ namespace cr::ui::itemIcons {
             if (!timg)
                 return {};
 
-            return gameTextures::encodePng(gameTextures::decode(timg));
+            return gameTextures::encodePng(padToSquare(gameTextures::decode(timg)));
         }
     }
 

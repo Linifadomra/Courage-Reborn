@@ -433,6 +433,9 @@ void dFlower_data_c::WorkAt(fopAc_ac_c* i_hitActor, u32 i_massFlg, int i_roomNo,
         if (m_tableNo >= 0) {
             fopAcM_createItemFromTable(&m_pos, m_tableNo, -1, i_roomNo, NULL, 0, NULL, NULL, NULL, false);
         }
+#if PLATFORM_PC && PC_MOD
+        cr::mod::api::queueWorldAction(cr::mod::api::WorldAction::GrassCut, m_pos, i_roomNo, "flower");
+#endif
 
         if (data_805284E8 == 0) {
             data_805284E8 = 1;

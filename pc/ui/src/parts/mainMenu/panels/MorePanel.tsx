@@ -6,6 +6,7 @@ import { useMenu } from "@/hooks/mainMenu/useMenu";
 import { TitlePlate } from "@/components/panels/TitlePlate";
 import { MenuSlab } from "@/parts/mainMenu/buttons/MenuSlab";
 import { morePanelLayout } from "@/parts/mainMenu/layout/morePanelLayout";
+import { modEntryKey } from "@/utils/modUi/modEntryKey";
 import "./morePanel.css";
 
 export const morePanelItems: readonly TMenuEntry[] = [
@@ -14,12 +15,12 @@ export const morePanelItems: readonly TMenuEntry[] = [
 ];
 
 export function MorePanel() {
-  const { moreOpen, closeMore } = useMenu();
+  const { moreOpen, moreItems, closeMore } = useMenu();
   const ui = useUiScale();
   const { px } = ui;
   if (!moreOpen) return null;
 
-  const layout = morePanelLayout(ui);
+  const layout = morePanelLayout(ui, moreItems.length);
   const { width, height } = layout.panel;
   const pad = layout.pad;
   const plateWidth = px(200);
@@ -66,16 +67,16 @@ export function MorePanel() {
         <TitlePlate box={{ left: pad, top: 0, width: plateWidth, height: plateHeight }} title="More" />
       </box>
       <box className="morePanelSlabs" style={{ left: pad, top: layout.slabTop, gap: layout.slabGap }}>
-        {morePanelItems.map((entry, i) => (
+        {moreItems.map((entry, i) => (
           <MenuSlab
-            key={entry.key}
+            key={modEntryKey(entry)}
             entry={entry}
             zone={EMenuZone.More}
             index={i}
             width={width - pad * 2}
             height={layout.slabHeight}
             delay={120 + i * 70}
-            showHint
+            showHint={layout.showHints}
           />
         ))}
       </box>

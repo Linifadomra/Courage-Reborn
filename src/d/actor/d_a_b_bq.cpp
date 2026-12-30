@@ -18,6 +18,10 @@
 #include "c/c_damagereaction.h"
 #include <cmath>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 enum B_bq_RES_File_ID {
     /* BCK */
     /* 0x07 */ BCK_BQ_APPEAR = 0x7,
@@ -650,6 +654,9 @@ static void b_bq_damage(b_bq_class* i_this) {
             i_this->mAction = ACTION_END;
             i_this->mMode = 0;
             i_this->mDemoMode = 50;
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyDefeated(i_this, "sword");
+#endif
             return;
         }
 
@@ -681,6 +688,9 @@ static void b_bq_damage(b_bq_class* i_this) {
             i_this->mAction = ACTION_END;
             i_this->mMode = 0;
             i_this->mDemoMode = 50;
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyDefeated(i_this, "sword");
+#endif
             return;
         }
     }

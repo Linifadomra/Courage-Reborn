@@ -288,7 +288,9 @@ struct CameraData {
     CameraState track;
     CameraBackup backup;
     TrimState trim;
+    Mtx44 drawnProjView;
     bool applied = false;
+    bool drawnValid = false;
 };
 
 struct MatrixState {

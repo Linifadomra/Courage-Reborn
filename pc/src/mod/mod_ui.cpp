@@ -11,6 +11,7 @@ CR_FILENAME_LOGGER();
 #include <petrichor/petrichor.h>
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -30,12 +31,28 @@ namespace cr::mod {
             constexpr std::size_t kMaxPendingToasts = 8;
             constexpr std::uintmax_t kMaxBundleBytes = 32u * 1024u * 1024u;
 
+            constexpr std::array<std::string_view, 7> kOverridableTargets = {
+                "pause/escape", "pause/maploader", "pause/freecam", "pause/screenshots", "pause/updates",
+                "main/screenshots", "main/updates",
+            };
+
             struct Item {
+                std::string modId;
+                std::string id;
+                ItemFields fields;
+            };
+
+            struct Profile {
+                std::string modId;
+                std::string json;
+            };
+
+            struct Override {
+                std::string target;
                 std::string modId;
                 std::string id;
                 std::string label;
                 std::string hint;
-                std::string scope;
             };
 
             struct PendingEmit {
@@ -45,6 +62,8 @@ namespace cr::mod {
             };
 
             std::vector<Item> sItems;
+            std::vector<Override> sOverrides;
+            std::vector<Profile> sProfiles;
             std::map<std::string, std::string, std::less<> > sStates;
             std::vector<std::string> sPendingShows;
             std::vector<UiEvent> sPendingToasts;
@@ -111,6 +130,10 @@ namespace cr::mod {
                     event.stateJson = it != sStates.end() ? it->second : emptyState();
                 }
                 send(event);
+            }
+
+            void itemsChanged() {
+                broadcast(UiEventType::Items, {});
             }
 
             void eraseValue(std::vector<std::string> &values, std::string_view value) {
@@ -233,13 +256,11 @@ namespace cr::mod {
             return it != sStates.end() ? &it->second : nullptr;
         }
 
-        ItemResult registerItem(std::string_view modId, std::string_view id, std::string_view label,
-                                std::string_view hint, std::string_view scope) {
+        ItemResult registerItem(std::string_view modId, std::string_view id, ItemFields fields) {
             for (Item &item: sItems) {
                 if (item.modId == modId && item.id == id) {
-                    item.label.assign(label);
-                    item.hint.assign(hint);
-                    item.scope.assign(scope);
+                    item.fields = std::move(fields);
+                    itemsChanged();
                     return ItemResult::Replaced;
                 }
             }
@@ -247,21 +268,92 @@ namespace cr::mod {
                                              [modId](const Item &item) { return item.modId == modId; });
             if (static_cast<std::size_t>(owned) >= kMaxItemsPerMod)
                 return ItemResult::LimitReached;
-            sItems.push_back(
-                Item{
-                    std::string(modId), std::string(id), std::string(label), std::string(hint), std::string(scope)
-                });
+            sItems.push_back(Item{std::string(modId), std::string(id), std::move(fields)});
+            itemsChanged();
             return ItemResult::Added;
         }
 
+        bool updateItem(std::string_view modId, std::string_view id, const ItemPatch &patch) {
+            const auto item = std::find_if(sItems.begin(), sItems.end(), [modId, id](const Item &entry) {
+                return entry.modId == modId && entry.id == id;
+            });
+            if (item == sItems.end())
+                return false;
+            bool changed = false;
+            const auto apply = [&changed](std::string &field, const std::optional<std::string> &value) {
+                if (value && field != *value) {
+                    field = *value;
+                    changed = true;
+                }
+            };
+            apply(item->fields.label, patch.label);
+            apply(item->fields.hint, patch.hint);
+            apply(item->fields.icon, patch.icon);
+            apply(item->fields.key, patch.key);
+            apply(item->fields.badge, patch.badge);
+            if (changed)
+                itemsChanged();
+            return true;
+        }
+
+        void setProfile(std::string_view modId, std::string_view json) {
+            const auto existing = std::find_if(sProfiles.begin(), sProfiles.end(),
+                                               [modId](const Profile &entry) { return entry.modId == modId; });
+            if (existing != sProfiles.end() && existing->json == json && existing + 1 == sProfiles.end())
+                return;
+            if (existing != sProfiles.end())
+                sProfiles.erase(existing);
+            sProfiles.push_back(Profile{std::string(modId), std::string(json)});
+            itemsChanged();
+        }
+
+        bool clearProfile(std::string_view modId) {
+            const bool cleared =
+                std::erase_if(sProfiles, [modId](const Profile &entry) { return entry.modId == modId; }) > 0;
+            if (cleared)
+                itemsChanged();
+            return cleared;
+        }
+
         bool unregisterItem(std::string_view modId, std::string_view id) {
-            return std::erase_if(sItems, [modId, id](const Item &item) {
+            const bool removed = std::erase_if(sItems, [modId, id](const Item &item) {
                 return item.modId == modId && item.id == id;
             }) > 0;
+            if (removed)
+                itemsChanged();
+            return removed;
         }
 
         void unregisterItems(std::string_view modId) {
-            std::erase_if(sItems, [modId](const Item &item) { return item.modId == modId; });
+            if (std::erase_if(sItems, [modId](const Item &item) { return item.modId == modId; }) > 0)
+                itemsChanged();
+        }
+
+        bool overridableTarget(std::string_view target) {
+            return std::find(kOverridableTargets.begin(), kOverridableTargets.end(), target) != kOverridableTargets.end();
+        }
+
+        void overrideItem(std::string_view modId, std::string_view target, std::string_view id, std::string_view label,
+                          std::string_view hint) {
+            const auto existing = std::find_if(sOverrides.begin(), sOverrides.end(),
+                                               [target](const Override &entry) { return entry.target == target; });
+            if (existing != sOverrides.end()) {
+                if (existing->modId != modId)
+                    LOG_WARN("mod-ui: {} overrides {}, replacing the override from {}", modId, target, existing->modId);
+                sOverrides.erase(existing);
+            }
+            sOverrides.push_back(
+                Override{std::string(target), std::string(modId), std::string(id), std::string(label), std::string(hint)});
+            itemsChanged();
+        }
+
+        bool clearOverride(std::string_view modId, std::string_view target) {
+            const bool cleared = std::erase_if(sOverrides, [modId, target](const Override &entry) {
+                return entry.modId == modId && entry.target == target;
+            }) > 0;
+            if (cleared)
+                itemsChanged();
+            return cleared;
         }
 
         void registerModules() {
@@ -295,6 +387,9 @@ namespace cr::mod {
             if (const auto it = sStates.find(modId); it != sStates.end())
                 sStates.erase(it);
             unregisterItems(modId);
+            if (std::erase_if(sOverrides, [modId](const Override &entry) { return entry.modId == modId; }) > 0)
+                itemsChanged();
+            clearProfile(modId);
             eraseValue(sPendingShows, modId);
             std::erase_if(sPendingToasts, [modId](const UiEvent &event) { return event.modId == modId; });
             hidePopup(modId);
@@ -306,6 +401,8 @@ namespace cr::mod {
 
         void reset() {
             sItems.clear();
+            sOverrides.clear();
+            sProfiles.clear();
             sStates.clear();
             sPendingShows.clear();
             sPendingToasts.clear();
@@ -331,11 +428,32 @@ namespace cr::mod {
     std::vector<ModUiItem> uiItems() {
         std::vector<ModUiItem> items;
         items.reserve(modui::sItems.size());
-        for (const modui::Item &item: modui::sItems)
+        for (const modui::Item &item: modui::sItems) {
+            const modui::ItemFields &fields = item.fields;
             items.push_back(ModUiItem{
-                modui::uiIdOf(item.modId, item.id), item.modId, item.label, item.hint, item.scope
+                modui::uiIdOf(item.modId, item.id), item.modId, item.id, fields.label, fields.hint, fields.scope,
+                fields.icon, fields.group, fields.key, fields.badge, fields.order
             });
+        }
+        std::stable_sort(items.begin(), items.end(),
+                         [](const ModUiItem &left, const ModUiItem &right) { return left.order < right.order; });
         return items;
+    }
+
+    std::vector<ModUiProfile> uiProfiles() {
+        std::vector<ModUiProfile> profiles;
+        profiles.reserve(modui::sProfiles.size());
+        for (const modui::Profile &entry: modui::sProfiles)
+            profiles.push_back(ModUiProfile{entry.modId, entry.json});
+        return profiles;
+    }
+
+    std::vector<ModUiOverride> uiOverrides() {
+        std::vector<ModUiOverride> overrides;
+        overrides.reserve(modui::sOverrides.size());
+        for (const modui::Override &entry: modui::sOverrides)
+            overrides.push_back(ModUiOverride{entry.target, entry.modId, entry.id, entry.label, entry.hint});
+        return overrides;
     }
 
     bool uiReadBundle(std::string_view modId, bool popup, std::string &out) {

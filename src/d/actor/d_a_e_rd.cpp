@@ -26,6 +26,10 @@
 #include "f_op/f_op_actor_enemy.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_RD_HIO_c : public JORReflexible {
 public:
     daE_RD_HIO_c();
@@ -2842,7 +2846,11 @@ static void e_rd_damage(e_rd_class* i_this) {
 
     i_this->field_0x6d0 = 0.0f;
 
+#if PLATFORM_PC && PC_MOD
+    if (daPy_py_c::checkNowWolf() != 0 && !enemy->checkCutDownHitFlg()) {
+#else
     if (daPy_py_c::checkNowWolf() != 0) {
+#endif
         if (i_this->field_0xafa == 0 && enemy->checkWolfDownStartFlg()) {
             if (i_this->timer[0] > 40) {
                 i_this->timer[0] = 90;
@@ -2861,6 +2869,11 @@ static void e_rd_damage(e_rd_class* i_this) {
         }
     } else if (enemy->checkCutDownHitFlg()) {
         enemy->offCutDownHitFlg();
+#if PLATFORM_PC && PC_MOD
+        if (cr::mod::api::enemySurvivesFinisher(actor)) {
+            i_this->timer[0] = 0;
+        } else {
+#endif
         i_this->mode = 3;
         i_this->timer[0] = 100;
         i_this->timer[1] = 45;
@@ -2870,6 +2883,9 @@ static void e_rd_damage(e_rd_class* i_this) {
         daPy_getPlayerActorClass()->onEnemyDead();
         i_this->field_0xadc = 15 + TREG_S(7);
         enemy->offDownFlg();
+#if PLATFORM_PC && PC_MOD
+        }
+#endif
     }
 
     s16 angle;
@@ -3133,6 +3149,12 @@ static void e_rd_damage(e_rd_class* i_this) {
             } else if (reachedThisTick(i_this->timer[1], 1.0f)) {
                 enemy->onWolfDownPullEndFlg();
                 enemy->offCutDownHitFlg();
+#if PLATFORM_PC && PC_MOD
+                if (cr::mod::api::enemySurvivesFinisher(actor)) {
+                    i_this->timer[0] = 0;
+                    break;
+                }
+#endif
                 actor->health = 0;
                 i_this->timer[0] = 1000;
                 i_this->timer[1] = 35;
@@ -4249,6 +4271,20 @@ static void damage_check(e_rd_class* i_this) {
 
     i_this->Stts.Move();
 
+#if PLATFORM_PC && PC_MOD
+    if (i_this->action == ACTION_DAMAGE && (i_this->mode == 3 || i_this->mode == 20) && i_this->actor_set == ACTOR_SET_NONE) {
+        const cr::mod::api::DownedHit downedHit = cr::mod::api::downedHit(enemy, i_this->cc_sph, 3, i_this->at_info, i_this->damage_timer, i_this->timer[0]);
+        if (downedHit == cr::mod::api::DownedHit::Hurt) {
+            i_this->sound.startCreatureVoice(Z2SE_EN_RD_V_DAMAGE, -1);
+        } else if (downedHit == cr::mod::api::DownedHit::Killed && i_this->mode == 20) {
+            anm_init(i_this, i_this->anm == BCK_RD_DIEA_UP ? BCK_RD_DIEA : BCK_RD_DIEB, 8.0f, 0, 1.0f);
+        }
+        if (downedHit != cr::mod::api::DownedHit::Closed) {
+            return;
+        }
+    }
+#endif
+
     if (i_this->damage_timer == 0) {
         if (i_this->actor_set != ACTOR_SET_NONE
 #if DEBUG
@@ -4351,7 +4387,11 @@ static void damage_check(e_rd_class* i_this) {
                     s16 cur_health = enemy->health; // unused
                     OS_REPORT(" HIT AT  %d\n", i_this->at_info.mAttackPower);
                     if (i_this->one_hit_kill != 0 && (i_this->at_info.mpCollider->ChkAtType(AT_TYPE_SLINGSHOT) || 
-                        (i_this->at_info.mHitType != 1 && i_this->at_info.mHitType != 16 && i_this->at_info.mHitType != 2))) {
+                        (i_this->at_info.mHitType != 1 && i_this->at_info.mHitType != 16 && i_this->at_info.mHitType != 2))
+#if PLATFORM_PC && PC_MOD
+                        && !cr::mod::api::enemySurvivesTouch(enemy, i_this->at_info, 40)
+#endif
+                    ) {
                         i_this->damage_timer = 1000;
                         i_this->action = ACTION_DROP;
                         i_this->mode = 0;
@@ -4360,7 +4400,11 @@ static void damage_check(e_rd_class* i_this) {
                         return;
                     }
 
-                    if (i_this->at_info.mHitType == 15) {
+                    if (i_this->at_info.mHitType == 15
+#if PLATFORM_PC && PC_MOD
+                        && !cr::mod::api::healthManaged(enemy)
+#endif
+                    ) {
                         enemy->health = 0;
                         if (i_this->ride_mode == RIDE_MODE_OFF) {
                             i_this->action = ACTION_A_DAMAGE;
@@ -4373,7 +4417,11 @@ static void damage_check(e_rd_class* i_this) {
                     }
 
                     cc_at_check(enemy, &i_this->at_info);
-                    if (daPy_getPlayerActorClass()->getCutType() == daPy_py_c::CUT_TYPE_HEAD_JUMP) {
+                    if (daPy_getPlayerActorClass()->getCutType() == daPy_py_c::CUT_TYPE_HEAD_JUMP
+#if PLATFORM_PC && PC_MOD
+                        && !cr::mod::api::healthManaged(enemy)
+#endif
+                    ) {
                         enemy->health = 0;
                     }
 
@@ -4677,6 +4725,11 @@ static s8 e_rd_yagura(e_rd_class* i_this) {
         i_this->jump_z = -20.0f;
         i_this->damage_timer = 1000;
         i_this->sound.startCreatureVoice(Z2SE_EN_RD_V_DEATH, -1);
+#if PLATFORM_PC && PC_MOD
+        if (enemy->health > 0) {
+            cr::mod::api::enemyDefeated(enemy, "environment");
+        }
+#endif
         enemy->health = 0;
         return 0;
     }
@@ -5225,6 +5278,11 @@ static void action(e_rd_class* i_this) {
 
         f32 waterY = i_this->waterY - dComIfG_Bgsp().GroundCross(&obj_gnd_chk);
         if (enemy->current.pos.y < i_this->waterY && waterY > 100.0f) {
+#if PLATFORM_PC && PC_MOD
+            if (enemy->health > 0) {
+                cr::mod::api::enemyDefeated(enemy, "environment");
+            }
+#endif
             i_this->action = ACTION_WATER;
             if (dComIfG_Bgsp().GetPolyAtt0(spl_chk) == 6) {
                 i_this->mode = 1;
@@ -6483,6 +6541,11 @@ static int daE_RD_Execute(e_rd_class* i_this) {
                 i_this->jump_z = -1.0f;
                 i_this->jump_angle.x = -0x3000;
                 i_this->damage_timer = 1000;
+#if PLATFORM_PC && PC_MOD
+                if (enemy->health > 0) {
+                    cr::mod::api::enemyDefeated(enemy, "environment");
+                }
+#endif
                 enemy->health = 0;
             }
 

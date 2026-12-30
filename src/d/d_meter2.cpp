@@ -28,6 +28,10 @@
 #include "cr/freecam/freecam.hpp"
 #endif
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/hud.hpp"
+#endif
+
 int dMeter2_c::_create() {
     stage_stag_info_class* stag_info = dComIfGp_getStageStagInfo();
     if (dStage_stagInfo_GetUpButton(stag_info) == 1) {
@@ -277,9 +281,17 @@ int dMeter2_c::_execute() {
     moveKey();
     moveButtonXY();
     moveButtonA();
+#if PLATFORM_PC && PC_MOD
+    cr::mod::api::setButtonPrompt(cr::mod::api::PromptButton::A, mDoStatus, mpMeterDraw->isEmphasisA(), mStatus);
+#endif
     moveButtonB();
     moveButtonR();
     moveButtonZ();
+#if PLATFORM_PC && PC_MOD
+    cr::mod::api::setButtonPrompt(cr::mod::api::PromptButton::R, mRStatus, mpMeterDraw->isEmphasisR(), mStatus);
+    cr::mod::api::setButtonPrompt(cr::mod::api::PromptButton::Z, mZStatus == 8 ? 100 : mZStatus, mpMeterDraw->isEmphasisZ(), mStatus);
+    cr::mod::api::setMidnaCall(mpMeterDraw->isMidnaCalling());
+#endif
     moveButton3D();
     moveButtonC();
     moveButtonS();
@@ -323,6 +335,9 @@ int dMeter2_c::_draw() {
     }
 
     if (mpSubContents != NULL) {
+#if PLATFORM_PC && PC_MOD
+        if (!(mSubContentType == 1 && cr::mod::api::hudHidden(cr::mod::api::HudElement::Spurs)))
+#endif
         dComIfGd_set2DOpaTop(mpSubContents);
     }
 
@@ -350,6 +365,9 @@ int dMeter2_c::_draw() {
 }
 
 int dMeter2_c::_delete() {
+#if PLATFORM_PC && PC_MOD
+    cr::mod::api::clearButtonPrompts();
+#endif
     mpHeap->getTotalFreeSize();
     JKRHeap* heap = mDoExt_setCurrentHeap(mpHeap);
 
@@ -372,6 +390,9 @@ int dMeter2_c::_delete() {
         JKR_DELETE(mpMap);
         mpMap = NULL;
     }
+#if PLATFORM_PC
+    dMeter2Info_setMeterMapClass(NULL);
+#endif
 
     mpHeap->getTotalFreeSize();
     mDoExt_setCurrentHeap(mpSubHeap);
@@ -2286,14 +2307,24 @@ void dMeter2_c::move2DContents() {
             var_r30 -= 1;
         }
 
+#if PLATFORM_PC && PC_MOD
+        if (mpMeterDraw->isEmphasisA() && var_r30 != 0 && mpEmpButton->isSetButton(0) &&
+            !cr::mod::api::hudHidden(cr::mod::api::HudElement::ActionPrompt)) {
+#else
         if (mpMeterDraw->isEmphasisA() && var_r30 != 0 && mpEmpButton->isSetButton(0)) {
+#endif
             mpEmpButton->setString(mpMeterDraw->getActionString(mDoStatus, 0, NULL), 0, 2 - var_r30,
                                    0);
             var_r19 = 1;
             var_r30 -= 1;
         }
 
+#if PLATFORM_PC && PC_MOD
+        if (mpMeterDraw->isEmphasisZ() && var_r30 != 0 && mpEmpButton->isSetButton(3) &&
+            !cr::mod::api::hudHidden(cr::mod::api::HudElement::ZPrompt)) {
+#else
         if (mpMeterDraw->isEmphasisZ() && var_r30 != 0 && mpEmpButton->isSetButton(3)) {
+#endif
             if (mZStatus == 8) {
                 mpEmpButton->setString(mpMeterDraw->getActionString(100, 0, NULL), 3, 2 - var_r30,
                                        0);
@@ -2306,7 +2337,12 @@ void dMeter2_c::move2DContents() {
             var_r30 -= 1;
         }
 
+#if PLATFORM_PC && PC_MOD
+        if (mpMeterDraw->isEmphasisR() && var_r30 != 0 && mpEmpButton->isSetButton(2) &&
+            !cr::mod::api::hudHidden(cr::mod::api::HudElement::RPrompt)) {
+#else
         if (mpMeterDraw->isEmphasisR() && var_r30 != 0 && mpEmpButton->isSetButton(2)) {
+#endif
             mpEmpButton->setString(mpMeterDraw->getActionString(mRStatus, 0, NULL), 2, 2 - var_r30,
                                    0);
             var_r20 = 1;
@@ -3072,6 +3108,11 @@ int dMeter2_c::isPachinkoEquip() {
 static int dMeter2_Draw(dMeter2_c* i_this) {
 #if PLATFORM_PC
     if (cr::freecam::hidesHud()) {
+        return 1;
+    }
+#endif
+#if PLATFORM_PC && PC_MOD
+    if (cr::mod::api::hudHidden(cr::mod::api::HudElement::All)) {
         return 1;
     }
 #endif

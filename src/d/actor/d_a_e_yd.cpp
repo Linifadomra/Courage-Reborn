@@ -12,6 +12,10 @@
 #include "d/d_cc_uty.h"
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_YD_HIO_c {
 public:
     daE_YD_HIO_c();
@@ -179,7 +183,24 @@ static void damage_check(e_yd_class* i_this) {
                     def_se_set(&i_this->mCreatureSound, i_this->field_0xff4.mpCollider, 0x2d, 0);
                 }
             }
+#if PLATFORM_PC && PC_MOD
+            if (cVar6 != 0 && cr::mod::api::enemySurvivesKill(&i_this->actor, i_this->field_0xff4)) {
+                cVar6 = 0;
+                i_this->field_0x69c[3] = 10;
+                i_this->field_0x66e = 7;
+                i_this->field_0x670 = 0;
+                i_this->field_0x69c[0] = 10;
+                i_this->field_0x69c[1] = 100;
+                i_this->field_0x684 = pfVar1->shape_angle.y;
+                i_this->field_0x1234 = 10;
+                def_se_set(&i_this->mCreatureSound, i_this->field_0xff4.mpCollider, 0x2d, 0);
+                dScnPly_c::setPauseTimer(3);
+            }
+#endif
             if (cVar6 != 0) {
+#if PLATFORM_PC && PC_MOD
+                cr::mod::api::enemyDefeatedBy(&i_this->actor, i_this->field_0xff4);
+#endif
                 yd_disappear(i_this);
                 if (cVar6 == 1) {
                     dScnPly_c::setPauseTimer(4);

@@ -22,6 +22,10 @@
 #include "m_Do/m_Do_graphic.h"
 #include "m_Do/m_Do_lib.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_DT_HIO_c {
 public:
     daE_DT_HIO_c();
@@ -1427,6 +1431,9 @@ void daE_DT_c::executeDeath() {
 
     switch (mMode) {
     case 0:
+#if PLATFORM_PC && PC_MOD
+        cr::mod::api::enemyDefeated(this, "sword");
+#endif
         mSound.startCreatureVoice(Z2SE_EN_DT_V_TODOME, -1);
         attention_info.flags = 0;
         setBck(ANM_DOWN_WAIT, J3DFrameCtrl::EMode_LOOP, 3.0f, 1.0f);

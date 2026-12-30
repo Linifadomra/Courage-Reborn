@@ -1,4 +1,5 @@
 import type { TBox } from "./layout";
+import type { TModItemTarget } from "./modUi";
 
 export enum EPauseItem {
   Resume = "resume",
@@ -9,11 +10,13 @@ export enum EPauseItem {
   Settings = "settings",
   More = "more",
   Title = "title",
+  ForceRespawn = "forcerespawn",
   Exit = "exit",
   Freecam = "freecam",
   Screenshots = "screenshots",
   Updates = "updates",
   BugReport = "bugReport",
+  ModItem = "moditem",
 }
 
 export enum EPauseZone {
@@ -35,6 +38,13 @@ export type TPauseEntry = {
   hint?: string;
   danger?: boolean;
   confirm?: TPauseConfirm;
+  modItem?: TModItemTarget;
+};
+
+export type TPauseEntries = {
+  main: TPauseEntry[];
+  bottom: TPauseEntry[];
+  more: TPauseEntry[];
 };
 
 export type TPauseFocus = {
@@ -61,6 +71,7 @@ export type TPauseLayout = {
   moreSlab: number;
   moreGap: number;
   slabFont: number;
+  moreFont: number;
   bottomFont: number;
   hintFont: number;
   bottomFrameScale: number;

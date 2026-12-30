@@ -11,6 +11,10 @@
 #include "Z2AudioLib/Z2Instances.h"
 #include "delta_time.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_HM_HIO_c : public JORReflexible {
 public:
     daE_HM_HIO_c();
@@ -1074,6 +1078,9 @@ void daE_HM_c::At_Check() {
 
         if ((s16)mAtInfo.mAttackPower > 0) {
             S16_SUB(health, mAtInfo.mAttackPower);
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyHit(this, mAtInfo);
+#endif
         }
 
         s8 unkByte1 = 0;
@@ -1127,6 +1134,16 @@ void daE_HM_c::Obj_Damage() {
             }
         }
 
+#if PLATFORM_PC && PC_MOD
+        if (checkCutDownHitFlg() && cr::mod::api::enemySurvivesFinisher(this)) {
+            offCutDownHitFlg();
+            field_0x5c2 = 10;
+            field_0x5d4 = 0;
+            MemberClear();
+            return;
+        }
+#endif
+
         if (checkCutDownHitFlg()) {
             field_0x60d = 1;
             field_0x5d4 = 1;
@@ -1148,6 +1165,10 @@ void daE_HM_c::Obj_Damage() {
                 field_0x5d4 = 0;
             } else if (tgHitObj->ChkAtType(0x10000)) {
                 field_0x5d4 = 5;
+#if PLATFORM_PC && PC_MOD
+            } else if (cr::mod::api::enemySurvivesTouch(this, mAtInfo, 20)) {
+                field_0x5d4 = 0;
+#endif
             } else {
                 if (tgHitObj->ChkAtType(0x4000)) {
                     mSound.startCollisionSE(0x40000, 31);
@@ -1155,6 +1176,9 @@ void daE_HM_c::Obj_Damage() {
                 }
 
                 field_0x5d4 = 1;
+#if PLATFORM_PC && PC_MOD
+                cr::mod::api::enemyDefeated(this, "other");
+#endif
             }
         }
     }
@@ -1205,6 +1229,12 @@ void daE_HM_c::ActionMode() {
             cLib_chaseAngleS(&current.angle.y, field_0x5b4, 0x300);
         }
         if (mAcch.ChkWaterIn()) {
+#if PLATFORM_PC && PC_MOD
+            if (health > 0 && field_0x5d4 != 1) {
+                cr::mod::api::enemyDefeated(this, "environment");
+                health = 0;
+            }
+#endif
             field_0x620 = 1;
             if (field_0x620 == 1) {
                 fopAcM_delete(this);
@@ -1553,6 +1583,9 @@ int daE_HM_c::Create() {
         mAtInfo.mpSound = &mSound;
         mAtInfo.mPowerType = 1;
         mAtInfo.mpSound = &mSound;
+#if PLATFORM_PC && PC_MOD
+        health = 20;
+#endif
 
         J3DModel* model = mAnm_p->getModel();
         model->setUserArea((uintptr_t)this);

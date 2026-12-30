@@ -10,6 +10,10 @@
 #include "f_op/f_op_actor_enemy.h"
 #include "f_op/f_op_camera_mng.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_DF_HIO_c : public JORReflexible {
 public:
     daE_DF_HIO_c();
@@ -297,6 +301,9 @@ void daE_DF_c::BombEatAction() {
         if (Mogu_Mogu()) {
             SetAnm(ANIM_BURST, 0, 5.0f, 1.0f);
             mCreatureSound.startCreatureSound(Z2SE_EN_DF_BURST, 0, -1);
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyDefeated(this, "bomb");
+#endif
             dComIfGp_particle_set(0x83b9, &current.pos, &tevStr, &shape_angle, 0);
             dComIfGp_particle_set(0x83ba, &current.pos, &tevStr, &shape_angle, 0);
             dComIfGp_particle_set(0x83bb, &current.pos, &tevStr, &shape_angle, 0);

@@ -13,6 +13,10 @@
 #include "Z2AudioLib/Z2Instances.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 enum E_sf_RES_File_ID {
     /* BCK */
     /* 0x04 */ BCK_SF_ATTACK01 = 0x4,
@@ -914,6 +918,11 @@ static s16 e_sf_getup(e_sf_class* i_this) {
                 i_this->mAction = ACTION_FIGHT_RUN;
                 i_this->mActionPhase = FIGHT_RUN_PHASE_NEG_10;
                 i_this->mTimers[0] = 60;
+#if PLATFORM_PC && PC_MOD
+                if (cr::mod::api::healthManaged(a_this)) {
+                    a_this->health = 1;
+                } else
+#endif
                 a_this->health = 200;
                 fopAcM_OnStatus(a_this, 0);
                 a_this->attention_info.flags = fopAc_AttnFlag_BATTLE_e;
@@ -977,7 +986,11 @@ static void damage_check(e_sf_class* i_this) {
                     unkFlag2 = true;
                 }
 
-                if (i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_BOMB) || (daPy_getPlayerActorClass()->getCutType() == daPy_py_c::CUT_TYPE_HEAD_JUMP || i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_IRON_BALL))) {
+                if ((i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_BOMB) || (daPy_getPlayerActorClass()->getCutType() == daPy_py_c::CUT_TYPE_HEAD_JUMP || i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_IRON_BALL)))
+#if PLATFORM_PC && PC_MOD
+                    && !(i_this->mAction != ACTION_CRASH && cr::mod::api::enemyKeptAlive(a_this, i_this->mAtInfo))
+#endif
+                ) {
                     if (i_this->mAction == ACTION_CRASH || i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_BOMB)) {
                         fopAcM_createDisappear(a_this, &a_this->current.pos, 15, 0, 0x29);
                         fopAcM_delete(a_this);
@@ -1001,7 +1014,11 @@ static void damage_check(e_sf_class* i_this) {
                     i_this->mInvulnerabilityTimer = 6;
                 }
 
-                if (a_this->health <= 0 || unkFlag1 || unkFlag2) {
+                if (a_this->health <= 0 || ((unkFlag1 || unkFlag2)
+#if PLATFORM_PC && PC_MOD
+                    && !cr::mod::api::enemyKeptAlive(a_this, i_this->mAtInfo)
+#endif
+                )) {
                     i_this->mAction = ACTION_CRASH;
                     i_this->mActionPhase = PHASE_INIT;
                     a_this->health = 0;
@@ -1030,7 +1047,11 @@ static void damage_check(e_sf_class* i_this) {
     }
 
     for (int i = 0; i <= 2; i++) {
-        if (a_this->health <= 1) {
+        if (a_this->health <= 1
+#if PLATFORM_PC && PC_MOD
+            && !cr::mod::api::managedAlive(a_this)
+#endif
+        ) {
             a_this->health = 0;
             i_this->mCcSphs[i].SetTgHitMark(CcG_Tg_UNK_MARK_3);
         }

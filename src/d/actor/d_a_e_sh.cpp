@@ -10,6 +10,10 @@
 #include "f_op/f_op_actor_enemy.h"
 #include "f_op/f_op_camera_mng.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_SH_HIO_c : public JORReflexible {
 public:
     daE_SH_HIO_c();
@@ -189,7 +193,11 @@ static void damage_check(e_sh_class* i_this) {
 
                 i_this->field_0x6a8 = fopAcM_searchPlayerAngleY(actor);
 
-                if (actor->health > 1) {
+                if (actor->health > 1
+#if PLATFORM_PC && PC_MOD
+                    || cr::mod::api::managedAlive(actor)
+#endif
+                ) {
                     return;
                 }
 

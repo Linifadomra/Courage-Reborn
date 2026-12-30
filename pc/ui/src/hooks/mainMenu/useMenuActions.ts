@@ -29,6 +29,12 @@ export function useMenuActions(openMore: () => void, preferences: TMenuPreferenc
   }, [pressed]);
 
   const activate = (entry: TMenuEntry): void => {
+    if (entry.modItem) {
+      sound.click();
+      bridge.dispatch({ type: EDispatchType.ModUiItem, ...entry.modItem });
+      return;
+    }
+
     setPressed(entry.key);
 
     switch (entry.key) {

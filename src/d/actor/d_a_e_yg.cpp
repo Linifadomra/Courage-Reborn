@@ -12,6 +12,10 @@
 #include "Z2AudioLib/Z2Instances.h"
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 enum E_yg_RES_File_ID {
     /* BCK */
     /* 0x04 */ BCK_YG_BITE_DIE = 0x4,
@@ -718,7 +722,18 @@ static void e_yg_damage(e_yg_class* i_this) {
                 }
 
                 i_this->mSound.startCreatureSound(Z2SE_CM_BODYFALL_S, 0, -1);
+#if PLATFORM_PC && PC_MOD
+            } else if (actor->speed.y <= 0.0f && i_this->mWaterFlag && actor->health > 0 &&
+                       cr::mod::api::healthManaged(actor)) {
+                i_this->mAction = ACTION_ATTACK;
+                i_this->mActionMode = MODE_INIT;
+#endif
             } else if (actor->speed.y <= 0.0f && i_this->mWaterFlag) {
+#if PLATFORM_PC && PC_MOD
+                if (actor->health > 0) {
+                    cr::mod::api::enemyDefeated(actor, "environment");
+                }
+#endif
                 i_this->mDeathFlag = 1;
                 anm_init(i_this, BCK_YG_DIE_FLOAT, 3.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
                 sibuki_set(i_this);
@@ -801,7 +816,11 @@ static void damage_check(e_yg_class* i_this) {
                 i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_SLINGSHOT) ||
                 i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_2000000)
             ) {
+#if PLATFORM_PC && PC_MOD
+                cr::mod::api::enemySurvivesTouch(actor, i_this->mAtInfo, 1);
+#else
                 actor->health = 0;
+#endif
             }
 
             if (i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_UNK)) {
@@ -810,7 +829,11 @@ static void damage_check(e_yg_class* i_this) {
                 i_this->mInvulnerabilityTimer = 10;
             }
 
-            if (i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_WOLF_ATTACK) && player->onWolfEnemyCatch(actor)) {
+            if (i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_WOLF_ATTACK)
+#if PLATFORM_PC && PC_MOD
+                && !cr::mod::api::enemyKeptAlive(actor, i_this->mAtInfo)
+#endif
+                && player->onWolfEnemyCatch(actor)) {
                 i_this->mAction = ACTION_WOLFBITE;
                 i_this->mActionMode = 0;
                 i_this->mInvulnerabilityTimer = 200;
@@ -823,6 +846,9 @@ static void damage_check(e_yg_class* i_this) {
             actor->current.angle.y = i_this->mAtInfo.mHitDirection.y;
 
             if (actor->health != 0 && i_this->mAtInfo.mHitType == HIT_TYPE_STUN) {
+#if PLATFORM_PC && PC_MOD
+                if (!cr::mod::api::healthManaged(actor))
+#endif
                 actor->health = 1;
             } else {
                 i_this->mSound.startCreatureVoice(Z2SE_EN_YG_V_DEATH, -1);

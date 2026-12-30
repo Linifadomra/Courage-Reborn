@@ -126,6 +126,7 @@ int mDoExt_baseAnm::initPlay(s16 i_frameMax, int i_attribute, f32 i_rate, s16 i_
 
 #if PC_MOD && PLATFORM_PC
 #include "cr/mod/hooks.hpp"
+#include "cr/mod/api/corpses.hpp"
 #endif
 
 int mDoExt_baseAnm::play() {
@@ -329,6 +330,9 @@ static void mDoExt_modelDiff(J3DModel* i_model) {
 }
 
 void mDoExt_modelUpdate(J3DModel* i_model) {
+#if PLATFORM_PC && PC_MOD
+    cr::mod::api::corpseModel(i_model);
+#endif
     modelMtxErrorCheck(i_model);
 
     J3DModelData* model_data = i_model->getModelData();
@@ -352,6 +356,9 @@ void mDoExt_modelUpdate(J3DModel* i_model) {
 }
 
 void mDoExt_modelUpdateDL(J3DModel* i_model) {
+#if PLATFORM_PC && PC_MOD
+    cr::mod::api::corpseModel(i_model);
+#endif
     modelMtxErrorCheck(i_model);
 
     J3DModelData* model_data = i_model->getModelData();
@@ -376,6 +383,9 @@ void mDoExt_modelUpdateDL(J3DModel* i_model) {
 }
 
 void mDoExt_modelEntryDL(J3DModel* i_model) {
+#if PLATFORM_PC && PC_MOD
+    cr::mod::api::corpseModel(i_model);
+#endif
 #if PC_MOD
     if (cr::mod::hooks::modelEntry != NULL) {
         cr::mod::hooks::modelEntry(i_model);

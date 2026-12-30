@@ -4,7 +4,7 @@ import type { TMenuFocus } from "@/types/mainMenu";
 import { BOTTOM_ITEMS } from "@/parts/mainMenu/buttons/MenuSecondary";
 import { moveFocus } from "./moveFocus";
 
-export function movePhoneFocus(focus: TMenuFocus, key: EMenuKey, mainCount: number): TMenuFocus {
+export function movePhoneFocus(focus: TMenuFocus, key: EMenuKey, mainCount: number, moreCount: number): TMenuFocus {
   const { zone, index } = focus;
   const lastBottom = BOTTOM_ITEMS.length - 1;
 
@@ -12,10 +12,10 @@ export function movePhoneFocus(focus: TMenuFocus, key: EMenuKey, mainCount: numb
     if (key === EMenuKey.Left) return index === 0 ? { zone: EMenuZone.Main, index: 0 } : { zone, index: index - 1 };
     if (key === EMenuKey.Right) return { zone, index: Math.min(lastBottom, index + 1) };
 
-    return moveFocus(focus, key, mainCount);
+    return moveFocus(focus, key, mainCount, moreCount);
   }
 
-  if (zone !== EMenuZone.Main) return moveFocus(focus, key, mainCount);
+  if (zone !== EMenuZone.Main) return moveFocus(focus, key, mainCount, moreCount);
 
   if (index === 0) {
     if (key === EMenuKey.Right && mainCount > 1) return { zone, index: 1 };

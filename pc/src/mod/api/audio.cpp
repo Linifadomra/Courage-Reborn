@@ -1,7 +1,17 @@
 #include "cr/mod/api/audio.hpp"
 
+#include "cr/mod/api/game_music.hpp"
+#include "cr/mod/api/holds.hpp"
+#include "cr/mod/api/tracks.hpp"
 #include "cr/mod/context.hpp"
+#include "cr/mod/lua_util.hpp"
 #include "rainfall/audio/audio.h"
+
+#if CR_UI_CREACT
+#include "cr/ui/overlay.hpp"
+#include "cr/ui/themes/runtime.hpp"
+#include "cr/ui/ui_audio.hpp"
+#endif
 
 #define MINIAUDIO_IMPLEMENTATION
 #include "miniaudio_config.hpp"
@@ -11,7 +21,9 @@
 #include <sol/sol.hpp>
 
 #include <cstdlib>
+#include <filesystem>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 
@@ -49,7 +61,55 @@ int decodeAudioFile(const char* path, std::vector<s16>& outSamples, int* outFram
 
 std::unordered_map<int, std::string> s_activeHandles;
 
+constexpr float kMaxThemeVolume = 2.0f;
+constexpr float kMaxThemeFadeSeconds = 30.0f;
+
+std::string themeTrackName(std::string_view modId) {
+    return "mod:" + std::string(modId);
+}
+
+#if CR_UI_CREACT
+const cr::ui::themes::AudioFile *findThemeTrack(std::string_view name) {
+    const cr::ui::themes::Theme *theme = cr::ui::themes::active();
+    if (!theme)
+        return nullptr;
+    const auto found = theme->tracks.find(name);
+    return found == theme->tracks.end() ? nullptr : &found->second;
+}
+
+int audioPlayTheme(lua_State *L) {
+    const char *track = luaL_checkstring(L, 1);
+    const float volume = static_cast<float>(luaL_optnumber(L, 2, 1.0));
+    const std::string &owner = activeModId();
+    if (owner.empty())
+        luaL_error(L, "Audio.playTheme needs an active mod");
+    if (!(volume >= 0.0f && volume <= kMaxThemeVolume))
+        luaL_error(L, "Audio.playTheme: volume must be 0 to %g", kMaxThemeVolume);
+    const cr::ui::themes::AudioFile *found = findThemeTrack(track);
+    if (!found) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+    const std::filesystem::path file(std::u8string(found->file.begin(), found->file.end()));
+    cr::ui::playTrack(themeTrackName(owner), cr::ui::overlay().assetsRoot() / file, found->gain * volume, false, 0.0f);
+    lua_pushboolean(L, 1);
+    return 1;
+}
+
+int audioStopTheme(lua_State *L) {
+    const float fadeSeconds = static_cast<float>(luaL_optnumber(L, 1, 0.0));
+    if (!(fadeSeconds >= 0.0f && fadeSeconds <= kMaxThemeFadeSeconds))
+        luaL_error(L, "Audio.stopTheme: fade seconds must be 0 to %g", kMaxThemeFadeSeconds);
+    cr::ui::stopTrack(themeTrackName(activeModId()), fadeSeconds);
+    return 0;
+}
+#endif
+
 } // namespace
+
+bool decodeAudio(const char *path, std::vector<s16> &samples, int &frames, int &channels) {
+    return decodeAudioFile(path, samples, &frames, &channels) == 0 && frames > 0 && !samples.empty();
+}
 
 AudioManager &AudioManager::instance() {
     static AudioManager s_instance;
@@ -102,6 +162,9 @@ void AudioManager::releaseMod(std::string_view modId) {
             ++it;
         }
     }
+#if CR_UI_CREACT
+    cr::ui::stopTrack(themeTrackName(modId), 0.0f);
+#endif
 }
 
 void AudioManager::shutdown() {
@@ -135,6 +198,24 @@ int openCourageAudio(lua_State *L) {
     };
 
     sol::stack::push(L, audio);
+    lua::setFunction(L, "holdMusic", audioHoldMusic);
+    lua::setFunction(L, "releaseMusic", audioReleaseMusic);
+    lua::setFunction(L, "loadTrack", audioLoadTrack);
+    lua::setFunction(L, "addLayer", audioAddLayer);
+    lua::setFunction(L, "freeTrack", audioFreeTrack);
+    lua::setFunction(L, "startTrack", audioStartTrack);
+    lua::setFunction(L, "stopTrack", audioStopTrack);
+    lua::setFunction(L, "fadeLayer", audioFadeLayer);
+    lua::setFunction(L, "trackTime", audioTrackTime);
+    lua::setFunction(L, "playBgm", audioPlayBgm);
+    lua::setFunction(L, "stopBgm", audioStopBgm);
+    lua::setFunction(L, "bgmPlaying", audioBgmPlaying);
+    lua_pushboolean(L, 1);
+    lua_setfield(L, -2, "bgmOptions");
+#if CR_UI_CREACT
+    lua::setFunction(L, "playTheme", audioPlayTheme);
+    lua::setFunction(L, "stopTheme", audioStopTheme);
+#endif
     return 1;
 }
 

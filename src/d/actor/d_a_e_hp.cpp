@@ -11,6 +11,10 @@
 #include "f_op/f_op_actor_enemy.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_HP_HIO_c : public JORReflexible {
 public:
     daE_HP_HIO_c();
@@ -313,7 +317,11 @@ bool daE_HP_c::mChkDistance(f32 param_0) {
 }
 
 void daE_HP_c::damage_check() {
-    if (health <= 1 || !daPy_py_c::checkNowWolf() || field_0x71e != 0 || field_0x790 < 250.0f ||
+    if ((health <= 1
+#if PLATFORM_PC && PC_MOD
+         && !cr::mod::api::managedAlive(this)
+#endif
+        ) || !daPy_py_c::checkNowWolf() || field_0x71e != 0 || field_0x790 < 250.0f ||
         mAction == 5 || mAction == 6)
     {
         return;
@@ -349,7 +357,11 @@ void daE_HP_c::damage_check() {
 
         mCyl1.ClrTgHit();
 
-        if (health > 1) {
+        if (health > 1
+#if PLATFORM_PC && PC_MOD
+            || cr::mod::api::enemyKeptAlive(this, mAtInfo)
+#endif
+        ) {
             setActionMode(4, 0);
         } else {
             health = 0;
@@ -671,6 +683,11 @@ void daE_HP_c::executeDown() {
                           (20.0f + NREG_F(4)) * (cM_ssin((f32)field_0x7a8 * (1000.0f + NREG_F(3)))),
                       0.8f, 10.0f);
         if (mpMorfSO->isStop()) {
+#if PLATFORM_PC && PC_MOD
+            if (cr::mod::api::healthManaged(this)) {
+                health = 1;
+            } else
+#endif
             health = 40;
 
             offWolfNoLock();

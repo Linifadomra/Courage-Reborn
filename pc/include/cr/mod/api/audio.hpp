@@ -3,12 +3,17 @@
 
 #include "cr/mod/module.hpp"
 
+#include "dolphin/types.h"
+
 #include <cstdint>
 #include <string_view>
+#include <vector>
 
 struct lua_State;
 
 namespace cr::mod::api {
+
+bool decodeAudio(const char *path, std::vector<s16> &samples, int &frames, int &channels);
 
 class AudioManager : public IModModule {
 public:

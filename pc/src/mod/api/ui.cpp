@@ -12,12 +12,16 @@
 #include "prelude_courage_settings_inc.h"
 
 #include <cstring>
+#include <optional>
+#include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace cr::mod::modui {
     namespace {
         constexpr std::size_t kMaxStateBytes = 1u << 20;
+        constexpr std::size_t kMaxProfileBytes = 16u * 1024u;
         constexpr const char *kModuleKey = "_cr_courage_ui";
         constexpr std::size_t kMaxToastTitle = 40;
         constexpr std::size_t kMaxToastDetail = 52;
@@ -76,9 +80,35 @@ namespace cr::mod::modui {
             lua_getfield(L, table, key);
             if (lua_isnil(L, -1))
                 return "";
-            if (lua_type(L, -1) != LUA_TSTRING)
+            if (!lua_isstring(L, -1))
                 luaL_error(L, "%s: '%s' must be a string, got %s", what, key, luaL_typename(L, -1));
             return lua_tostring(L, -1);
+        }
+
+        std::optional<std::string> patchField(lua_State *L, int table, const char *key, const char *what) {
+            lua_getfield(L, table, key);
+            if (lua_isnil(L, -1)) {
+                lua_pop(L, 1);
+                return std::nullopt;
+            }
+            if (!lua_isstring(L, -1))
+                luaL_error(L, "%s: '%s' must be a string, got %s", what, key, luaL_typename(L, -1));
+            std::string value = lua_tostring(L, -1);
+            lua_pop(L, 1);
+            return value;
+        }
+
+        double orderField(lua_State *L, int table, const char *what) {
+            lua_getfield(L, table, "order");
+            if (lua_isnil(L, -1)) {
+                lua_pop(L, 1);
+                return 0.0;
+            }
+            if (lua_type(L, -1) != LUA_TNUMBER)
+                luaL_error(L, "%s: 'order' must be a number, got %s", what, luaL_typename(L, -1));
+            const double order = lua_tonumber(L, -1);
+            lua_pop(L, 1);
+            return order;
         }
 
         void pushShowResult(lua_State *L, ShowResult result) {
@@ -207,7 +237,17 @@ namespace cr::mod::modui {
             if (std::strcmp(scope, "pause") != 0 && std::strcmp(scope, "main") != 0 && std::strcmp(scope, "both") != 0)
                 luaL_error(L, "Courage.UI.registerItem: scope '%s' must be pause, main or both", scope);
 
-            const ItemResult result = registerItem(activeModId(), id, label, hint, scope);
+            ItemFields fields;
+            fields.label = label;
+            fields.hint = hint;
+            fields.scope = scope;
+            fields.icon = optionalField(L, index, "icon", "Courage.UI.registerItem");
+            fields.group = optionalField(L, index, "group", "Courage.UI.registerItem");
+            fields.key = optionalField(L, index, "key", "Courage.UI.registerItem");
+            fields.badge = optionalField(L, index, "badge", "Courage.UI.registerItem");
+            fields.order = orderField(L, index, "Courage.UI.registerItem");
+
+            const ItemResult result = registerItem(activeModId(), id, std::move(fields));
             if (result == ItemResult::LimitReached) {
                 lua_pushboolean(L, false);
                 lua_pushstring(L, "this mod already registered the maximum number of menu items");
@@ -215,6 +255,45 @@ namespace cr::mod::modui {
             }
             lua_pushboolean(L, true);
             return 1;
+        }
+
+        int uiUpdateItem(lua_State *L) {
+            const int index = ownerArgs(L, "Courage.UI.updateItem", 2);
+            const char *id = luaL_checkstring(L, index);
+            luaL_checktype(L, index + 1, LUA_TTABLE);
+            ItemPatch patch;
+            patch.label = patchField(L, index + 1, "label", "Courage.UI.updateItem");
+            patch.hint = patchField(L, index + 1, "hint", "Courage.UI.updateItem");
+            patch.icon = patchField(L, index + 1, "icon", "Courage.UI.updateItem");
+            patch.key = patchField(L, index + 1, "key", "Courage.UI.updateItem");
+            patch.badge = patchField(L, index + 1, "badge", "Courage.UI.updateItem");
+            if (patch.label && patch.label->empty())
+                luaL_error(L, "Courage.UI.updateItem: 'label' cannot be empty");
+            lua_pushboolean(L, updateItem(activeModId(), id, patch));
+            return 1;
+        }
+
+        int uiSetProfile(lua_State *L) {
+            const int index = ownerArgs(L, "Courage.UI.setProfile", 1);
+            if (lua_isnoneornil(L, index)) {
+                clearProfile(activeModId());
+                return 0;
+            }
+            luaL_checktype(L, index, LUA_TTABLE);
+            if (!pushJsonFunction(L, "encode"))
+                luaL_error(L, "Courage.UI.setProfile: Petrichor.Json is unavailable");
+            lua_pushvalue(L, index);
+            if (lua_pcall(L, 1, 1, 0) != LUA_OK)
+                luaL_error(L, "Courage.UI.setProfile: profile is not JSON encodable: %s", lua_tostring(L, -1));
+            std::size_t length = 0;
+            const char *json = lua_tolstring(L, -1, &length);
+            if (!json || length < 2 || json[0] != '{')
+                luaL_error(L, "Courage.UI.setProfile: profile must be a table with string keys");
+            if (length > kMaxProfileBytes)
+                luaL_error(L, "Courage.UI.setProfile: profile is %d bytes, the limit is %d", static_cast<int>(length),
+                       static_cast<int>(kMaxProfileBytes));
+            setProfile(activeModId(), std::string_view(json, length));
+            return 0;
         }
 
         int uiUnregisterItem(lua_State *L) {
@@ -228,6 +307,28 @@ namespace cr::mod::modui {
             ownerArgs(L, "Courage.UI.unregisterItems");
             unregisterItems(activeModId());
             return 0;
+        }
+
+        int uiOverrideItem(lua_State *L) {
+            const int index = ownerArgs(L, "Courage.UI.overrideItem", 2);
+            const char *target = luaL_checkstring(L, index);
+            luaL_checktype(L, index + 1, LUA_TTABLE);
+            const char *id = optionalField(L, index + 1, "id", "Courage.UI.overrideItem");
+            const char *label = optionalField(L, index + 1, "label", "Courage.UI.overrideItem");
+            const char *hint = optionalField(L, index + 1, "hint", "Courage.UI.overrideItem");
+            if (!overridableTarget(target))
+                luaL_error(L, "Courage.UI.overrideItem: '%s' is not a menu entry that mods can override", target);
+            if (!id[0])
+                luaL_error(L, "Courage.UI.overrideItem: 'id' is required");
+            overrideItem(activeModId(), target, id, label, hint);
+            return 0;
+        }
+
+        int uiClearOverride(lua_State *L) {
+            const int index = ownerArgs(L, "Courage.UI.clearOverride", 1);
+            const char *target = luaL_checkstring(L, index);
+            lua_pushboolean(L, clearOverride(activeModId(), target));
+            return 1;
         }
 
         void pushPanel(lua_State *L, const ModUiPanel &panel) {
@@ -253,7 +354,7 @@ namespace cr::mod::modui {
     }
 
     int openCourageUi(lua_State *L) {
-        lua_createtable(L, 0, 15);
+        lua_createtable(L, 0, 19);
         lua::setFunction(L, "show", uiShow);
         lua::setFunction(L, "hide", uiHide);
         lua::setFunction(L, "showPopup", uiShowPopup);
@@ -266,8 +367,12 @@ namespace cr::mod::modui {
         lua::setFunction(L, "setState", uiSetState);
         lua::setFunction(L, "getState", uiGetState);
         lua::setFunction(L, "registerItem", uiRegisterItem);
+        lua::setFunction(L, "updateItem", uiUpdateItem);
+        lua::setFunction(L, "setProfile", uiSetProfile);
         lua::setFunction(L, "unregisterItem", uiUnregisterItem);
         lua::setFunction(L, "unregisterItems", uiUnregisterItems);
+        lua::setFunction(L, "overrideItem", uiOverrideItem);
+        lua::setFunction(L, "clearOverride", uiClearOverride);
         lua::setFunction(L, "list", uiList);
         lua_setreadonly(L, -1, true);
         lua_pushvalue(L, -1);

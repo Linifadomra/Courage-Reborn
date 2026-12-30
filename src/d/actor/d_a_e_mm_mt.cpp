@@ -8,6 +8,10 @@
 #include "d/d_cc_d.h"
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 static int daE_MM_MT_Draw(e_mm_mt_class* i_this) {
     i_this->enemy.model = i_this->mp_model;
     fopAc_ac_c* actor = (fopAc_ac_c*) i_this;
@@ -536,12 +540,23 @@ static void action(e_mm_mt_class* i_this) {
                         !(helmasaur->field_0xb99 & 0x10))
                     {
                         s16 health = actor->health;
+#if PLATFORM_PC && PC_MOD
+                        const bool managed = cr::mod::api::healthManaged(&helmasaur->enemy);
+                        if (managed) {
+                            cc_at_check(&helmasaur->enemy, &i_this->m_atInfo);
+                            health += i_this->m_atInfo.mAttackPower;
+                        } else
+#endif
                         cc_at_check(actor, &i_this->m_atInfo);
                         helmasaur->atInfo.mpCollider = i_this->m_atInfo.mpCollider;
                         helmasaur->field_0x6ac = i_this->m_atInfo.mHitDirection.y;
                         i_this->m_invulnerabilityTimer = 8;
 
-                        if ((int)actor->health <= 2000 - helmasaur->enemy.field_0x560) {
+                        if (
+#if PLATFORM_PC && PC_MOD
+                            managed ? helmasaur->enemy.health <= 0 :
+#endif
+                            (int)actor->health <= 2000 - helmasaur->enemy.field_0x560) {
                             helmasaur->field_0xb99 |= (s8)0x10;
                             if (i_this->m_atInfo.mHitType == 1 ||
                                 i_this->m_atInfo.mpCollider->ChkAtType(8))

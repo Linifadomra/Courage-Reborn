@@ -3,29 +3,29 @@ import type { TUiScale } from "@/types/engine";
 import type { TMorePanelLayout } from "@/types/mainMenu";
 import { pageContent } from "@/engine/boxes";
 
-export function morePanelLayout(ui: TUiScale): TMorePanelLayout {
+export function morePanelLayout(ui: TUiScale, count: number): TMorePanelLayout {
   const { px } = ui;
-  if (ui.formFactor === EFormFactor.Phone) {
-    const content = pageContent(ui);
-    const width = px(620);
-    const height = px(330);
-
-    return {
-      panel: { left: Math.round(content.left + (content.width - width) / 2), top: Math.round(content.top + (content.height - height) / 2), width, height },
-      pad: px(32),
-      slabTop: px(56),
-      slabHeight: px(100),
-      slabGap: px(18),
-      crestSize: px(120),
-    };
-  }
+  const phone = ui.formFactor === EFormFactor.Phone;
+  const content = pageContent(ui);
+  const pad = px(phone ? 32 : 40);
+  const slabTop = px(phone ? 56 : 70);
+  const slabGap = px(phone ? 18 : 22);
+  const width = px(phone ? 620 : 640);
+  const maxHeight = phone ? content.height : px(640);
+  const gaps = Math.max(0, count - 1) * slabGap;
+  const slabRoom = maxHeight - slabTop - pad - gaps;
+  const slabHeight = Math.min(px(phone ? 100 : 112), Math.floor(slabRoom / Math.max(1, count)));
+  const height = Math.max(px(phone ? 330 : 440), slabTop + count * slabHeight + gaps + pad);
+  const left = phone ? Math.round(content.left + (content.width - width) / 2) : px(685);
+  const top = phone ? Math.round(content.top + (content.height - height) / 2) : px(28);
 
   return {
-    panel: { left: px(685), top: px(28), width: px(640), height: px(440) },
-    pad: px(40),
-    slabTop: px(70),
-    slabHeight: px(112),
-    slabGap: px(22),
-    crestSize: px(150),
+    panel: { left, top, width, height },
+    pad,
+    slabTop,
+    slabHeight,
+    slabGap,
+    crestSize: px(phone ? 120 : 150),
+    showHints: slabHeight >= px(80),
   };
 }

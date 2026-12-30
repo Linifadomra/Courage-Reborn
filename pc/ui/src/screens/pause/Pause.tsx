@@ -9,6 +9,7 @@ import type { TPauseEntry, TPauseFocus } from "@/types/pause";
 import { useAppBridge } from "@/bridge/useAppBridge";
 import { useMenuKeys, useToast, useUiScale, useUiSound } from "@/hooks";
 import { usePauseMoreItems } from "@/hooks/pause/usePauseMoreItems";
+import { useModItems } from "@/hooks/mods/useModItems";
 import { usePlayTime } from "@/hooks/pause/usePlayTime";
 import { OverlayLayout } from "@/layouts/overlay/OverlayLayout";
 import { useRouter } from "@/router/routerContext";
@@ -18,11 +19,13 @@ import { Toast } from "@/components/panels/Toast";
 import { PauseMorePanel } from "@/parts/pause/PauseMorePanel";
 import { PauseMapLoaderPanel } from "@/parts/pause/PauseMapLoaderPanel";
 import { PauseSlab } from "@/parts/pause/PauseSlab";
-import { pauseBottomItems, pauseMainItems, pauseMapLoaderIndex, pauseMoreIndex } from "@/parts/pause/pauseItems";
+import { pauseMapLoaderIndex, pauseMoreIndex } from "@/parts/pause/pauseItems";
 import { pauseLayout } from "@/parts/pause/pauseLayout";
+import { modEntryKey } from "@/utils/modUi/modEntryKey";
 import { focusedPauseEntry } from "@/utils/pause/focusedPauseEntry";
 import { movePauseFocus } from "@/utils/pause/movePauseFocus";
 import { movePhonePauseFocus } from "@/utils/pause/movePhonePauseFocus";
+import { pauseEntries } from "@/utils/pause/pauseEntries";
 import { pauseReturnFocus } from "@/utils/pause/pauseReturnFocus";
 import { playTimeLabel } from "@/utils/pause/playTimeLabel";
 import "./pause.css";
@@ -45,9 +48,9 @@ export function Pause() {
   const router = useRouter();
   const sound = useUiSound();
   const playTime = usePlayTime();
-  const moreItems = usePauseMoreItems();
   const ui = useUiScale();
-  const layout = pauseLayout(ui, pauseMainItems.length, moreItems.length);
+  const entries = pauseEntries(useModItems(), usePauseMoreItems());
+  const layout = pauseLayout(ui, entries.main.length, entries.more.length);
 
   const [focus, setFocus] = useState<TPauseFocus>(() => pauseReturnFocus(router.from));
   const [moreOpen, setMoreOpen] = useState(focus.zone === EPauseZone.More);
@@ -56,6 +59,7 @@ export function Pause() {
   const [toast, showToast] = useToast();
 
   const isFocused = (zone: EPauseZone, index: number): boolean => focus.zone === zone && focus.index === index;
+  const focusedHint = focus.zone === EPauseZone.Main ? entries.main[focus.index]?.hint : undefined;
 
   const focusOn = (next: TPauseFocus): void => {
     if (isFocused(next.zone, next.index)) return;
@@ -109,6 +113,12 @@ export function Pause() {
   const activate = (entry: TPauseEntry | undefined): void => {
     if (!entry) return;
 
+    if (entry.modItem) {
+      sound.click();
+      bridge.dispatch({ type: EDispatchType.ModUiItem, ...entry.modItem });
+      return;
+    }
+
     if (entry.confirm) {
       sound.click();
       setConfirming(entry);
@@ -160,6 +170,7 @@ export function Pause() {
     setConfirming(null);
 
     if (entry?.key === EPauseItem.Escape) bridge.dispatch({ type: EDispatchType.GameRespawn });
+    else if (entry?.key === EPauseItem.ForceRespawn) bridge.dispatch({ type: EDispatchType.GameForceRespawn });
     else if (entry?.key === EPauseItem.Title) bridge.dispatch({ type: EDispatchType.GameTitle });
     else if (entry?.key === EPauseItem.Exit) bridge.dispatch({ type: EDispatchType.GameExit });
   };
@@ -181,7 +192,7 @@ export function Pause() {
     }
 
     if (key === EMenuKey.Confirm) {
-      activate(focusedPauseEntry(focus, moreItems));
+      activate(focusedPauseEntry(focus, entries));
       return;
     }
 
@@ -195,21 +206,21 @@ export function Pause() {
       return;
     }
 
-    focusOn(ui.formFactor === EFormFactor.Phone ? movePhonePauseFocus(focus, key, moreItems.length) : movePauseFocus(focus, key, moreItems.length));
+    focusOn(ui.formFactor === EFormFactor.Phone ? movePhonePauseFocus(focus, key, entries) : movePauseFocus(focus, key, entries));
   });
 
   return (
     <OverlayLayout>
-      <PageFrame title="Paused" hint={playTime ? playTimeLabel(playTime) : undefined} legend={moreOpen || mapLoaderOpen ? moreLegend : pauseLegend}>
+      <PageFrame title="Paused" hint={focusedHint ?? (playTime ? playTimeLabel(playTime) : undefined)} legend={moreOpen || mapLoaderOpen ? moreLegend : pauseLegend}>
         <box className="pause" onClick={clickAway}>
           <box className={moreOpen || mapLoaderOpen ? "pauseColumn pauseColumnDim" : "pauseColumn"}>
-            {pauseMainItems.map((entry, index) => {
+            {entries.main.map((entry, index) => {
               const box = layout.slabs[index];
               if (!box) return null;
 
               return (
                 <PauseSlab
-                  key={entry.key}
+                  key={modEntryKey(entry)}
                   entry={entry}
                   box={box}
                   font={layout.slabFont}
@@ -220,18 +231,18 @@ export function Pause() {
                 />
               );
             })}
-            {pauseBottomItems.map((entry, index) => {
+            {entries.bottom.map((entry, index) => {
               const box = layout.bottom[index];
               if (!box) return null;
 
               return (
                 <PauseSlab
-                  key={entry.key}
+                  key={modEntryKey(entry)}
                   entry={entry}
                   box={box}
                   font={layout.bottomFont}
                   selected={isFocused(EPauseZone.Bottom, index)}
-                  delay={firstSlabDelayMS + (pauseMainItems.length + index) * staggerMS}
+                  delay={firstSlabDelayMS + (entries.main.length + index) * staggerMS}
                   frameScale={layout.bottomFrameScale}
                   onHover={() => hover({ zone: EPauseZone.Bottom, index })}
                   onPress={() => press(entry)}
@@ -242,10 +253,10 @@ export function Pause() {
           {moreOpen && (
             <PauseMorePanel
               layout={layout}
-              items={moreItems}
+              entries={entries.more}
               focus={focus.zone === EPauseZone.More ? focus.index : null}
               onHover={(index) => hover({ zone: EPauseZone.More, index })}
-              onPress={(index) => activate(moreItems[index])}
+              onPress={(index) => activate(entries.more[index])}
             />
           )}
           {mapLoaderOpen && (

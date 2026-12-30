@@ -10,6 +10,10 @@
 #include "f_op/f_op_kankyo_mng.h"
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_DB_HIO_c : public JORReflexible {
 public:
     daE_DB_HIO_c();
@@ -170,6 +174,9 @@ static void damage_check(e_db_class* i_this) {
                         hit_type = 1;
                     } else {
                         if (i_this->atInfo.mpCollider->ChkAtType(AT_TYPE_BOMB)) {
+#if PLATFORM_PC && PC_MOD
+                            cr::mod::api::enemyDefeatedBy(actor, i_this->atInfo);
+#endif
                             i_this->action = ACTION_E_DEAD;
                             i_this->atInfo.mpActor = dCc_GetAc(i_this->atInfo.mpCollider->GetAc());
 
@@ -211,9 +218,20 @@ static void damage_check(e_db_class* i_this) {
                 i_this->action = ACTION_S_DAMAGE;
                 i_this->mode = 0;
                 i_this->field_0x680 = i_this->atInfo.mHitDirection.y;
+#if PLATFORM_PC && PC_MOD
+                if (cr::mod::api::healthManaged(actor)) {
+                    if (actor->health <= 0) {
+                        i_this->action = ACTION_E_DEAD;
+                        return;
+                    }
+                } else
+#endif
                 actor->health = 30;
             } else if (i_this->action == ACTION_ESCAPE) {
                 if (actor->health <= 0) {
+#if PLATFORM_PC && PC_MOD
+                    cr::mod::api::enemyDefeatedBy(actor, i_this->atInfo);
+#endif
                     i_this->field_0x680 = i_this->atInfo.mHitDirection.y;
                     i_this->mode = 0;
                     i_this->action = ACTION_E_DEAD;
@@ -226,6 +244,13 @@ static void damage_check(e_db_class* i_this) {
             }
         }
 
+#if PLATFORM_PC && PC_MOD
+        if (cr::mod::api::healthManaged(actor)) {
+            if (actor->health <= 0) {
+                i_this->ccSph.SetTgHitMark((CcG_Tg_HitMark)3);
+            }
+        } else
+#endif
         if (actor->health <= 10) {
             actor->health = 0;
             i_this->ccSph.SetTgHitMark((CcG_Tg_HitMark)3);
@@ -254,6 +279,9 @@ static void damage_check(e_db_class* i_this) {
                     i_this->field_0x864 = 20.0f;
                     actor->speed.y = 5.0f;
                     actor->field_0x560 = 10;
+#if PLATFORM_PC && PC_MOD
+                    if (!cr::mod::api::healthManaged(actor))
+#endif
                     actor->health = 10;
                 } else if (i_this->arg0 == 2) {
                     i_this->field_0x864 = 20.0f;
@@ -1479,6 +1507,11 @@ static s8 e_db_escape(e_db_class* i_this) {
     }
 
     if (spB != 0 && (actor->current.pos.y - 35.0f) + TREG_F(8) < temp_f30) {
+#if PLATFORM_PC && PC_MOD
+        if (actor->health > 0) {
+            cr::mod::api::enemyDefeated(actor, "environment");
+        }
+#endif
         i_this->mode = 50;
         anm_init(i_this, 0xE, 20.0f, 0, 1.0f);
         i_this->sound.startCreatureVoice(Z2SE_EN_DB_V_DEATH, -1);
@@ -1505,6 +1538,12 @@ static s8 e_db_escape(e_db_class* i_this) {
     }
 
     if (actor->home.pos.y - actor->current.pos.y > 2000.0f) {
+#if PLATFORM_PC && PC_MOD
+        if (actor->health > 0) {
+            cr::mod::api::enemyDefeated(actor, "environment");
+            actor->health = 0;
+        }
+#endif
         fopAcM_delete(actor);
         OS_REPORT("E_DB///NARAKU DELETE \n");
 
