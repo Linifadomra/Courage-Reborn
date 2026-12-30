@@ -328,13 +328,15 @@ struct AudioConfig {
     ConfigEntry<int> sfx_vol        = configEntry("sfx_vol", 100);
     ConfigEntry<int> channels       = configEntry("channels", 0);
     ConfigEntry<bool> reverb_enabled = configEntry("reverb_enabled", true);
+    ConfigEntry<bool> narration      = CONFIG_ENTRY_BOOLEAN("narration");
 
     auto entries() {
         return std::tie(
             music_vol, 
             sfx_vol, 
             channels, 
-            reverb_enabled
+            reverb_enabled,
+            narration
         );
     }
 };

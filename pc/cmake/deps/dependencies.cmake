@@ -211,6 +211,7 @@ endif()
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/dxc.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/creact.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/modding.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/access.cmake)
 
 if(CR_UI_CREACT)
     if(NOT TARGET miniz)

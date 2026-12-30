@@ -40,6 +40,7 @@ RUN --mount=type=cache,target=/var/cache/apt \
     libasound2-dev \
     libpulse-dev \
     libpipewire-0.3-dev \
+    libspeechd-dev \
     # Misc SDL3 deps
     libdbus-1-dev \
     libudev-dev \
