@@ -233,10 +233,6 @@ namespace cr::platform::impl {
         return true;
     }
 
-    const char* PlatformSwitch::GetDefaultGpuDriver() const {
-        return nullptr;
-    }
-
     bool PlatformSwitch::SupportsProcessRelaunch() const {
         return false;
     }

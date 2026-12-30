@@ -36,7 +36,6 @@ namespace cr::platform {
         virtual bool InitVideo() = 0;
         virtual void OnWindowCreated() {}
 
-        virtual const char* GetDefaultGpuDriver() const = 0;
         virtual bool SupportsProcessRelaunch() const = 0;
         virtual bool SupportsOpenGLBackend() const = 0;
         virtual float MinRenderScale() const = 0;

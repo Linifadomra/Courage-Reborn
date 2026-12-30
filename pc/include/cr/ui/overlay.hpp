@@ -125,10 +125,11 @@ namespace cr::ui {
 
         static void onGLPresent(int framebufferWidth, int framebufferHeight);
 
-        static void onSwapchainPresent(void *commandBuffer, void *swapchainTexture, void *sceneTexture,
-                                       int swapchainWidth, int swapchainHeight);
 
         static void onDeko3dPresent(void *colorTargetView, int framebufferWidth, int framebufferHeight);
+#ifdef CR_UI_STRATUS
+        static void onStratusPresent(void *commandList, int framebufferWidth, int framebufferHeight);
+#endif
 
         static void onEvent(void *sdlEvent);
 

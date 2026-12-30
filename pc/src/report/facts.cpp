@@ -9,8 +9,8 @@
 
 #include "rainfall/render/rf/renderer.h"
 
-#ifndef __SWITCH__
-#include <SDL3/SDL_gpu.h>
+#ifdef CR_UI_STRATUS
+#include <stratus/stratus.h>
 #endif
 
 #include <atomic>
@@ -35,12 +35,11 @@ namespace cr::report::facts {
         std::string graphicsName() {
             const char *backend = rainfall::renderer::getBackend();
             std::string name = backend ? backend : "";
-#ifndef __SWITCH__
-            if (auto *device = static_cast<SDL_GPUDevice *>(rainfall::renderer::getDevice())) {
-                const char *card = SDL_GetStringProperty(SDL_GetGPUDeviceProperties(device), SDL_PROP_GPU_DEVICE_NAME_STRING, "");
-                const char *driver = SDL_GetGPUDeviceDriver(device);
+#ifdef CR_UI_STRATUS
+            if (auto *device = static_cast<stratus::Device *>(rainfall::renderer::getDevice())) {
+                const char *card = device->adapterName();
                 if (card && *card)
-                    name = card + (driver ? " (" + std::string(driver) + ")" : std::string());
+                    name = card + (name.empty() ? std::string() : " (" + name + ")");
             }
 #endif
             return name;

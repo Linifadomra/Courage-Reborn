@@ -3,10 +3,14 @@
 #include "rainfall/render/backend.h"
 #include "rainfall/render/rf/renderer.h"
 
-#ifdef __SWITCH__
-#include <creact_nx/creact_nx.h>
-#include <deko3d.h>
-#else
+#ifdef CR_UI_STRATUS
+#include <creact_stratus/creact_stratus.h>
+
+#include "cr/core/config/config.hpp"
+#include "cr/core/paths.hpp"
+#endif
+
+#ifndef __SWITCH__
 #include <SDL3/SDL.h>
 #endif
 
@@ -21,12 +25,8 @@ namespace cr::ui {
 
         const char *backendKindName(rainfall::backend::Kind kind) {
             switch (kind) {
-                case rainfall::backend::Kind::Sdl3gpu:
-                    return "sdl3gpu";
-                case rainfall::backend::Kind::Opengl:
-                    return "opengl";
-                case rainfall::backend::Kind::Deko3d:
-                    return "deko3d";
+                case rainfall::backend::Kind::Stratus:
+                    return "stratus";
                 case rainfall::backend::Kind::None:
                     return "none";
             }
@@ -35,13 +35,7 @@ namespace cr::ui {
 
         bool creactBackendFor(rainfall::backend::Kind kind, creact_render_backend &out) {
             switch (kind) {
-                case rainfall::backend::Kind::Sdl3gpu:
-                    out = CREACT_RENDER_BACKEND_SDL3GPU;
-                    return true;
-                case rainfall::backend::Kind::Opengl:
-                    out = CREACT_RENDER_BACKEND_OPENGL;
-                    return true;
-                case rainfall::backend::Kind::Deko3d:
+                case rainfall::backend::Kind::Stratus:
                     out = CREACT_RENDER_BACKEND_EXTERNAL;
                     return true;
                 case rainfall::backend::Kind::None:
@@ -51,7 +45,7 @@ namespace cr::ui {
         }
 
         bool backendNeedsGpuDevice(rainfall::backend::Kind kind) {
-            return kind == rainfall::backend::Kind::Sdl3gpu || kind == rainfall::backend::Kind::Deko3d;
+            return kind == rainfall::backend::Kind::Stratus;
         }
 
 #ifdef __SWITCH__
@@ -152,17 +146,14 @@ namespace cr::ui {
             return false;
         }
 
-#ifdef __SWITCH__
-        if (kind == rainfall::backend::Kind::Deko3d) {
-            creact_nx_register();
-            info.nativeQueue = rainfall::renderer::getQueue();
-            if (!info.nativeQueue) {
-                error = "rainfall backend 'deko3d' exposed no GPU queue";
-                return false;
-            }
-            info.nativeDeviceFlags = DkDeviceFlags_DepthMinusOneToOne | DkDeviceFlags_OriginLowerLeft;
+#ifdef CR_UI_STRATUS
+        if (kind == rainfall::backend::Kind::Stratus) {
+            creact_stratus::configure(
+                    {.shaderCacheDirectory = Paths::UserDirFolder(Config::paths.shader_cache).string()});
+            creact_stratus_register();
         }
 #endif
+
         return true;
     }
 } // namespace cr::ui

@@ -98,25 +98,6 @@ RUN ARCH=$(uname -m) \
     && rm /tmp/llvm-mingw.tar.xz
 ENV PATH="/opt/llvm-mingw/bin:${PATH}"
 
-# DirectXShaderCompiler (DXC)
-# Linux binaries
-RUN curl -L -o /tmp/dxc.tar.gz \
-        https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.9.2602/linux_dxc_2026_02_20.x86_64.tar.gz \
-    && mkdir -p /opt/dxc/linux \
-    && tar xzf /tmp/dxc.tar.gz -C /opt/dxc/linux \
-    && rm /tmp/dxc.tar.gz \
-    && ln -s /opt/dxc/linux/lib/libdxcompiler.so /usr/local/lib/ \
-    && ln -s /opt/dxc/linux/lib/libdxil.so /usr/local/lib/ \
-    && ln -s /opt/dxc/linux/include/dxc /usr/local/include/dxc \
-    && ldconfig
-
-# Windows binaries
-RUN curl -L -o /tmp/dxc_win.zip \
-        https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.9.2602/dxc_2026_02_20.zip \
-    && mkdir -p /opt/dxc/windows \
-    && unzip -q /tmp/dxc_win.zip -d /opt/dxc/windows \
-    && rm /tmp/dxc_win.zip
-
 RUN ARCH=$(uname -m) \
     && case "$ARCH" in \
         x86_64)  PKG=apple-codesign-0.29.0-x86_64-unknown-linux-musl ;; \
@@ -130,7 +111,6 @@ RUN ARCH=$(uname -m) \
     && chmod +x /usr/local/bin/rcodesign \
     && rm -rf /tmp/rcodesign.tar.gz "/tmp/${PKG}"
 
-ENV PATH="/opt/dxc/linux/bin:${PATH}"
 RUN git clone --depth 1 https://github.com/KhronosGroup/Vulkan-Headers /opt/vulkan-headers
 
 ENV CPM_SOURCE_CACHE=/cpm-cache

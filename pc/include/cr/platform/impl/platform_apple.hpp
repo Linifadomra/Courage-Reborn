@@ -13,7 +13,6 @@ namespace cr::platform::impl {
 
         std::string GetName() const override;
 
-        const char* GetDefaultGpuDriver() const override;
         size_t GetMemoryFootprint() const override;
 
     protected:

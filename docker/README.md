@@ -29,8 +29,7 @@ rely on it.
 
 The Apple targets cross compile against a host directory that is bind mounted read only at
 `/opt/mac` inside the container. That directory is never provisioned by this repository, you
-have to assemble it yourself from an Xcode installation plus a macOS build of the DirectX
-Shader Compiler. Point `CR_MACOS_SDK_DIR` at it.
+have to assemble it yourself from an Xcode installation. Point `CR_MACOS_SDK_DIR` at it.
 
 The required tree is:
 
@@ -43,10 +42,6 @@ $CR_MACOS_SDK_DIR/
     System/Library/SubFrameworks/
   libclang_rt.osx.a
   libclang_rt.ios.a
-  dxc-macos/
-    include/dxc/
-    lib/libdxcompiler.dylib
-    lib/libdxil.dylib
 ```
 
 `CR_MACOS_SDK_DIR` defaults to `/opt/mac` on the host and only matters for `macos-cross` and

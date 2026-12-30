@@ -1,5 +1,9 @@
 #include "cr/ui/overlay.hpp"
 
+#ifdef CR_UI_STRATUS
+#include <creact_stratus/creact_stratus.h>
+#endif
+
 #include "cr/core/config/config.hpp"
 #include "cr/core/input/setup.hpp"
 #include "cr/core/settings/settings.hpp"
@@ -304,8 +308,10 @@ namespace cr::ui {
         chainedOnEvent_ = config.onEvent;
         config.onEvent = &Overlay::onEvent;
         config.onGLPresentOverlay = &Overlay::onGLPresent;
-        config.onSwapchainOverlay = &Overlay::onSwapchainPresent;
         config.onDeko3dPresentOverlay = &Overlay::onDeko3dPresent;
+#ifdef CR_UI_STRATUS
+        config.onStratusPresentOverlay = &Overlay::onStratusPresent;
+#endif
         rainfall::input::registerPauseQuery(&Overlay::isMenuOpen);
     }
 
@@ -735,14 +741,16 @@ namespace cr::ui {
         overlay().presentGL(framebufferWidth, framebufferHeight);
     }
 
-    void Overlay::onSwapchainPresent(void *commandBuffer, void *swapchainTexture, void *,
-                                     int swapchainWidth, int swapchainHeight) {
-        overlay().presentInto(commandBuffer, swapchainTexture, swapchainWidth, swapchainHeight);
-    }
-
     void Overlay::onDeko3dPresent(void *colorTargetView, int framebufferWidth, int framebufferHeight) {
         overlay().presentInto(nullptr, colorTargetView, framebufferWidth, framebufferHeight);
     }
+
+#ifdef CR_UI_STRATUS
+    void Overlay::onStratusPresent(void *commandList, int framebufferWidth, int framebufferHeight) {
+        static creact_stratus::Target window{};
+        overlay().presentInto(commandList, &window, framebufferWidth, framebufferHeight);
+    }
+#endif
 
     bool Overlay::isMenuOpen() {
         return overlay().visible();

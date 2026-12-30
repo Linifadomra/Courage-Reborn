@@ -56,21 +56,10 @@ services:
       - -c
       - |
         /src/pc/scripts/setup_vcpkg.sh &&
-        /src/docker/configure.sh /build/windows-x64/host-tools -S /src/pc -G Ninja \
-          -DCPM_SOURCE_CACHE=/cpm-cache \
-          -DCMAKE_BUILD_TYPE=Release \
-          -DCMAKE_C_FLAGS=-Wno-unknown-warning-option &&
-        cmake --build /build/windows-x64/host-tools --target shadercross -j$(nproc) &&
         /src/docker/configure.sh /build/windows-x64 -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
-          -DDirectXShaderCompiler_INCLUDE_PATH=/opt/dxc/windows/inc \
-          -DDirectXShaderCompiler_dxcompiler_DLL=/opt/dxc/windows/bin/x64/dxcompiler.dll \
-          -DDirectXShaderCompiler_dxcompiler_IMPLIB=/opt/dxc/windows/lib/x64/dxcompiler.lib \
-          -DDirectXShaderCompiler_dxil_DLL=/opt/dxc/windows/bin/x64/dxil.dll \
-          -DDirectXShaderCompiler_dxil_IMPLIB=/opt/dxc/windows/lib/x64/dxil.lib \
           -DCMAKE_TOOLCHAIN_FILE=/src/pc/vcpkg/scripts/buildsystems/vcpkg.cmake \
           -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE=/src/docker/toolchains/x86_64-w64-mingw32.cmake \
-          -DCR_HOST_SHADERCROSS=/build/windows-x64/host-tools/SDL_shadercross/shadercross \
           -DVCPKG_TARGET_TRIPLET=x64-mingw-static \
           -DVCPKG_APPLOCAL_DEPS=OFF \
           -DPC_MOD=ON \
@@ -84,8 +73,6 @@ services:
         cp /build/windows-x64/CourageReborn.pdb /out/CourageReborn.pdb.debug &&
         cp /build/windows-x64/CourageReborn.exe \
           /build/windows-x64/augment.bin \
-          /opt/dxc/windows/bin/x64/dxcompiler.dll \
-          /opt/dxc/windows/bin/x64/dxil.dll \
           /out/ &&
         rm -rf /out/ui && cp -R /build/windows-x64/ui /out/ &&
         find /build/windows-x64/_deps -maxdepth 3 -name "*.dll" -exec cp -f {} /out/ \;
@@ -104,21 +91,10 @@ services:
       - -c
       - |
         /src/pc/scripts/setup_vcpkg.sh &&
-        /src/docker/configure.sh /build/windows-x86/host-tools -S /src/pc -G Ninja \
-          -DCPM_SOURCE_CACHE=/cpm-cache \
-          -DCMAKE_BUILD_TYPE=Release \
-          -DCMAKE_C_FLAGS=-Wno-unknown-warning-option &&
-        cmake --build /build/windows-x86/host-tools --target shadercross -j$(nproc) &&
         /src/docker/configure.sh /build/windows-x86 -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
-          -DDirectXShaderCompiler_INCLUDE_PATH=/opt/dxc/windows/inc \
-          -DDirectXShaderCompiler_dxcompiler_DLL=/opt/dxc/windows/bin/x86/dxcompiler.dll \
-          -DDirectXShaderCompiler_dxcompiler_IMPLIB=/opt/dxc/windows/lib/x86/dxcompiler.lib \
-          -DDirectXShaderCompiler_dxil_DLL=/opt/dxc/windows/bin/x86/dxil.dll \
-          -DDirectXShaderCompiler_dxil_IMPLIB=/opt/dxc/windows/lib/x86/dxil.lib \
           -DCMAKE_TOOLCHAIN_FILE=/src/pc/vcpkg/scripts/buildsystems/vcpkg.cmake \
           -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE=/src/docker/toolchains/i686-w64-mingw32.cmake \
-          -DCR_HOST_SHADERCROSS=/build/windows-x86/host-tools/SDL_shadercross/shadercross \
           -DVCPKG_TARGET_TRIPLET=x86-mingw-static \
           -DVCPKG_APPLOCAL_DEPS=OFF \
           -DCMAKE_BUILD_TYPE=Release \
@@ -129,8 +105,6 @@ services:
         rm -f /out/CourageReborn.pdb &&
         cp /build/windows-x86/CourageReborn.pdb /out/CourageReborn.pdb.debug &&
         cp /build/windows-x86/CourageReborn.exe \
-          /opt/dxc/windows/bin/x86/dxcompiler.dll \
-          /opt/dxc/windows/bin/x86/dxil.dll \
           /out/ &&
         rm -rf /out/ui && cp -R /build/windows-x86/ui /out/ &&
         find /build/windows-x86/_deps -maxdepth 3 -name "*.dll" -exec cp -f {} /out/ \;
@@ -148,31 +122,22 @@ services:
       - bash
       - -c
       - |
-        for f in /opt/mac/MacOSX.sdk /opt/mac/MacOSX.sdk/usr/lib/libffi.tbd /opt/mac/libclang_rt.osx.a /opt/mac/dxc-macos/lib/libdxcompiler.dylib ; do \
+        for f in /opt/mac/MacOSX.sdk /opt/mac/MacOSX.sdk/usr/lib/libffi.tbd /opt/mac/libclang_rt.osx.a ; do \
           [ -e "$$f" ] || { echo "missing: $$f" ; SDK_MISSING=1 ; } ; \
         done ; \
         if [ -n "$${SDK_MISSING:-}" ]; then \
-          echo "CR_MACOS_SDK_DIR must point at a host directory containing MacOSX.sdk, iPhoneOS.sdk, libclang_rt.osx.a, libclang_rt.ios.a and dxc-macos. See docker/README.md." ; \
+          echo "CR_MACOS_SDK_DIR must point at a host directory containing MacOSX.sdk, iPhoneOS.sdk, libclang_rt.osx.a and libclang_rt.ios.a. See docker/README.md." ; \
           exit 1 ; \
         fi ; \
         RD=$$(/usr/bin/clang-19 -print-resource-dir) \
         && mkdir -p $$RD/lib/darwin \
         && cp /opt/mac/libclang_rt.osx.a $$RD/lib/darwin/ \
-        && /src/docker/configure.sh /build/host-tools -S /src/pc -G Ninja \
-          -DCPM_SOURCE_CACHE=/cpm-cache \
-          -DCMAKE_BUILD_TYPE=Release \
-          -DCMAKE_C_FLAGS=-Wno-unknown-warning-option \
-        && cmake --build /build/host-tools --target shadercross -j$$(nproc) \
         && export PKG_CONFIG_LIBDIR=/nonexistent PKG_CONFIG_PATH=/nonexistent PKG_CONFIG=/bin/false \
         && /src/docker/configure.sh /build/macos-cross -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
-          -DCR_HOST_SHADERCROSS=/build/host-tools/SDL_shadercross/shadercross \
           -DCMAKE_TOOLCHAIN_FILE=/src/pc/cmake/darwin-cross.cmake \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_C_FLAGS=-Wno-unknown-warning-option \
-          -DDirectXShaderCompiler_INCLUDE_PATH=/opt/mac/dxc-macos/include/dxc \
-          -DDirectXShaderCompiler_dxcompiler_LIBRARY=/opt/mac/dxc-macos/lib/libdxcompiler.dylib \
-          -DDirectXShaderCompiler_dxil_LIBRARY=/opt/mac/dxc-macos/lib/libdxil.dylib \
           -DFFI_INCLUDE_DIR=/opt/mac/MacOSX.sdk/usr/include/ffi \
           -DFFI_LIBRARY=/opt/mac/MacOSX.sdk/usr/lib/libffi.tbd \
           -DPC_MOD=ON \
@@ -188,7 +153,6 @@ services:
         - ..:/src
         - cpm-cache:/cpm-cache
         - build-macos-cross:/build/macos-cross
-        - build-macos-host-tools:/build/host-tools
         - ${CR_MACOS_SDK_DIR:-/opt/mac}:/opt/mac:ro
         - ccache:/ccache
         - ./out/macos-arm64:/out
@@ -203,21 +167,15 @@ services:
           [ -e "$$f" ] || { echo "missing: $$f" ; SDK_MISSING=1 ; } ; \
         done ; \
         if [ -n "$${SDK_MISSING:-}" ]; then \
-          echo "CR_MACOS_SDK_DIR must point at a host directory containing MacOSX.sdk, iPhoneOS.sdk, libclang_rt.osx.a, libclang_rt.ios.a and dxc-macos. See docker/README.md." ; \
+          echo "CR_MACOS_SDK_DIR must point at a host directory containing MacOSX.sdk, iPhoneOS.sdk, libclang_rt.osx.a and libclang_rt.ios.a. See docker/README.md." ; \
           exit 1 ; \
         fi ; \
         RD=$$(/usr/bin/clang-19 -print-resource-dir) \
         && mkdir -p $$RD/lib/darwin \
         && cp /opt/mac/libclang_rt.ios.a $$RD/lib/darwin/ \
-        && /src/docker/configure.sh /build/host-tools -S /src/pc -G Ninja \
-          -DCPM_SOURCE_CACHE=/cpm-cache \
-          -DCMAKE_BUILD_TYPE=Release \
-          -DCMAKE_C_FLAGS=-Wno-unknown-warning-option \
-        && cmake --build /build/host-tools --target shadercross -j$$(nproc) \
         && export PKG_CONFIG_LIBDIR=/nonexistent PKG_CONFIG_PATH=/nonexistent PKG_CONFIG=/bin/false \
         && /src/docker/configure.sh /build/ios-cross -S /src/pc -G Ninja \
           -DCPM_SOURCE_CACHE=/cpm-cache \
-          -DCR_HOST_SHADERCROSS=/build/host-tools/SDL_shadercross/shadercross \
           -DCMAKE_TOOLCHAIN_FILE=/src/pc/cmake/ios-cross.cmake \
           -DCMAKE_BUILD_TYPE=Release \
           -DPC_MOD=ON \
@@ -239,7 +197,6 @@ services:
         - ..:/src
         - cpm-cache:/cpm-cache
         - build-ios-cross:/build/ios-cross
-        - build-macos-host-tools:/build/host-tools
         - ${CR_MACOS_SDK_DIR:-/opt/mac}:/opt/mac:ro
         - ccache:/ccache
         - ./out/ios-arm64:/out
@@ -266,19 +223,9 @@ services:
              rm -rf app/build ; \
              echo "Clean build requested: wiped app/.cxx and app/build." ; \
            fi \
-        && /src/docker/configure.sh /build/android-host-tools -S /src/pc -G Ninja \
-          -DCPM_SOURCE_CACHE=/cpm-cache \
-          -DCMAKE_BUILD_TYPE=Release \
-          -DCMAKE_C_FLAGS=-Wno-unknown-warning-option \
-          -DCMAKE_INCLUDE_PATH=/usr/include/x86_64-linux-gnu \
-          -DCMAKE_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu \
-          -DFFI_INCLUDE_DIR=/usr/include/x86_64-linux-gnu \
-          -DFFI_LIBRARY=/usr/lib/x86_64-linux-gnu/libffi.so \
-          -DRAINFALL_LLD=$$(dirname $$(readlink -f /usr/bin/clang))/ld.lld \
-        && cmake --build /build/android-host-tools --target shadercross -j$${ANDROID_JOBS:-12} \
         && env -u CMAKE_LIBRARY_PATH -u CMAKE_INCLUDE_PATH -u FFI_INCLUDE_DIR -u FFI_LIBRARY \
         PKG_CONFIG_LIBDIR=/nonexistent PKG_CONFIG_PATH=/nonexistent PKG_CONFIG=/bin/false \
-        gradle assembleRelease --no-daemon --max-workers=2 -PCR_NATIVE_JOBS=$${ANDROID_JOBS:-12} -PCR_HOST_SHADERCROSS=/build/android-host-tools/SDL_shadercross/shadercross 2>&1 | tee /tmp/build.log | grep -v "warning: class fopAc_ac_c\|warning: no header for class leafdraw\|warning: duplicate profile" ; \
+        gradle assembleRelease --no-daemon --max-workers=2 -PCR_NATIVE_JOBS=$${ANDROID_JOBS:-12} 2>&1 | tee /tmp/build.log | grep -v "warning: class fopAc_ac_c\|warning: no header for class leafdraw\|warning: duplicate profile" ; \
         BUILD_RC=$${PIPESTATUS[0]} ; \
         if [ "$${BUILD_RC:-1}" -ne 0 ]; then \
           echo "=== BUILD FAILED (rc=$${BUILD_RC:-no-gradle-run}) ===" ; \
@@ -288,7 +235,7 @@ services:
             echo "=== ERRORS ONLY ===" ; \
             grep -i "error\|FAILED" /tmp/build.log | head -30 ; \
           else \
-            echo "gradle never ran: the host-tools step above failed." ; \
+            echo "gradle never ran." ; \
           fi ; \
           exit 1 ; \
         fi \
@@ -300,7 +247,6 @@ services:
       - cpm-cache:/cpm-cache
       - gradle-cache-android:/gradle-cache
       - build-android:/src/pc/android/app/.cxx
-      - build-android-host-tools:/build/android-host-tools
       - android-debug-keystore:/root/.android
       - ccache:/ccache
       - ./out/android:/out
@@ -347,10 +293,8 @@ volumes:
   build-switch:
   build-macos-cross:
   build-ios-cross:
-  build-macos-host-tools:
   gradle-cache-android:
   build-android:
-  build-android-host-tools:
   android-debug-keystore:
   ccache:
   vcpkg-bincache:
