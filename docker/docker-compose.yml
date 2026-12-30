@@ -105,6 +105,7 @@ services:
         rm -f /out/CourageReborn.pdb &&
         cp /build/windows-x86/CourageReborn.pdb /out/CourageReborn.pdb.debug &&
         cp /build/windows-x86/CourageReborn.exe \
+          /build/windows-x86/slang*.dll \
           /out/ &&
         rm -rf /out/ui && cp -R /build/windows-x86/ui /out/ &&
         find /build/windows-x86/_deps -maxdepth 3 -name "*.dll" -exec cp -f {} /out/ \;

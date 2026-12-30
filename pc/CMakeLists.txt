@@ -222,7 +222,7 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/setup/arch.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/dependencies.cmake)
 
 get_property(_cr_slang_runtime GLOBAL PROPERTY STRATUS_SLANG_RUNTIME)
-if(APPLE AND _cr_slang_runtime)
+if((APPLE OR WIN32) AND _cr_slang_runtime)
     add_custom_command(TARGET courage POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${_cr_slang_runtime} "$<TARGET_FILE_DIR:courage>"
         VERBATIM)
