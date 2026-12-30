@@ -36,7 +36,7 @@ export function ModCard({ row, width, height, coverHeight, font, focused, onHove
   const statusTag = catalogStatusTags[status];
 
   return (
-    <box className={focused ? "modCard modCardFocused" : "modCard"} style={{ width, height, borderRadius: px(12) }} onPointerEnter={onHover} onClick={onOpen}>
+    <box className={focused ? "modCard modCardFocused" : "modCard"} aria-selected={focused} style={{ width, height, borderRadius: px(12) }} onPointerEnter={onHover} onClick={onOpen}>
       <ModImage image={mod.cover} sourceWidth={coverSourceWidth} width={width - cardBorderWidth * 2} height={coverHeight} rounded radius={px(11)} />
       <box className="modCardBadges" style={{ top: px(8), left: px(8), right: px(8) }}>
         <box className="modCardBadgeGroup">

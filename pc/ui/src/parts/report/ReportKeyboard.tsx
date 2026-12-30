@@ -94,7 +94,7 @@ export function ReportKeyboard({ title, value, limit, capital, onChange, onDone 
     <box className="reportKeyboard" style={{ width: screen.width, height: screen.height }} onClick={(event) => event.stopPropagation()}>
       <Panel box={layout.panel} title={title}>
         <box className="reportKeyboardText" style={{ ...layout.text, borderRadius: px(6) }}>
-          <text className="reportKeyboardValue" style={{ left: padding, bottom: padding, fontSize: layout.textFont, width: layout.text.width - padding * 2, lineHeight: `${lineHeight}px` }}>
+          <text className="reportKeyboardValue" aria-live="polite" aria-label={value} style={{ left: padding, bottom: padding, fontSize: layout.textFont, width: layout.text.width - padding * 2, lineHeight: `${lineHeight}px` }}>
             {`${value}|`}
           </text>
         </box>

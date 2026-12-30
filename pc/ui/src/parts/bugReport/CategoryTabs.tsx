@@ -23,7 +23,7 @@ export function CategoryTabs({ box, font, picked, focus, onHover, onPick }: ICat
         const labelClass = focus === index ? "categoryTabLabel categoryTabLabelOn" : picked === key ? "categoryTabLabel categoryTabLabelPicked" : "categoryTabLabel";
 
         return (
-          <box key={key} className="categoryTab" style={{ height: box.height, paddingLeft: padding, paddingRight: padding }} onPointerEnter={() => onHover(index)} onClick={() => onPick(key)}>
+          <box key={key} className="categoryTab" aria-selected={focus === index} aria-checked={picked === key} style={{ height: box.height, paddingLeft: padding, paddingRight: padding }} onPointerEnter={() => onHover(index)} onClick={() => onPick(key)}>
             <text className={labelClass} style={{ fontSize: font }}>
               {label}
             </text>

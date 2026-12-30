@@ -34,7 +34,7 @@ export function Toast({ toast }: IToastProps) {
           borderColor: color,
         }}
       >
-        <text className="toastText" style={{ fontSize: px(20) }}>
+        <text className="toastText" aria-live="polite" style={{ fontSize: px(20) }}>
           {toast.message}
         </text>
       </box>

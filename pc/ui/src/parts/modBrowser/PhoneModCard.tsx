@@ -43,6 +43,7 @@ export function PhoneModCard({ row, width, height, coverWidth, font, smallFont, 
     <box
       ref={scrollRef}
       className={focused ? "phoneModCard phoneModCardFocused" : "phoneModCard"}
+      aria-selected={focused}
       style={{ width, height, borderRadius: px(12) }}
       onPointerEnter={onHover}
       onClick={onOpen}

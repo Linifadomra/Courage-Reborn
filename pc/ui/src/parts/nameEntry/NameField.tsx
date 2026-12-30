@@ -38,6 +38,7 @@ export function NameField({ box, labelFont, font, label, maxLength, problem, val
   return (
     <box
       className={className}
+      aria-live={active ? "polite" : undefined}
       style={{ ...box, paddingLeft: px(20), paddingRight: px(20), paddingTop: px(10), paddingBottom: px(10), borderRadius: px(10) }}
       onClick={() => {
         onSelect();
@@ -48,7 +49,7 @@ export function NameField({ box, labelFont, font, label, maxLength, problem, val
         <text className={labelClass} style={{ fontSize: labelFont }}>
           {problem ?? label}
         </text>
-        <text className="nameFieldCount" style={{ fontSize: labelFont }}>
+        <text className="nameFieldCount" aria-hidden style={{ fontSize: labelFont }}>
           {`${value.length}/${maxLength}`}
         </text>
       </box>
@@ -56,6 +57,7 @@ export function NameField({ box, labelFont, font, label, maxLength, problem, val
         ref={inputRef}
         className={focusOnSelect ? "nameFieldInput" : "nameFieldInput nameFieldInputPassive"}
         value={value}
+        aria-label={value}
         caretPos={value.length}
         focused={editing}
         style={{ fontSize: font, color: "#fbf3dc", width: "100%", flexGrow: 1 }}

@@ -18,7 +18,7 @@ export function ReportLink({ height, font, label, selected, quiet = false, onHov
   const labelClass = selected ? "reportLinkLabel reportLinkLabelOn" : quiet ? "reportLinkLabel reportLinkLabelQuiet" : "reportLinkLabel";
 
   return (
-    <box className="reportLink" style={{ height, paddingLeft: px(20), paddingRight: px(20), paddingTop: lineHeight + lineGap }} onPointerEnter={onHover} onClick={onPress}>
+    <box className="reportLink" aria-selected={selected} style={{ height, paddingLeft: px(20), paddingRight: px(20), paddingTop: lineHeight + lineGap }} onPointerEnter={onHover} onClick={onPress}>
       <text className={labelClass} style={{ fontSize: font }}>
         {label}
       </text>

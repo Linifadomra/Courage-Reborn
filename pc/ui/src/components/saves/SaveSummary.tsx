@@ -42,7 +42,7 @@ export function SaveSummary({ save, size }: ISaveSummaryProps) {
     const count = Math.max(0, Math.min(heartsPerRow, save.hearts - row * heartsPerRow));
 
     return (
-      <box className="saveSummaryHearts" style={{ height: heartSize }}>
+      <box className="saveSummaryHearts" aria-label={row === 0 ? `${save.hearts} hearts` : undefined} style={{ height: heartSize }}>
         {Array.from({ length: count }, (_, i) => (
           <box key={i} className="saveSummaryHeart" style={{ width: heartSpacing }}>
             <GlossyHeart size={heartSize} />

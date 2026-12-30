@@ -18,12 +18,13 @@ export function EmptyState({ box, title, body, children }: IEmptyStateProps) {
   return (
     <box className="emptyState" style={{ left: box.left, top: box.top, width: box.width, height: box.height }}>
       <image className="emptyStateCrest" src="images/wolf.png" style={{ width: crestSize, height: crestSize, marginBottom: px(18) }} />
-      <text className="emptyStateTitle" style={{ fontSize: px(30) }}>
+      <text className="emptyStateTitle" aria-live="polite" style={{ fontSize: px(30) }}>
         {title}
       </text>
       <box className="emptyStateRule" style={{ width: Math.round(Math.min(box.width * 0.5, px(360))), marginTop: px(12), marginBottom: px(14) }} />
       <text
         className="emptyStateBody"
+        aria-live="polite"
         style={{ fontSize: bodyFont, width: Math.round(Math.min(box.width * 0.8, px(760))), lineHeight: `${Math.round(bodyFont * 1.45)}px` }}
       >
         {body}

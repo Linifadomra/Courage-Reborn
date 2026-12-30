@@ -25,7 +25,7 @@ export function GameToastCard({ toast, height }: IGameToastCardProps) {
         }}
       >
         {toast.image ? <image src={toast.image} style={{ width: px(128), height: px(72), borderRadius: px(4) }} /> : null}
-        <box className="gameToastLines" style={{ gap: px(2) }}>
+        <box className="gameToastLines" aria-live="polite" style={{ gap: px(2) }}>
           <text className="gameToastTitle" style={{ fontSize: px(19) }}>
             {toast.title}
           </text>

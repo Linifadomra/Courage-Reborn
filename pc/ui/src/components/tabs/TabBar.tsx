@@ -41,6 +41,8 @@ export function TabBar({ box, font, labels, selectedIndex, focused, onSelect }: 
           <box
             key={label}
             className="tabBarTab"
+            aria-selected={selected}
+            aria-live={selected ? "polite" : undefined}
             style={{ width: tabWidth, height: box.height, marginRight: tabIndex < count - 1 ? gap : 0 }}
             onClick={() => onSelect(tabIndex)}
           >

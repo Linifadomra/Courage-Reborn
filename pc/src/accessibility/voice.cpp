@@ -60,6 +60,34 @@ void say(const std::string& text, Mode mode) {
     }
 }
 
+void stop() {
+    if (!s_backend) {
+        return;
+    }
+    if (const PrismError error = prism_backend_stop(s_backend); error != PRISM_OK) {
+        LOG_WARN("narration could not be stopped: {}", prism_error_string(error));
+    }
+}
+
+bool hasScreenReader() {
+    PrismContext* context = openContext();
+    if (!context) {
+        return false;
+    }
+    constexpr uint64_t kRunning =
+        PRISM_BACKEND_IS_SCREEN_READER | PRISM_BACKEND_IS_SUPPORTED_AT_RUNTIME;
+    bool found = false;
+    for (size_t i = 0; i < prism_registry_count(context) && !found; i++) {
+        PrismBackend* backend = prism_registry_create(context, prism_registry_id_at(context, i));
+        if (backend) {
+            found = (prism_backend_get_features(backend) & kRunning) == kRunning;
+            prism_backend_free(backend);
+        }
+    }
+    prism_shutdown(context);
+    return found;
+}
+
 void shutdown() {
     if (!s_context) {
         return;
@@ -77,6 +105,10 @@ void shutdown() {
 
 namespace cr::accessibility::voice {
 void say(const std::string&, Mode) {}
+void stop() {}
+bool hasScreenReader() {
+    return false;
+}
 void shutdown() {}
 }  // namespace cr::accessibility::voice
 

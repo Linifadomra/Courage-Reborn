@@ -25,7 +25,7 @@ export function BrowseToolbar({ box, font, showStatus, filters, listing, focus, 
 
   return (
     <box className="browseToolbar" style={{ left: box.left, top: box.top, width: box.width, height: box.height }}>
-      <box className={chipClass(EToolbarItem.Sort, false)} style={chipStyle} onPointerEnter={() => onHover(EToolbarItem.Sort)} onClick={() => onPress(EToolbarItem.Sort)}>
+      <box className={chipClass(EToolbarItem.Sort, false)} aria-selected={focus === EToolbarItem.Sort} style={chipStyle} onPointerEnter={() => onHover(EToolbarItem.Sort)} onClick={() => onPress(EToolbarItem.Sort)}>
         <text className="browseToolbarDim" style={{ fontSize: font, marginRight: px(8) }}>
           Sort
         </text>
@@ -33,7 +33,7 @@ export function BrowseToolbar({ box, font, showStatus, filters, listing, focus, 
           {filters.sort.label}
         </text>
       </box>
-      <box className={chipClass(EToolbarItem.Labels, labelCount > 0)} style={chipStyle} onPointerEnter={() => onHover(EToolbarItem.Labels)} onClick={() => onPress(EToolbarItem.Labels)}>
+      <box className={chipClass(EToolbarItem.Labels, labelCount > 0)} aria-selected={focus === EToolbarItem.Labels} style={chipStyle} onPointerEnter={() => onHover(EToolbarItem.Labels)} onClick={() => onPress(EToolbarItem.Labels)}>
         <text className="browseToolbarText" style={{ fontSize: font }}>
           Labels
         </text>
@@ -47,6 +47,8 @@ export function BrowseToolbar({ box, font, showStatus, filters, listing, focus, 
       </box>
       <box
         className={chipClass(EToolbarItem.Official, filters.official.on)}
+        aria-selected={focus === EToolbarItem.Official}
+        aria-checked={filters.official.on}
         style={chipStyle}
         onPointerEnter={() => onHover(EToolbarItem.Official)}
         onClick={() => onPress(EToolbarItem.Official)}

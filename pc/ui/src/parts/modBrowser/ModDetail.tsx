@@ -35,7 +35,7 @@ export function ModDetail({ box, mod, status, font, titleFont, galleryIndex, vie
         <box className="modDetailContent" style={{ width: contentWidth, paddingBottom: px(24) }}>
           <ModGallery images={mod.gallery} selected={galleryIndex} width={contentWidth} onSelect={onGallery} />
           <box className="modDetailTitleRow" style={{ marginTop: px(20) }}>
-            <text className="modDetailTitle" style={{ fontSize: titleFont, letterSpacing: px(3) }}>
+            <text className="modDetailTitle" aria-live="polite" style={{ fontSize: titleFont, letterSpacing: px(3) }}>
               {mod.name.toUpperCase()}
             </text>
             {mod.official && (
@@ -44,12 +44,12 @@ export function ModDetail({ box, mod, status, font, titleFont, galleryIndex, vie
               </text>
             )}
             {statusTag && (
-              <text className="modDetailBadge modDetailBadgeStatus" style={{ fontSize: small, marginLeft: px(14), paddingLeft: px(8), paddingRight: px(8), borderRadius: px(4) }}>
+              <text className="modDetailBadge modDetailBadgeStatus" aria-live="polite" style={{ fontSize: small, marginLeft: px(14), paddingLeft: px(8), paddingRight: px(8), borderRadius: px(4) }}>
                 {statusTag}
               </text>
             )}
           </box>
-          <text className="modDetailSummary" style={{ fontSize: font, marginTop: px(10) }}>
+          <text className="modDetailSummary" aria-live="polite" style={{ fontSize: font, marginTop: px(10) }}>
             {mod.summary}
           </text>
           <box className="modDetailMeta" style={{ marginTop: px(14) }}>

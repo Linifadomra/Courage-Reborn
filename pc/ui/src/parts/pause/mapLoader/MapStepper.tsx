@@ -27,7 +27,7 @@ export function MapStepper({ label, value, width, height, font, stretch = false,
 
   if (vertical) {
     return (
-      <box className="mapStepper mapStepperVertical" style={{ width }}>
+      <box className="mapStepper mapStepperVertical" aria-selected={focused} aria-label={`${label}, ${value}`} style={{ width }}>
         <box className={buttonClass} style={{ width, height }} onClick={() => step(1)}>
           <text className="mapStepperGlyph" style={{ fontSize: font }}>
             +
@@ -51,7 +51,7 @@ export function MapStepper({ label, value, width, height, font, stretch = false,
   }
 
   return (
-    <box className="mapStepper">
+    <box className="mapStepper" aria-selected={focused} aria-label={`${label}, ${value}`}>
       <text className={`${stretch ? "mapStepperLabel mapStepperLabelGrow" : "mapStepperLabel"}${labelTone}`} style={{ fontSize: font }}>
         {label}
       </text>

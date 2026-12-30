@@ -29,7 +29,7 @@ export function ViewerControls({ panel, buttonFont, screenshot, position, total,
 
   return (
     <box className="viewerControls" style={{ left: box.left, top: box.top, width: box.width, height: box.height, gap }}>
-      <box className="viewerControlsInfo">
+      <box className="viewerControlsInfo" aria-live="polite">
         <text className="viewerControlsTitle" style={{ fontSize: panel.titleFont }}>
           {`${position} / ${total}`}
         </text>

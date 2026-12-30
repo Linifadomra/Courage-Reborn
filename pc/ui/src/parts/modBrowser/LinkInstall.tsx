@@ -29,7 +29,7 @@ export function LinkInstall({ box, link, install, onInstall, onCancel }: ILinkIn
       <Parchment.Divider />
       <Parchment.Text small>{link.value}</Parchment.Text>
       <Parchment.Text tone={EParchmentTone.Note}>Files from links are not reviewed by couragereborn.com. Only install mods from people you trust.</Parchment.Text>
-      {ownInstall && busy && <Parchment.Text tone={EParchmentTone.Note}>{installProgress(install)}</Parchment.Text>}
+      {ownInstall && busy && <Parchment.Text tone={EParchmentTone.Note} label="Downloading">{installProgress(install)}</Parchment.Text>}
       {done && <Parchment.Text>{`${install.name} is installed. Find it in the Mods tab.`}</Parchment.Text>}
       <Parchment.Footer>
         {!busy && !done && <Parchment.Hint action={EMenuKey.Confirm} label="INSTALL MOD" onPress={onInstall} />}

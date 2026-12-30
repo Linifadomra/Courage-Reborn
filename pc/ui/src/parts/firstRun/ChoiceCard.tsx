@@ -38,7 +38,7 @@ export function ChoiceCard({ width, height, icon, title, description, focused, c
           >
             {description}
           </text>
-          <box className={chosen ? "choiceCardBadge choiceCardBadgeOn" : "choiceCardBadge"} style={{ height: Math.round(descriptionFont * 1.4), marginTop: px(10) }}>
+          <box className={chosen ? "choiceCardBadge choiceCardBadgeOn" : "choiceCardBadge"} aria-hidden={!chosen} style={{ height: Math.round(descriptionFont * 1.4), marginTop: px(10) }}>
             <box className="choiceCardLamp" style={{ width: lampSize, height: lampSize, borderRadius: lampSize, marginRight: px(8) }} />
             <text className="choiceCardBadgeText" style={{ fontSize: px(16), letterSpacing: px(3) }}>
               CHOSEN

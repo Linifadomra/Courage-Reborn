@@ -1,5 +1,6 @@
 #include "cr/core/settings/catalog.hpp"
 
+#include "cr/accessibility/narration.hpp"
 #include "cr/audio/volume.hpp"
 #include "cr/core/config/config.hpp"
 #include "cr/core/frames/vdt.hpp"
@@ -101,6 +102,12 @@ void applyReverb(float) {
 
 void applyChannels(float) {
     cr::audio::applyChannels();
+}
+
+void applyNarration(float on) {
+    if (on == 0.0f) {
+        cr::accessibility::narration::stop();
+    }
 }
 
 void applyInput(float) {
@@ -652,8 +659,9 @@ const std::vector<MenuItem>& rootItems() {
         MenuCategory{"Accessibility", "Ways to play that suit you", {
             MenuOption{{
                 .label = "Narration",
-                .description = "Read text boxes and choices aloud with your screen reader or system voice",
-                .boolPtr = &Config::accessibility.narration.value}},
+                .description = "Read menus and text boxes aloud with your screen reader or system voice",
+                .boolPtr = &Config::accessibility.narration.value,
+                .onChange = applyNarration}},
         }},
         MenuOption{{
             .label = "Back To Title",

@@ -108,7 +108,7 @@ export function ModsTab({ tab, active, onSelectTab, onSwitchTab, onExit }: TMods
   };
 
   return (
-    <box style={{ display: active ? undefined : "none" }}>
+    <box aria-hidden={!active} style={{ display: active ? undefined : "none" }}>
       <ModsPacksFrame tab={tab} legend={modsLegend(focus)} onSelectTab={onSelectTab} onBack={onExit}>
         {phone && focus.moving ? (
           <ButtonRow

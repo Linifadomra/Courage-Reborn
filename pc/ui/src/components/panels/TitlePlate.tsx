@@ -42,7 +42,7 @@ export function TitlePlate({ box, title, crest = false, entering = false, onBack
           style={{ width: crestSize, height: crestSize, marginRight: px(12) }}
         />
       )}
-      <text className="titlePlateText" style={{ fontSize: px(28) }}>
+      <text className="titlePlateText" aria-live="polite" style={{ fontSize: px(28) }}>
         {title}
       </text>
     </box>

@@ -35,6 +35,8 @@ export function LabelPicker({ box, font, chipHeight, chipRadius, labels, selecte
             <box
               key={label.slug}
               className={className}
+              aria-selected={focus === index}
+              aria-checked={on}
               style={{ height: chipHeight, paddingLeft: px(14), paddingRight: px(14), borderRadius: chipRadius }}
               onPointerEnter={() => onHover(index)}
               onClick={() => onToggle(label.slug)}

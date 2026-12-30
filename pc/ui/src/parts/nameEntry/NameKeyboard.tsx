@@ -29,6 +29,7 @@ export function NameKeyboard({ layout, rows, cursor, upper, doneLabel, onHover, 
             <box
               key={`${rowIndex}-${column}`}
               className={className}
+              aria-selected={selected}
               style={{
                 left: Math.round(keyOffset(row, column) * keyUnit),
                 top: rowIndex * (keyHeight + keyGap),

@@ -28,10 +28,10 @@ export function UpdateStatus({ box, layout, state, buttons, focus, onFocus, onPr
   return (
     <Panel box={box}>
       <box className="updateStatus" style={{ width: body.width, height: body.height }}>
-        <text className="updateStatusTitle" style={{ fontSize: layout.titleFont, width: body.width }}>
+        <text className="updateStatusTitle" aria-live="polite" style={{ fontSize: layout.titleFont, width: body.width }}>
           {headline.title}
         </text>
-        <text className="updateStatusDetail" style={{ fontSize: layout.font, marginTop: ui.px(10), width: body.width }}>
+        <text className="updateStatusDetail" aria-live="polite" style={{ fontSize: layout.font, marginTop: ui.px(10), width: body.width }}>
           {headline.detail}
         </text>
         {state && transferring && (

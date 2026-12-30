@@ -22,7 +22,7 @@ export function SettingsRailTab({ label, width, height, font, selected, focused,
   const frameScale = scale * 0.6;
 
   return (
-    <box className="settingsRailTab" style={{ width, height, paddingLeft: px(28), paddingRight: px(20) }} onClick={onSelect} ref={scrollRef}>
+    <box className="settingsRailTab" aria-selected={selected} aria-live={selected ? "polite" : undefined} style={{ width, height, paddingLeft: px(28), paddingRight: px(20) }} onClick={onSelect} ref={scrollRef}>
       <GoldFrameSkin width={width} height={height} scale={frameScale} lit={selected} danger={false} slate={false} />
       <text className={selected ? "settingsRailTabLabel settingsRailTabLabelOn" : "settingsRailTabLabel"} style={{ fontSize: font }}>
         {label}
