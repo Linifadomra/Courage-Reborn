@@ -25,7 +25,7 @@ static int ios_main(int argc, char *argv[]);
 #include <algorithm>
 #include <cstdlib>
 
-#include "cr/access/access.hpp"
+#include "cr/accessibility/accessibility.hpp"
 #include "cr/audio/volume.hpp"
 #include "cr/boot/arguments.hpp"
 #include "cr/utility/log.hpp"
@@ -401,7 +401,7 @@ namespace {
                 cr::render::clearAspectOverride();
                 cr::input::Tick();
                 tp_tick();
-                cr::access::tick();
+                cr::accessibility::tick();
                 cr::vdt::commit();
                 stepNs = cr::vdt::getStepNs();
                 ticked = true;
@@ -639,7 +639,7 @@ int main(int argc, char *argv[]) {
 #if CR_UI_CREACT && PC_MOD
     cr::modbrowser::shutdown();
 #endif
-    cr::access::shutdown();
+    cr::accessibility::shutdown();
     cr::discord::shutdown();
     cr::texpack::shutdown();
 

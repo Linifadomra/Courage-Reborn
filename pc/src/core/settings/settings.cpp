@@ -38,6 +38,7 @@ namespace cr::settings {
             addSection(out, Config::enhancements);
             addSection(out, Config::game);
             addSection(out, Config::audio);
+            addSection(out, Config::accessibility);
             addSection(out, Config::cosmetics);
             addSection(out, Config::freecam);
 

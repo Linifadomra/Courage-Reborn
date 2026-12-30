@@ -3,12 +3,12 @@
 #include "d/d_msg_class.h"
 #include "d/d_msg_object.h"
 
-#include "message_reader.hpp"
-#include "voice.hpp"
+#include "../message_reader.hpp"
+#include "../voice.hpp"
 
 #include <optional>
 
-namespace cr::access::dialogue {
+namespace cr::accessibility::narration::dialogue {
 namespace {
 
 constexpr u16 kOpening = 2;
@@ -87,4 +87,4 @@ void reset() {
     s_state = {};
 }
 
-}  // namespace cr::access::dialogue
+}  // namespace cr::accessibility::narration::dialogue

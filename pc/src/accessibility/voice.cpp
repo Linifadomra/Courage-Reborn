@@ -10,7 +10,7 @@
 
 CR_FILENAME_LOGGER();
 
-namespace cr::access::voice {
+namespace cr::accessibility::voice {
 namespace {
 
 PrismContext* s_context = nullptr;
@@ -71,13 +71,13 @@ void shutdown() {
     s_backendsChanged = true;
 }
 
-}  // namespace cr::access::voice
+}  // namespace cr::accessibility::voice
 
 #else
 
-namespace cr::access::voice {
+namespace cr::accessibility::voice {
 void say(const std::string&, Mode) {}
 void shutdown() {}
-}  // namespace cr::access::voice
+}  // namespace cr::accessibility::voice
 
 #endif

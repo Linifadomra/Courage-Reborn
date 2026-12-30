@@ -7,7 +7,7 @@
 
 #include <utility>
 
-namespace cr::access {
+namespace cr::accessibility {
 namespace {
 
 struct Reference final : jmessage_tReference {
@@ -101,4 +101,4 @@ Message readMessage(dMsgObject_c& object) {
     return reader.take();
 }
 
-}  // namespace cr::access
+}  // namespace cr::accessibility

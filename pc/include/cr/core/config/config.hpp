@@ -328,16 +328,23 @@ struct AudioConfig {
     ConfigEntry<int> sfx_vol        = configEntry("sfx_vol", 100);
     ConfigEntry<int> channels       = configEntry("channels", 0);
     ConfigEntry<bool> reverb_enabled = configEntry("reverb_enabled", true);
-    ConfigEntry<bool> narration      = CONFIG_ENTRY_BOOLEAN("narration");
 
     auto entries() {
         return std::tie(
             music_vol, 
             sfx_vol, 
             channels, 
-            reverb_enabled,
-            narration
+            reverb_enabled
         );
+    }
+};
+
+struct AccessibilityConfig {
+    const char* header = "accessibility";
+    ConfigEntry<bool> narration = CONFIG_ENTRY_BOOLEAN("narration");
+
+    auto entries() {
+        return std::tie(narration);
     }
 };
 
@@ -455,6 +462,7 @@ public:
     static InputConfig input;
     static GameConfig game;
     static AudioConfig audio;
+    static AccessibilityConfig accessibility;
     static CosmeticsConfig cosmetics;
     static UpdaterConfig updater;
     static FreecamConfig freecam;

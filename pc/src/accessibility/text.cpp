@@ -4,7 +4,7 @@
 
 #include <array>
 
-namespace cr::access::text {
+namespace cr::accessibility::text {
 namespace {
 
 constexpr std::array<char16_t, 32> kWindows1252 = {
@@ -117,4 +117,4 @@ std::string tidy(std::string_view text) {
     return out;
 }
 
-}  // namespace cr::access::text
+}  // namespace cr::accessibility::text

@@ -301,10 +301,6 @@ const std::vector<MenuItem>& rootItems() {
                 .description = "Room echo on music and sound effects",
                 .boolPtr = &Config::audio.reverb_enabled.value,
                 .onChange = applyReverb}},
-            MenuOption{{
-                .label = "Narration",
-                .description = "Read text boxes and choices aloud with your screen reader or system voice",
-                .boolPtr = &Config::audio.narration.value}},
         }},
         MenuCategory{"Controls", "Camera, sticks and sensitivity", {
             MenuCategory{"Camera", {
@@ -652,6 +648,12 @@ const std::vector<MenuItem>& rootItems() {
                     .boolPtr = &Config::updater.auto_check.value,
                     .target = MenuTarget::Creact}},
             }},
+        }},
+        MenuCategory{"Accessibility", "Ways to play that suit you", {
+            MenuOption{{
+                .label = "Narration",
+                .description = "Read text boxes and choices aloud with your screen reader or system voice",
+                .boolPtr = &Config::accessibility.narration.value}},
         }},
         MenuOption{{
             .label = "Back To Title",
