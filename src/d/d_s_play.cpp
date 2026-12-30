@@ -62,6 +62,7 @@
 #endif
 
 #if PC_MOD
+#include "cr/mod/api/grass.hpp"
 #include "cr/mod/hooks.hpp"
 #endif
 
@@ -685,6 +686,10 @@ static int dScnPly_Draw(dScnPly_c* i_this) {
         void* process = i->mpTagData;
         fpcM_Draw(process);
     }
+
+#if PLATFORM_PC && PC_MOD
+    cr::mod::api::drawGrassField();
+#endif
 
     #if DEBUG
     fapGm_HIO_c::startCpuTimer();

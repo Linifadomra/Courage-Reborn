@@ -17,6 +17,7 @@
 #include "cr/mod/api/exits.hpp"
 #include "cr/mod/api/game.hpp"
 #include "cr/mod/api/game_music.hpp"
+#include "cr/mod/api/grass.hpp"
 #include "cr/mod/api/holds.hpp"
 #include "cr/mod/api/hud.hpp"
 #include "cr/mod/api/input.hpp"
@@ -79,6 +80,7 @@ namespace cr::mod {
         petrichor::luau_register_module("Courage.Camera", openCourageCamera);
         petrichor::luau_register_module("Courage.Assets", openCourageAssets);
         petrichor::luau_register_module("Courage.Game", openCourageGame);
+        petrichor::luau_register_module("Courage.Grass", api::openCourageGrass);
         petrichor::luau_register_module("Courage.Hooks", openCourageHooks);
         petrichor::luau_register_module("Courage.Attach", api::openCourageAttach);
         petrichor::luau_register_module("Courage.Anim", api::openCourageAnim);
@@ -134,6 +136,7 @@ namespace cr::mod {
         ModuleRegistry::instance().registerModule(&api::HoldManager::instance());
         ModuleRegistry::instance().registerModule(&api::CutsceneManager::instance());
         ModuleRegistry::instance().registerModule(&api::GameMusicManager::instance());
+        ModuleRegistry::instance().registerModule(&api::GrassManager::instance());
         ModuleRegistry::instance().registerModule(&api::NpcManager::instance());
 
         addReleaseHandler([](std::string_view modId) {
