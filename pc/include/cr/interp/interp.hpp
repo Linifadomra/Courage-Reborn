@@ -31,6 +31,7 @@ bool shadowPoseBegin(J3DModel* const* ppModels, unsigned count, float halfSize, 
 void shadowPoseEnd(J3DModel* const* ppModels, unsigned count);
 void bindModelJoint(J3DModel* pDst, unsigned dstJoint, J3DModel* pSrc, unsigned srcJoint);
 void trackModelShapes(J3DModel* pModel, const void* pShapeA, const void* pShapeB);
+void trackModelVertices(J3DModel* pModel);
 
 void loadPosMtxImm(const float mtx[3][4], unsigned int id);
 void loadTexMtxImm(const float mtx[3][4], unsigned int id, int type);

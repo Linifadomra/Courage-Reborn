@@ -271,6 +271,9 @@ void daAlink_c::changeWolf() {
     mpLinkHatModel = NULL;
     mpLinkFaceModel = NULL;
     mpLinkHandModel = NULL;
+#if PLATFORM_PC && PC_MOD
+    cr::mod::api::forgetLinkHands();
+#endif
     mMagicArmorBodyBrk = NULL;
     mMagicArmorHeadBrk = NULL;
 
@@ -278,6 +281,9 @@ void daAlink_c::changeWolf() {
 }
 
 void daAlink_c::changeLink(int param_0) {
+#if PLATFORM_PC && PC_MOD
+    cr::mod::api::forgetLinkHands();
+#endif
     JKRHeap* current_heap = mAnmHeap3.setAnimeHeap();
     offNoResetFlg2(daPy_FLG2(FLG2_UNK_100000 | FLG2_UNK_80000));
     mMagicArmorBodyBrk = NULL;

@@ -18,6 +18,7 @@
 #include "cr/mod/api/game.hpp"
 #include "cr/mod/api/game_music.hpp"
 #include "cr/mod/api/grass.hpp"
+#include "cr/mod/api/hands.hpp"
 #include "cr/mod/api/holds.hpp"
 #include "cr/mod/api/hud.hpp"
 #include "cr/mod/api/input.hpp"
@@ -99,6 +100,7 @@ namespace cr::mod {
         petrichor::luau_register_module("Courage.Items", api::openCourageItems);
         petrichor::luau_register_module("Courage.Dialog", api::openCourageDialog);
         petrichor::luau_register_module("Courage.Npcs", api::openCourageNpcs);
+        petrichor::luau_register_module("Courage.Hands", api::openCourageHands);
 
         api::AttachmentManager::instance().install();
         api::AnimationManager::instance().install();
@@ -138,6 +140,7 @@ namespace cr::mod {
         ModuleRegistry::instance().registerModule(&api::GameMusicManager::instance());
         ModuleRegistry::instance().registerModule(&api::GrassManager::instance());
         ModuleRegistry::instance().registerModule(&api::NpcManager::instance());
+        ModuleRegistry::instance().registerModule(&api::HandManager::instance());
 
         addReleaseHandler([](std::string_view modId) {
             ModuleRegistry::instance().notifyModUnload(modId);

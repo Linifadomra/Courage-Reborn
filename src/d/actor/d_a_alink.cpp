@@ -12,6 +12,7 @@
 #include "cr/mod/api/combat.hpp"
 #include "cr/mod/api/dialog.hpp"
 #include "cr/mod/api/enemies.hpp"
+#include "cr/mod/api/hands.hpp"
 #include "cr/mod/api/holds.hpp"
 #include "cr/mod/api/items.hpp"
 #include "cr/mod/api/mounts.hpp"
@@ -19210,6 +19211,12 @@ void daAlink_c::setDrawHand() {
 
     mpLinkHandModel->setBaseTRMtx(mpLinkModel->getBaseTRMtx());
     mpLinkHandModel->calc();
+
+#if PLATFORM_PC && PC_MOD
+    if (!checkNoResetFlg2(FLG2_STATUS_WINDOW_DRAW)) {
+        cr::mod::api::poseLinkHands(mpLinkHandModel, var_r30, var_r29);
+    }
+#endif
 
     if (var_r30 == 0xFE || var_r30 == 0xFB) {
         field_0x06d0 = field_0x06d8;

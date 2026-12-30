@@ -83,6 +83,9 @@ namespace {
 
     float deformAnmFrame(J3DModel* pModel) {
         J3DDeformData* pData = pModel->mDeformData;
+        if (pData == nullptr) {
+            return -1.0f;
+        }
         for (u16 i = 0; i < pData->getClusterNum(); i++) {
             J3DDeformer* pDeformer = pData->getClusterPointer(i)->getDeformer();
             if (pDeformer != nullptr && pDeformer->mAnmCluster != nullptr) {
@@ -95,7 +98,7 @@ namespace {
     }
 
     void captureDeform(State& rState, J3DModel* pModel, ModelEntry& rEntry) {
-        if (pModel->mDeformData == nullptr) {
+        if (pModel->mDeformData == nullptr && rEntry.vertexTick != rState.tick) {
             rEntry.deformTick = kInvalidTick;
             rEntry.deformPrevTick = kInvalidTick;
             return;
@@ -137,7 +140,7 @@ namespace {
 
     void applyInterpolatedDeform(State& rState, J3DModel* pModel, const ModelEntry& rEntry, float alpha) {
         const uint32_t tick = rState.tick;
-        if (pModel->mDeformData == nullptr || rEntry.deformSnap || rEntry.deformTick != tick || rEntry.deformPrevTick + 1 != tick) {
+        if (rEntry.deformSnap || rEntry.deformTick != tick || rEntry.deformPrevTick + 1 != tick) {
             return;
         }
 
@@ -354,6 +357,15 @@ void trackModelShapes(J3DModel* pModel, const void* pShapeA, const void* pShapeB
     ModelEntry& rEntry = rState.model.entries[pModel];
     rEntry.shapeA = pShapeA;
     rEntry.shapeB = pShapeB;
+}
+
+void trackModelVertices(J3DModel* pModel) {
+    State& rState = state();
+    if (!rState.enabled.load(std::memory_order_relaxed)) {
+        return;
+    }
+
+    rState.model.entries[pModel].vertexTick = rState.tick;
 }
 
 void bindModelJoint(J3DModel* pDst, unsigned dstJoint, J3DModel* pSrc, unsigned srcJoint) {
