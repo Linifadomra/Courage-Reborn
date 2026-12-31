@@ -1,6 +1,7 @@
 #include "cues.hpp"
 
 #include "SSystem/SComponent/c_math.h"
+#include "cr/accessibility/voice.hpp"
 #include "cr/audio/volume.hpp"
 #include "cr/utility/log.hpp"
 
@@ -10,6 +11,7 @@
 #include <array>
 #include <cmath>
 #include <numbers>
+#include <numeric>
 #include <random>
 #include <span>
 #include <vector>
@@ -21,9 +23,9 @@ namespace {
 
 constexpr float kRate = 32000.0f;
 constexpr float kTurn = 2.0f * std::numbers::pi_v<float>;
-constexpr float kPeak = 0.55f * 32767.0f;
+constexpr float kLevel = 0.16f * 32767.0f;
+constexpr float kUnderVoice = 0.5f;
 constexpr float kBehindCutoff = 650.0f;
-constexpr float kBehindGain = 1.3f;
 constexpr s16 kQuarterTurn = 0x4000;
 
 struct Partial {
@@ -114,12 +116,14 @@ std::vector<s16> build(Cue cue, bool isBehind) {
     std::minstd_rand noise;
     std::uniform_real_distribution<float> hiss(-1.0f, 1.0f);
     std::vector<float> samples;
+    float sounding = 0.0f;
     for (const Tone& tone : kTones) {
         if (tone.cue != cue) {
             continue;
         }
         const size_t start = samples.size();
         const float count = std::round(tone.seconds * kRate);
+        sounding += count;
         float phase = 0.0f;
         for (float n = 0.0f; n < count; n++) {
             const float at = n / count;
@@ -137,15 +141,14 @@ std::vector<s16> build(Cue cue, bool isBehind) {
         }
         samples.resize(samples.size() + static_cast<size_t>(tone.rest * kRate));
     }
-    const auto [low, high] = std::ranges::minmax(samples);
-    float gain = kPeak / std::max(-low, high);
     if (isBehind) {
         muffle(samples, kBehindCutoff);
-        gain *= kBehindGain;
     }
+    const float power = std::inner_product(samples.begin(), samples.end(), samples.begin(), 0.0f);
+    const float gain = kLevel / std::sqrt(power / sounding);
     std::vector<s16> pcm;
     for (const float value : samples) {
-        pcm.push_back(static_cast<s16>(value * gain));
+        pcm.push_back(static_cast<s16>(std::clamp(value * gain, -32767.0f, 32767.0f)));
     }
     return pcm;
 }
@@ -166,8 +169,9 @@ void play(Cue cue, f32 volume, s16 turn, f32 pitch) {
             static_cast<s16>(std::lerp(samples[before], samples[after], at - before)));
     }
     const float pan = (1.0f - cM_ssin(turn)) / 2.0f;
+    const float room = voice::isSpeaking() ? kUnderVoice : 1.0f;
     if (PC_SubmitPCMPanned(pitched.data(), static_cast<int>(pitched.size()), 1,
-                           volume * audio::sfxVolumeScale(), pan, false) < 0)
+                           volume * room * audio::sfxVolumeScale(), pan, false) < 0)
     {
         LOG_WARN("a cue could not be played");
     }
