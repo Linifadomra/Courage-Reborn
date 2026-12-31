@@ -50,6 +50,10 @@ public:
     void KeyWaitPosMove();
     #endif
 
+#if PLATFORM_PC
+    u8 getProcID() const { return mProcID; }
+#endif
+
 private:
     /* 0x568 */ request_of_phase_process_class mPhaseReq;
     /* 0x570 */ JKRHeap* mpHeap;

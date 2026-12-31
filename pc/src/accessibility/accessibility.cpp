@@ -7,6 +7,7 @@
 #include "aiming/aiming.hpp"
 #include "descriptions/descriptions.hpp"
 #include "narration/dialogue.hpp"
+#include "narration/title.hpp"
 #include "nearby/nearby.hpp"
 #include "place_list/place_list.hpp"
 
@@ -20,6 +21,7 @@ void tick() {
         voice::open();
     }
     narration::dialogue::tick();
+    narration::title::tick();
     nearby::tick();
     aiming::tick();
     descriptions::tick();
