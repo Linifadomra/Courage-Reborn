@@ -223,7 +223,7 @@ export function NameEntry({ title, fields, defaults, lastLabel, problem, onConfi
           )}
           {layout.hint && (
             <box className="nameEntryHint" style={layout.hint}>
-              <text className="nameEntryHintText" style={{ fontSize: layout.hintFont, width: layout.hint.width }}>
+              <text className="nameEntryHintText" aria-live="polite" style={{ fontSize: layout.hintFont, width: layout.hint.width }}>
                 Tap a name to change it
               </text>
             </box>

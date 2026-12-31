@@ -17,14 +17,18 @@ export function Narrator() {
     if (!enabled) return;
 
     let shown: TScreenText = { focus: null, parts: new Map() };
-    const timer = setInterval(() => {
+    const read = () => {
       const next = readScreen();
       const line = spokenLine(shown, next);
       shown = next;
       if (line) bridge.dispatch({ type: EDispatchType.NarrationSay, ...line });
-    }, readEveryMS);
+    };
+    const timer = setInterval(read, readEveryMS);
 
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      read();
+    };
   }, [enabled, bridge]);
 
   return null;

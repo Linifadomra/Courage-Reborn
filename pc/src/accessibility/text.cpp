@@ -9,6 +9,9 @@
 namespace cr::accessibility::text {
 namespace {
 
+constexpr int kMaleSign = 0xB2;
+constexpr int kFemaleSign = 0xB3;
+
 constexpr std::array<std::string_view, 32> kWindows1252 = {
     "€", "",  "‚", "ƒ", "„", "…", "†", "‡", "ˆ", "‰", "Š", "‹", "Œ", "", "Ž", "",
     "",  "‘", "’", "“", "”", "",  "–", "—", "˜", "",  "š", "›", "œ", "", "ž", "Ÿ",
@@ -53,6 +56,10 @@ constexpr Icon kIcons[] = {
 void appendCharacter(std::string& out, int code) {
     if (code == '\n') {
         out += ' ';
+    } else if (code == kMaleSign) {
+        out += "male";
+    } else if (code == kFemaleSign) {
+        out += "female";
     } else if (code >= 0x20 && code < 0x80) {
         out += static_cast<char>(code);
     } else if (code >= 0x80 && code < 0xA0) {
