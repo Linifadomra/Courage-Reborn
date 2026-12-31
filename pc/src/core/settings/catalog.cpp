@@ -664,7 +664,7 @@ const std::vector<MenuItem>& rootItems() {
                 .onChange = applyNarration}},
             MenuOption{{
                 .label = "Nearby Sounds",
-                .description = "Play a sound from the direction of people, enemies, chests, doors and items near you",
+                .description = "Play a sound from the direction of people, enemies, chests, doors, exits, ladders and more near you",
                 .boolPtr = &Config::accessibility.nearby.value}},
             MenuOption{{
                 .label = "Aiming Sounds",

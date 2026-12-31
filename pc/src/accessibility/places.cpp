@@ -1,0 +1,233 @@
+#include "places.hpp"
+
+#include "SSystem/SComponent/c_lib.h"
+#include "SSystem/SComponent/c_m3d_g_lin.h"
+#include "SSystem/SComponent/c_m3d_g_tri.h"
+#include "d/actor/d_a_player.h"
+#include "d/actor/d_a_scene_exit.h"
+#include "d/actor/d_a_scene_exit2.h"
+#include "d/d_bg_w_kcol.h"
+#include "d/d_com_inf_game.h"
+#include "f_op/f_op_actor_iter.h"
+#include "f_pc/f_pc_name.h"
+
+#include "cr/debug/dev/warp_targets.hpp"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstring>
+#include <iterator>
+#include <string_view>
+#include <utility>
+
+namespace cr::accessibility::places {
+namespace {
+
+constexpr int kRoomCount = 64;
+constexpr u8 kCollisionReady = 0x10;
+constexpr int kNoExit = 0x3F;
+constexpr size_t kDungeonLength = 6;
+constexpr f32 kUpright = 0.05f;
+constexpr f32 kGap = 70.0f;
+constexpr f32 kDepth = 5.0f;
+
+struct Wall {
+    int code;
+    Cue cue;
+    std::array<const char*, 2> names;
+};
+
+constexpr Wall kWalls[] = {
+    {1, Cue::Wall, {"Climbing wall going up", "Climbing wall going down"}},
+    {4, Cue::Ladder, {"Ladder going up", "Ladder going down"}},
+    {5, Cue::Ladder, {"Ladder going up", "Ladder going down"}},
+    {6, Cue::Crawl, {"Crawlspace"}},
+};
+
+struct Way {
+    Place place;
+    std::array<const char*, 2> names = {"Exit"};
+    cXyz face;
+    cM3dGAab box;
+    std::vector<cM3dGTri> triangles;
+};
+
+struct Room {
+    fpc_ProcID id = fpcM_ERROR_PROCESS_ID_e;
+    std::vector<Way> ways;
+};
+
+std::array<Room, kRoomCount> s_rooms;
+u64 s_nextId = 1ull << 32;
+
+std::string stageName(const char* stage) {
+    const char* known = dev::warptargets::StageName(stage);
+    std::string name = known ? known : "";
+    if (std::string_view(stage).starts_with("D_MN") && std::strlen(stage) > kDungeonLength) {
+        const size_t boss = name.find(": ");
+        name.resize(boss != std::string::npos ? boss : 0);
+    }
+    return name;
+}
+
+const char* exitStage(int room, int number) {
+    const stage_scls_info_dummy_class* exits =
+        room < 0 ? dComIfGp_getStageSclsInfo() :
+                   dComIfGp_roomControl_getStatusRoomDt(room)->getSclsInfo();
+    return exits && number < exits->num ? exits->m_entries[number].mStage : nullptr;
+}
+
+bool join(Way& way, const Way& other) {
+    cM3dGAab around = way.box;
+    around.PlusR(kGap);
+    if (other.place.cue != way.place.cue || other.place.stage != way.place.stage ||
+        !around.Cross(&other.box) ||
+        (way.place.cue != Cue::Ladder && other.face.inprod(way.face) <= 0.0f))
+    {
+        return false;
+    }
+    way.face += other.face;
+    way.box.SetMinMax(other.box);
+    std::ranges::copy(other.triangles, std::back_inserter(way.triangles));
+    return true;
+}
+
+std::vector<Way> readRoom(int room) {
+    const char* archive = dComIfG_getRoomArcName(room);
+    auto* header = static_cast<KC_Header*>(dComIfG_getStageRes(archive, "room.kcl"));
+    void* codes = dComIfG_getStageRes(archive, "room.plc");
+    if (!header || !codes) {
+        return {};
+    }
+    dBgWKCol collision;
+    collision.create(header, codes);
+    const KC_PrismData* first = header->m_prism_data;
+    const KC_PrismData* end = header->m_block_data;
+    std::vector<Way> ways;
+    for (int index = 1; index < end - first; index++) {
+        dBgPc code;
+        collision.getPolyCode(index, &code);
+        const cM3dGPla plane = collision.GetTriPla(index);
+        const Wall* wall = std::ranges::find(kWalls, code.getWallCode(), &Wall::code);
+        const bool isWall = wall != std::end(kWalls) && std::abs(plane.mNormal.y) <= kUpright;
+        cXyz corners[3];
+        if ((!isWall && code.getExit() == kNoExit) ||
+            !collision.GetTriPnt(index, &corners[0], &corners[1], &corners[2]))
+        {
+            continue;
+        }
+        Way way;
+        if (isWall) {
+            way.place.cue = wall->cue;
+            way.names = wall->names;
+        } else {
+            way.place.stage = exitStage(room, code.getExit());
+        }
+        way.face = plane.mNormal * (corners[1] - corners[0]).outprod(corners[2] - corners[0]).abs();
+        way.box.ClearForMinMax();
+        for (cXyz& corner : corners) {
+            way.box.SetMinMax(corner);
+            corner -= plane.mNormal * kDepth;
+        }
+        way.triangles.emplace_back().set(&corners[0], &corners[1], &corners[2], &plane.mNormal);
+        while (std::erase_if(ways, [&](const Way& other) { return join(way, other); })) {
+        }
+        ways.push_back(std::move(way));
+    }
+    return ways;
+}
+
+cXyz closest(const cXyz& from, const std::vector<cM3dGTri>& triangles) {
+    cXyz nearest = triangles[0].mA;
+    const auto take = [&](const cXyz& point) {
+        if (from.abs2(point) < from.abs2(nearest)) {
+            nearest = point;
+        }
+    };
+    for (const cM3dGTri& triangle : triangles) {
+        const cXyz mirrored = from - triangle.mNormal * (2.0f * triangle.getSignedLenPos(&from));
+        const cM3dGLin line(from, mirrored);
+        cXyz inside;
+        if (triangle.cross(&line, &inside, true, true)) {
+            take(inside);
+        }
+        const cXyz corners[] = {triangle.mA, triangle.mB, triangle.mC};
+        for (int index = 0; index < 3; index++) {
+            const cXyz side = corners[(index + 1) % 3] - corners[index];
+            const f32 part = (from - corners[index]).inprod(side) / side.abs2();
+            take(corners[index] + side * std::clamp(part, 0.0f, 1.0f));
+        }
+    }
+    return nearest;
+}
+
+int addExit(void* process, void* data) {
+    fopAc_ac_c& actor = *static_cast<fopAc_ac_c*>(process);
+    const cXyz& from = dComIfGp_getPlayer(0)->current.pos;
+    cXyz position;
+    if (fpcM_IsCreating(fopAcM_GetID(&actor))) {
+        return 1;
+    }
+    if (fopAcM_GetName(&actor) == fpcNm_SCENE_EXIT_e && static_cast<daScex_c&>(actor).checkWork()) {
+        cXyz inside;
+        mDoMtx_multVec(static_cast<daScex_c&>(actor).mMatrix, &from, &inside);
+        inside.x = std::clamp(inside.x, -actor.scale.x, actor.scale.x);
+        inside.y = std::clamp(inside.y, 0.0f, actor.scale.y);
+        inside.z = std::clamp(inside.z, -actor.scale.z, actor.scale.z);
+        cLib_offsetPos(&position, &actor.current.pos, actor.shape_angle.y, &inside);
+    } else if (fopAcM_GetName(&actor) == fpcNm_SCENE_EXIT2_e) {
+        const f32 radius = static_cast<daScExit_c&>(actor).mRadius;
+        const cXyz center(actor.current.pos.x, from.y, actor.current.pos.z);
+        position = center + (from - center) * (radius / std::max(from.abs(center), radius));
+    } else {
+        return 1;
+    }
+    const char* stage = exitStage(fopAcM_GetRoomNo(&actor), fopAcM_GetParamBit(&actor, 0, 8));
+    static_cast<std::vector<Place>*>(data)->push_back(
+        {fopAcM_GetID(&actor), Cue::Exit, position, "Exit", stage});
+    return 1;
+}
+
+}  // namespace
+
+std::string nameOf(const Place& place) {
+    const std::string goal = place.stage ? stageName(place.stage) : "";
+    if (goal.empty()) {
+        return place.name;
+    }
+    const bool isHere = goal == stageName(dComIfGp_getStartStageName());
+    return (isHere ? "Exit to another part of " : "Exit to ") + goal;
+}
+
+std::vector<Place> find() {
+    const cXyz& from = dComIfGp_getPlayer(0)->current.pos;
+    std::vector<Place> places;
+    fopAcIt_Executor(addExit, &places);
+    for (int number = 0; number < kRoomCount; number++) {
+        Room& room = s_rooms[number];
+        const bool isReady = dComIfGp_roomControl_checkStatusFlag(number, kCollisionReady) != 0;
+        const fpc_ProcID id =
+            isReady ? dStage_roomControl_c::getStatusProcID(number) : fpcM_ERROR_PROCESS_ID_e;
+        if (room.id != id) {
+            room = {id, isReady ? readRoom(number) : std::vector<Way>()};
+        }
+        for (Way& way : room.ways) {
+            Place& place = way.place;
+            const bool isClimb = place.cue == Cue::Ladder || place.cue == Cue::Wall;
+            if (isClimb && daPy_py_c::checkNowWolf()) {
+                continue;
+            }
+            const bool isAbove = isClimb && from.y > (way.box.GetMinY() + way.box.GetMaxY()) / 2.0f;
+            if (place.name != way.names[isAbove]) {
+                place.name = way.names[isAbove];
+                place.id = s_nextId++;
+            }
+            place.position = closest(from, way.triangles);
+            places.push_back(place);
+        }
+    }
+    return places;
+}
+
+}  // namespace cr::accessibility::places
