@@ -345,9 +345,10 @@ struct AccessibilityConfig {
     ConfigEntry<bool> nearby = CONFIG_ENTRY_BOOLEAN("nearby");
     ConfigEntry<bool> aiming = CONFIG_ENTRY_BOOLEAN("aiming");
     ConfigEntry<bool> descriptions = CONFIG_ENTRY_BOOLEAN("descriptions");
+    ConfigEntry<bool> place_list = CONFIG_ENTRY_BOOLEAN("place_list");
 
     auto entries() {
-        return std::tie(narration, nearby, aiming, descriptions);
+        return std::tie(narration, nearby, aiming, descriptions, place_list);
     }
 };
 

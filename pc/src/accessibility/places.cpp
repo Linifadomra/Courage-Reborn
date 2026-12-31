@@ -9,9 +9,14 @@
 #include "d/d_bg_w_kcol.h"
 #include "d/d_com_inf_game.h"
 #include "f_op/f_op_actor_iter.h"
+#include "f_op/f_op_camera_mng.h"
+#include "f_op/f_op_overlap_mng.h"
 #include "f_pc/f_pc_name.h"
 
+#include "cr/core/config/config.hpp"
+#include "cr/core/frames/vdt.hpp"
 #include "cr/debug/dev/warp_targets.hpp"
+#include "things.hpp"
 
 #include <algorithm>
 #include <array>
@@ -31,6 +36,10 @@ constexpr size_t kDungeonLength = 6;
 constexpr f32 kUpright = 0.05f;
 constexpr f32 kGap = 70.0f;
 constexpr f32 kDepth = 5.0f;
+constexpr f32 kMeter = 100.0f;
+
+constexpr const char* kDirections[] = {"ahead",  "ahead left",   "left",  "behind left",
+                                       "behind", "behind right", "right", "ahead right"};
 
 struct Wall {
     int code;
@@ -162,8 +171,14 @@ cXyz closest(const cXyz& from, const std::vector<cM3dGTri>& triangles) {
     return nearest;
 }
 
-int addExit(void* process, void* data) {
+int addActor(void* process, void* data) {
     fopAc_ac_c& actor = *static_cast<fopAc_ac_c*>(process);
+    std::vector<Place>& places = *static_cast<std::vector<Place>*>(data);
+    if (const Thing* thing = findThing(actor)) {
+        places.push_back({fopAcM_GetID(&actor), thing->cue, actor.current.pos,
+                          nameOf(actor, *thing), nullptr, isMissing(actor, *thing)});
+        return 1;
+    }
     const cXyz& from = dComIfGp_getPlayer(0)->current.pos;
     cXyz position;
     if (fpcM_IsCreating(fopAcM_GetID(&actor))) {
@@ -184,8 +199,7 @@ int addExit(void* process, void* data) {
         return 1;
     }
     const char* stage = exitStage(fopAcM_GetRoomNo(&actor), fopAcM_GetParamBit(&actor, 0, 8));
-    static_cast<std::vector<Place>*>(data)->push_back(
-        {fopAcM_GetID(&actor), Cue::Exit, position, "Exit", stage});
+    places.push_back({fopAcM_GetID(&actor), Cue::Exit, position, "Exit", stage});
     return 1;
 }
 
@@ -200,10 +214,31 @@ std::string nameOf(const Place& place) {
     return (isHere ? "Exit to another part of " : "Exit to ") + goal;
 }
 
+s16 turnTo(const Place& place) {
+    camera_class* camera = dComIfGp_getCamera(0);
+    const s16 view = cLib_targetAngleY(fopCamM_GetEye_p(camera), fopCamM_GetCenter_p(camera));
+    const s16 angle = cLib_targetAngleY(&dComIfGp_getPlayer(0)->current.pos, &place.position);
+    const s16 turn = static_cast<s16>(angle - view);
+    return Config::enhancements.mirror_mode.value ? static_cast<s16>(-turn) : turn;
+}
+
+std::string describe(const Place& place) {
+    const f32 distance = place.position.abs(dComIfGp_getPlayer(0)->current.pos);
+    const int meters = static_cast<int>(std::lround(distance / kMeter));
+    const char* direction = kDirections[static_cast<u16>(turnTo(place) + 0x1000) >> 13];
+    return nameOf(place) + ", " + std::to_string(meters) +
+           (meters == 1 ? " meter, " : " meters, ") + direction;
+}
+
+bool hasControl() {
+    return dComIfGp_getPlayer(0) && !dComIfGp_isPauseFlag() && !vdt::isPaused() &&
+           !dComIfGp_event_runCheck() && !dComIfGp_isEnableNextStage() && !fopOvlpM_IsDoingReq();
+}
+
 std::vector<Place> find() {
     const cXyz& from = dComIfGp_getPlayer(0)->current.pos;
     std::vector<Place> places;
-    fopAcIt_Executor(addExit, &places);
+    fopAcIt_Executor(addActor, &places);
     for (int number = 0; number < kRoomCount; number++) {
         Room& room = s_rooms[number];
         const bool isReady = dComIfGp_roomControl_checkStatusFlag(number, kCollisionReady) != 0;
@@ -219,10 +254,10 @@ std::vector<Place> find() {
                 continue;
             }
             const bool isAbove = isClimb && from.y > (way.box.GetMinY() + way.box.GetMaxY()) / 2.0f;
-            if (place.name != way.names[isAbove]) {
-                place.name = way.names[isAbove];
+            if (!place.id) {
                 place.id = s_nextId++;
             }
+            place.name = way.names[isAbove];
             place.position = closest(from, way.triangles);
             places.push_back(place);
         }

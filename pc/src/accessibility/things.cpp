@@ -28,7 +28,7 @@
 #include <array>
 #include <utility>
 
-namespace cr::accessibility::nearby {
+namespace cr::accessibility::places {
 namespace {
 
 constexpr u8 kRalisInBed = 2;
@@ -231,9 +231,12 @@ constexpr Thing kThings[] = {
     {Cue::Door,
      "Boss door",
      {fpcNm_BOSS_DOOR_e, fpcNm_L1BOSS_DOOR_e, fpcNm_L5BOSS_DOOR_e, fpcNm_L1MBOSS_DOOR_e}},
-    {Cue::Animal,
-     nullptr,
-     {fpcNm_COW_e, fpcNm_DO_e, fpcNm_NI_e, fpcNm_SQ_e, fpcNm_FR_e, fpcNm_NPC_NE_e, fpcNm_NPC_SQ_e}},
+    {Cue::Animal, "Goat", {fpcNm_COW_e}},
+    {Cue::Animal, "Dog", {fpcNm_DO_e}},
+    {Cue::Animal, "Cucco", {fpcNm_NI_e}},
+    {Cue::Animal, "Frog", {fpcNm_FR_e}},
+    {Cue::Animal, "Cat", {fpcNm_NPC_NE_e}},
+    {Cue::Animal, "Squirrel", {fpcNm_SQ_e, fpcNm_NPC_SQ_e}},
 };
 
 constexpr std::pair<int, const char*> kItems[] = {
@@ -390,4 +393,4 @@ bool isMissing(fopAc_ac_c& actor, const Thing& thing) {
     }
 }
 
-}  // namespace cr::accessibility::nearby
+}  // namespace cr::accessibility::places

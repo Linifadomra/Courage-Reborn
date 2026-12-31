@@ -7,17 +7,20 @@
 #include "descriptions/descriptions.hpp"
 #include "narration/dialogue.hpp"
 #include "nearby/nearby.hpp"
+#include "place_list/place_list.hpp"
 
 namespace cr::accessibility {
 
 void tick() {
-    if (Config::accessibility.narration.value || Config::accessibility.descriptions.value) {
+    const AccessibilityConfig& settings = Config::accessibility;
+    if (settings.narration.value || settings.descriptions.value || settings.place_list.value) {
         voice::open();
     }
     narration::dialogue::tick();
     nearby::tick();
     aiming::tick();
     descriptions::tick();
+    placelist::tick();
 }
 
 void shutdown() {

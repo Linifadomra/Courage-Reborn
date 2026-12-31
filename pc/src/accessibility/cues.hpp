@@ -19,6 +19,8 @@ enum class Cue {
     Crawl,
     Aim,
     Ready,
+    Beacon,
+    Arrival,
     Count
 };
 

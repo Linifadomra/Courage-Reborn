@@ -14,8 +14,12 @@ struct Place {
     cXyz position;
     const char* name = nullptr;
     const char* stage = nullptr;
+    bool isMissing = false;
 };
 
 [[nodiscard]] std::vector<Place> find();
 [[nodiscard]] std::string nameOf(const Place& place);
+[[nodiscard]] s16 turnTo(const Place& place);
+[[nodiscard]] std::string describe(const Place& place);
+[[nodiscard]] bool hasControl();
 }  // namespace cr::accessibility::places

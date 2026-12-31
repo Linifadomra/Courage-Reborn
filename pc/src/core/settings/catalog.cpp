@@ -675,6 +675,10 @@ const std::vector<MenuItem>& rootItems() {
                 .description = "Describe what happens in cutscenes aloud with your screen reader or system voice",
                 .boolPtr = &Config::accessibility.descriptions.value,
                 .onChange = applySpeech}},
+            MenuOption{{
+                .label = "Place List",
+                .description = "Press the left shoulder button, L3 on Switch or N to choose a place near you and follow a sound to it",
+                .boolPtr = &Config::accessibility.place_list.value}},
         }},
         MenuOption{{
             .label = "Back To Title",
