@@ -42,10 +42,16 @@ PrismContext* openContext() {
 void pickBackend() {
     prism_backend_free(s_backend);
     s_backend = prism_registry_create_best(s_context);
-    if (s_backend) {
-        LOG_INFO("narration speaks through {}", prism_backend_name(s_backend));
-    } else {
+    if (!s_backend) {
         LOG_WARN("no screen reader or system voice was found");
+        return;
+    }
+    LOG_INFO("narration speaks through {}", prism_backend_name(s_backend));
+    if (prism_backend_get_features(s_backend) & PRISM_BACKEND_IS_SPEECH_ENGINE) {
+        const PrismError error = prism_backend_set_volume(s_backend, 1.0f);
+        if (error != PRISM_OK) {
+            LOG_WARN("the voice could not be made louder: {}", prism_error_string(error));
+        }
     }
 }
 
