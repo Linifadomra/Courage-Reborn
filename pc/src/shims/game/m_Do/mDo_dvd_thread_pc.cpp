@@ -162,16 +162,24 @@ static JKRArchive* mountOverrideArchive(const char* path, JKRHeap* heap) {
 }
 
 static JKRArchive* mountGameArchive(const char* path, JKRHeap* heap) {
+    // Match the original DVD thread: archives without an explicitly requested
+    // heap live on the archive heap, not whatever temporary heap is current
+    // (for example the pause menu heap while changing equipment).
+    JKRHeap* mountHeap = heap != nullptr ? heap : (JKRHeap*)mDoExt_getArchiveHeap();
+    if (mountHeap == nullptr) {
+        mountHeap = JKRGetCurrentHeap();
+    }
+
     const std::string customPath = resolveCustomStagePath(path);
     if (!customPath.empty()) {
-        if (JKRArchive* archive = mountOverrideArchive(customPath.c_str(), heap))
+        if (JKRArchive* archive = mountOverrideArchive(customPath.c_str(), mountHeap))
             return archive;
-        if (JKRArchive* archive = JKRArchive::mount(customPath.c_str(), JKRArchive::MOUNT_MEM, heap, JKRArchive::MOUNT_DIRECTION_HEAD))
+        if (JKRArchive* archive = JKRArchive::mount(customPath.c_str(), JKRArchive::MOUNT_MEM, mountHeap, JKRArchive::MOUNT_DIRECTION_HEAD))
             return archive;
     }
-    if (JKRArchive* archive = mountOverrideArchive(path, heap))
+    if (JKRArchive* archive = mountOverrideArchive(path, mountHeap))
         return archive;
-    return JKRArchive::mount(path, JKRArchive::MOUNT_MEM, heap, JKRArchive::MOUNT_DIRECTION_HEAD);
+    return JKRArchive::mount(path, JKRArchive::MOUNT_MEM, mountHeap, JKRArchive::MOUNT_DIRECTION_HEAD);
 }
 
 static std::mutex s_threadMapMutex;
