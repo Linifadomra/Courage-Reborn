@@ -5,22 +5,31 @@
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_b_bq.h"
 #include "d/actor/d_a_b_mgn.h"
+#include "d/actor/d_a_bg_obj.h"
 #include "d/actor/d_a_e_bee.h"
+#include "d/actor/d_a_e_df.h"
+#include "d/actor/d_a_e_gb.h"
 #include "d/actor/d_a_e_rd.h"
 #include "d/actor/d_a_itembase.h"
 #include "d/actor/d_a_npc_kolinb.h"
 #include "d/actor/d_a_obj_bemos.h"
+#include "d/actor/d_a_obj_bky_rock.h"
 #include "d/actor/d_a_obj_drop.h"
+#include "d/actor/d_a_obj_iceblock.h"
 #include "d/actor/d_a_obj_key.h"
 #include "d/actor/d_a_obj_keyhole.h"
+#include "d/actor/d_a_obj_lv2Candle.h"
 #include "d/actor/d_a_obj_lv6bemos2.h"
 #include "d/actor/d_a_obj_poTbox.h"
+#include "d/actor/d_a_obj_stone.h"
 #include "d/actor/d_a_obj_swpush.h"
 #include "d/actor/d_a_swhit0.h"
 #include "d/actor/d_a_tbox.h"
 #include "d/actor/d_a_tbox2.h"
 #include "d/d_bg_s_movebg_actor.h"
 #include "d/d_bg_w.h"
+#include "d/d_bomb.h"
+#include "d/d_item.h"
 #include "d/d_item_data.h"
 #include "f_pc/f_pc_name.h"
 
@@ -218,6 +227,9 @@ constexpr Thing kThings[] = {
      {fpcNm_Obj_SwBallA_e, fpcNm_Obj_SwBallB_e, fpcNm_Obj_SwBallC_e, fpcNm_SwBall_e,
       fpcNm_SwLBall_e}},
     {Cue::Switch, "Keyhole", {fpcNm_OBJ_KEYHOLE_e}},
+    {Cue::Switch,
+     "Torch",
+     {fpcNm_Obj_FireWood_e, fpcNm_Obj_FireWood2_e, fpcNm_Obj_Lv1Cdl00_e, fpcNm_Obj_Lv2Candle_e}},
     {Cue::Door,
      "Door",
      {fpcNm_DOOR20_e,           fpcNm_KNOB20_e,           fpcNm_PushDoor_e,
@@ -237,6 +249,14 @@ constexpr Thing kThings[] = {
     {Cue::Animal, "Frog", {fpcNm_FR_e}},
     {Cue::Animal, "Cat", {fpcNm_NPC_NE_e}},
     {Cue::Animal, "Squirrel", {fpcNm_SQ_e, fpcNm_NPC_SQ_e}},
+    {Cue::Obstacle, "Block", {fpcNm_Obj_Movebox_e}},
+    {Cue::Obstacle, "Ice block", {fpcNm_Obj_IceBlock_e}},
+    {Cue::Obstacle, "Breakable wall", {fpcNm_BG_OBJ_e}, "Breakable wall broken"},
+    {Cue::Obstacle, "Boulder", {fpcNm_Obj_Stone_e, fpcNm_Obj_GraRock_e}, "Boulder broken"},
+    {Cue::Obstacle, "Hanging rock", {fpcNm_Obj_SyRock_e}, "Hanging rock broken", 1500.0f},
+    {Cue::Obstacle, "Wooden fence", {fpcNm_Obj_TaFence_e}, "Wooden fence broken"},
+    {Cue::Obstacle, "Weak floor", {fpcNm_Obj_Lv5FBoard_e}, "Weak floor broken"},
+    {Cue::Obstacle, "Rock wall", {fpcNm_BkyRock_e}, "Rock wall broken"},
 };
 
 constexpr std::pair<int, const char*> kItems[] = {
@@ -282,6 +302,33 @@ constexpr auto kByProc = [] {
     return things;
 }();
 
+int switchOf(fopAc_ac_c& actor) {
+    return fopAcM_GetParamBit(&actor, 0, 8);
+}
+
+bool isLit(fopAc_ac_c& torch) {
+    if (fopAcM_GetName(&torch) == fpcNm_Obj_Lv2Candle_e) {
+        return static_cast<daLv2Candle_c&>(torch).isSwitch();
+    }
+    const bool isOn = fopAcM_isSwitch(&torch, switchOf(torch));
+    const u8 type = fopAcM_GetParamBit(&torch, 8, 8);
+    const bool hasType = fopAcM_GetName(&torch) != fpcNm_Obj_FireWood_e;
+    return isOn != (hasType && type != 0 && type != 0xFF);
+}
+
+bool isFrozen(daObjIceBlk_c& block) {
+    return block.getSwbit2() != 0xFF && !fopAcM_isSwitch(&block, block.getSwbit2());
+}
+
+bool isOpen(e_gb_class& plant) {
+    return plant.flowerAction == 3 && plant.flowerMode != 0;
+}
+
+bool hasBomb() {
+    fopAc_ac_c* held = fopAcM_SearchByID(daAlink_getAlinkActorClass()->getGrabActorID());
+    return held && dBomb_c::checkBombActor(held);
+}
+
 }  // namespace
 
 const Thing* findThing(fopAc_ac_c& actor) {
@@ -305,9 +352,37 @@ const char* nameOf(fopAc_ac_c& actor, const Thing& thing) {
         const char* name = itemName(static_cast<daItemBase_c&>(actor).getItemNo());
         return name ? name : thing.name;
     }
+    case fpcNm_E_DF_e:
+        return hasBomb() && static_cast<daE_DF_c&>(actor).mEatObjType != daE_DF_c::EAT_TYPE_BOMB ?
+                   "Deku Like, mouth open" :
+                   thing.name;
+    case fpcNm_E_GB_e:
+        return hasBomb() && isOpen(reinterpret_cast<e_gb_class&>(actor)) ? "Big Baba, mouth open" :
+                                                                           thing.name;
+    case fpcNm_Obj_FireWood_e:
+    case fpcNm_Obj_FireWood2_e:
+    case fpcNm_Obj_Lv1Cdl00_e:
+    case fpcNm_Obj_Lv2Candle_e:
+        return isLit(actor) ? "Lit torch" : thing.name;
+    case fpcNm_Obj_IceBlock_e:
+        return isFrozen(static_cast<daObjIceBlk_c&>(actor)) ? "Block frozen in ice" : thing.name;
+    case fpcNm_Obj_Swpropeller_e:
+        return isInReach(actor) ? "Propeller switch in reach" : thing.name;
     default:
         return thing.name;
     }
+}
+
+bool isInReach(fopAc_ac_c& actor) {
+    daAlink_c& link = *daAlink_getAlinkActorClass();
+    if (fopAcM_GetName(&actor) != fpcNm_Obj_Swpropeller_e || daPy_py_c::checkNowWolf() ||
+        !checkItemGet(dItemNo_BOOMERANG_e, TRUE) ||
+        link.eyePos.abs(actor.eyePos) > link.getBoomLockMax())
+    {
+        return false;
+    }
+    link.mBoomerangLinChk.Set(&link.eyePos, &actor.eyePos, &actor);
+    return !dComIfG_Bgsp().LineCross(&link.mBoomerangLinChk);
 }
 
 bool isMissing(fopAc_ac_c& actor, const Thing& thing) {
@@ -331,6 +406,9 @@ bool isMissing(fopAc_ac_c& actor, const Thing& thing) {
         const bool isDown = static_cast<fopEn_enemy_c&>(actor).checkDownFlg();
         return !isShown || (actor.health <= 0 && !isDown);
     }
+    case fpcNm_E_GB_e:
+        return (actor.attention_info.flags & kTargets) == 0 &&
+               !isOpen(reinterpret_cast<e_gb_class&>(actor));
     case fpcNm_E_WB_e:
         return daAlink_getAlinkActorClass()->checkBoarRideOwn(&actor);
     case fpcNm_HORSE_e:
@@ -351,6 +429,32 @@ bool isMissing(fopAc_ac_c& actor, const Thing& thing) {
         const auto& bees = static_cast<e_bee_class&>(actor);
         return std::none_of(bees.mBees, bees.mBees + bees.mNumBees,
                             [](const bee_s& bee) { return bee.mAction == bee_s::ACT_FLY; });
+    }
+    case fpcNm_Obj_FireWood_e:
+    case fpcNm_Obj_FireWood2_e:
+    case fpcNm_Obj_Lv1Cdl00_e:
+    case fpcNm_Obj_Lv2Candle_e:
+        return switchOf(actor) == 0xFF;
+    case fpcNm_Obj_Movebox_e:
+        return !static_cast<dBgS_MoveBgActor&>(actor).mpBgW->ChkPushPullOk();
+    case fpcNm_Obj_IceBlock_e: {
+        auto& block = static_cast<daObjIceBlk_c&>(actor);
+        return !block.mpBgW->ChkPushPullOk() && !isFrozen(block);
+    }
+    case fpcNm_BG_OBJ_e: {
+        auto& wall = static_cast<daBgObj_c&>(actor);
+        return wall.mAction != 0 || !wall.checkDestroy();
+    }
+    case fpcNm_Obj_Stone_e:
+        return static_cast<daObjStone_c&>(actor).getType() != OBJ_STONE_TYPE_BIG;
+    case fpcNm_Obj_SyRock_e:
+    case fpcNm_Obj_TaFence_e:
+    case fpcNm_Obj_Lv5FBoard_e:
+        return fopAcM_isSwitch(&actor, switchOf(actor));
+    case fpcNm_BkyRock_e: {
+        auto& rock = static_cast<daBkyRock_c&>(actor);
+        return fopAcM_isSwitch(&rock, rock.getSwBit0()) ||
+               (rock.getNameNo() == 1 && !fopAcM_isSwitch(&rock, rock.getSwBit1()));
     }
     case fpcNm_MYNA_e:
     case fpcNm_NPC_KS_e:

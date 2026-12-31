@@ -52,11 +52,11 @@ struct Category {
 };
 
 constexpr Category kCategories[] = {
-    {Cue::Person, "People"},       {Cue::Exit, "Exits"},        {Cue::Door, "Doors"},
-    {Cue::Ladder, "Ladders"},      {Cue::Epona, "Epona"},       {Cue::Chest, "Chests"},
-    {Cue::Item, "Items"},          {Cue::Switch, "Switches"},   {Cue::Eye, "Eye switches"},
-    {Cue::Wall, "Climbing walls"}, {Cue::Crawl, "Crawlspaces"}, {Cue::Enemy, "Enemies"},
-    {Cue::Animal, "Animals"},
+    {Cue::Person, "People"},       {Cue::Exit, "Exits"},         {Cue::Door, "Doors"},
+    {Cue::Ladder, "Ladders"},      {Cue::Epona, "Epona"},        {Cue::Chest, "Chests"},
+    {Cue::Item, "Items"},          {Cue::Switch, "Switches"},    {Cue::Eye, "Eye switches"},
+    {Cue::Wall, "Climbing walls"}, {Cue::Crawl, "Crawlspaces"},  {Cue::Enemy, "Enemies"},
+    {Cue::Animal, "Animals"},      {Cue::Obstacle, "Obstacles"},
 };
 constexpr size_t kCategoryCount = std::size(kCategories);
 

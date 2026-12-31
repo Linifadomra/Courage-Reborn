@@ -84,6 +84,8 @@ constexpr Tone kTones[] = {
     {Cue::Wall, kSquare, 880, 880, 0.06f, 5},
     {Cue::Crawl, kNoise, 0, 0, 0.3f, 1.5f, 0, 700},
     {Cue::Crawl, kSine, 147, 98, 0.16f, 5},
+    {Cue::Obstacle, kSquare, 131, 131, 0.07f, 4, 0.05f},
+    {Cue::Obstacle, kSquare, 98, 98, 0.12f, 4},
     {Cue::Aim, kSine, 660, 660, 0.05f, 3},
     {Cue::Ready, kBell, 1319, 1319, 0.05f, 4},
     {Cue::Beacon, kSoft, 1175, 1175, 0.07f, 3},

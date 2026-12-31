@@ -666,7 +666,7 @@ const std::vector<MenuItem>& rootItems() {
 #endif
             MenuOption{{
                 .label = "Nearby Sounds",
-                .description = "Play a sound from the direction of people, enemies, chests, doors, exits, ladders and more near you",
+                .description = "Play a sound from the direction of people, enemies, chests, doors, exits, ladders, blocks and more near you",
                 .boolPtr = &Config::accessibility.nearby.value}},
             MenuOption{{
                 .label = "Aiming Sounds",
@@ -688,7 +688,7 @@ const std::vector<MenuItem>& rootItems() {
                 .boolPtr = &Config::accessibility.place_list.value}},
             MenuOption{{
                 .label = "Status Updates",
-                .description = "Say what you pick up, how many spurs are left, and when the lantern, wolf senses or a magnet turn on or off. Press F6 to hear how much lantern oil is left",
+                .description = "Say what you pick up, how many spurs are left, when the lantern, wolf senses or a magnet turn on or off, and where a block moves. Press F6 to hear how much lantern oil is left",
                 .boolPtr = &Config::accessibility.status.value,
                 .onChange = applySpeech}},
 #endif

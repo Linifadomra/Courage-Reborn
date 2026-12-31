@@ -179,13 +179,17 @@ cXyz closest(const cXyz& from, const std::vector<cM3dGTri>& triangles) {
 int addActor(void* process, void* data) {
     fopAc_ac_c& actor = *static_cast<fopAc_ac_c*>(process);
     std::vector<Place>& places = *static_cast<std::vector<Place>*>(data);
+    const cXyz& from = dComIfGp_getPlayer(0)->current.pos;
+    cXyz position = actor.current.pos;
     if (const Thing* thing = findThing(actor)) {
-        places.push_back({fopAcM_GetID(&actor), thing->cue, actor.current.pos,
-                          nameOf(actor, *thing), nullptr, isMissing(actor, *thing)});
+        const s8 room = fopAcM_GetRoomNo(&actor);
+        position.y = std::clamp(from.y, position.y - thing->drop, position.y);
+        places.push_back(
+            {fopAcM_GetID(&actor), thing->cue, position, nameOf(actor, *thing), nullptr,
+             isMissing(actor, *thing), isInReach(actor), thing->broken,
+             room < 0 ? fpcM_ERROR_PROCESS_ID_e : dStage_roomControl_c::getStatusProcID(room)});
         return 1;
     }
-    const cXyz& from = dComIfGp_getPlayer(0)->current.pos;
-    cXyz position;
     if (fpcM_IsCreating(fopAcM_GetID(&actor))) {
         return 1;
     }

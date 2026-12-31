@@ -1,6 +1,7 @@
 #pragma once
 
 #include "SSystem/SComponent/c_xyz.h"
+#include "f_pc/f_pc_manager.h"
 
 #include "cues.hpp"
 
@@ -15,6 +16,9 @@ struct Place {
     const char* name = nullptr;
     const char* stage = nullptr;
     bool isMissing = false;
+    bool isInReach = false;
+    const char* broken = nullptr;
+    fpc_ProcID room = fpcM_ERROR_PROCESS_ID_e;
 };
 
 [[nodiscard]] std::vector<Place> find();

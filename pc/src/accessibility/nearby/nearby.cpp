@@ -7,11 +7,13 @@
 #include "cr/accessibility/voice.hpp"
 #include "cr/core/config/config.hpp"
 
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <cmath>
 #include <unordered_map>
 #include <utility>
+#include <vector>
 
 namespace cr::accessibility::nearby {
 namespace {
@@ -25,6 +27,7 @@ constexpr float kLongestWait = 3000.0f;
 constexpr float kLoudest = 0.6f;
 constexpr float kQuietest = 0.15f;
 constexpr float kForgetRatio = 1.4f;
+constexpr u8 kObjectsRemoved = 8;
 
 struct Reach {
     float sound;
@@ -45,6 +48,7 @@ constexpr std::array<Reach, kCueCount> kReaches = {{
     {800, 400},
     {600, 300},
     {700, 700},
+    {1200, 700},
 }};
 
 struct Nearest {
@@ -58,11 +62,16 @@ Clock::time_point s_nextLook;
 std::array<Clock::time_point, kCueCount> s_due;
 std::unordered_map<u64, const char*> s_named;
 std::array<u64, kCueCount> s_unsaid;
+places::Place s_last;
+
+float nameReach(const places::Place& place) {
+    return place.isInReach ? INFINITY : kReaches[static_cast<size_t>(place.cue)].name;
+}
 
 void offer(Found& found, const places::Place& place) {
     const size_t cue = static_cast<size_t>(place.cue);
     const float distance = place.position.abs(dComIfGp_getPlayer(0)->current.pos);
-    if (distance > kReaches[cue].name * kForgetRatio) {
+    if (distance > nameReach(place) * kForgetRatio) {
         s_named.erase(place.id);
     }
     if (distance < found[cue].distance && distance <= kReaches[cue].sound && !place.isMissing) {
@@ -76,11 +85,26 @@ void sayName(const Nearest& nearest) {
     }
     const size_t cue = static_cast<size_t>(nearest.place.cue);
     s_unsaid[cue] = voice::isSpeaking() ? nearest.place.id : 0;
-    if (nearest.distance < kReaches[cue].name && !s_unsaid[cue] &&
+    if (nearest.distance < nameReach(nearest.place) && !s_unsaid[cue] &&
         std::exchange(s_named[nearest.place.id], nearest.place.name) != nearest.place.name)
     {
         voice::say(places::describe(nearest.place), voice::Mode::Queue);
+        s_last = nearest.place;
     }
+}
+
+void sayBroken(const std::vector<places::Place>& places) {
+    const auto last = std::ranges::find(places, s_last.id, &places::Place::id);
+    if (last != places.end() && !last->isMissing) {
+        return;
+    }
+    const base_process_class* room = fpcM_SearchByID(s_last.room);
+    if (s_last.broken && room &&
+        !dComIfGp_roomControl_checkStatusFlag(fpcM_GetParam(room), kObjectsRemoved))
+    {
+        voice::say(s_last.broken, voice::Mode::Queue);
+    }
+    s_last = {};
 }
 
 }  // namespace
@@ -92,8 +116,13 @@ void tick() {
     }
     s_nextLook = now + kGap;
     Found found;
-    for (const places::Place& place : places::find()) {
+    const std::vector<places::Place> places = places::find();
+    sayBroken(places);
+    for (const places::Place& place : places) {
         offer(found, place);
+        if (place.isInReach && !place.isMissing) {
+            sayName({place, place.position.abs(dComIfGp_getPlayer(0)->current.pos)});
+        }
     }
     size_t next = kCueCount;
     Clock::time_point longest = now;

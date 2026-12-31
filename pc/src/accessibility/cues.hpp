@@ -17,6 +17,7 @@ enum class Cue {
     Ladder,
     Wall,
     Crawl,
+    Obstacle,
     Aim,
     Ready,
     Beacon,

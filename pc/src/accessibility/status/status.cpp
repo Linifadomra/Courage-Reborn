@@ -5,6 +5,8 @@
 #include "cr/accessibility/voice.hpp"
 #include "cr/core/config/config.hpp"
 #include "d/actor/d_a_alink.h"
+#include "d/actor/d_a_obj_iceblock.h"
+#include "d/actor/d_a_obj_movebox.h"
 #include "d/d_com_inf_game.h"
 #include "d/d_item_data.h"
 #include "d/d_meter2_info.h"
@@ -35,6 +37,7 @@ constexpr f32 kQuarters = 4.0f;
 constexpr std::string_view kSpurs[] = {"0 of 6 spurs", "1 of 6 spurs", "2 of 6 spurs",
                                        "3 of 6 spurs", "4 of 6 spurs", "5 of 6 spurs",
                                        "6 of 6 spurs"};
+constexpr std::string_view kWays[] = {"south", "east", "north", "west"};
 
 struct Total {
     u8 first;
@@ -46,11 +49,50 @@ struct Total {
 bool s_wasKeyDown = false;
 fpc_ProcID s_link = fpcM_ERROR_PROCESS_ID_e;
 States s_states;
+fpc_ProcID s_block = fpcM_ERROR_PROCESS_ID_e;
+bool s_isHolding = false;
+bool s_isMoving = false;
+std::string s_blockLine;
 std::string s_names;
 std::vector<u8> s_items;
 bool s_isCounted = true;
 int s_tears = 0;
 int s_arrows = 0;
+
+bool isMoving(fopAc_ac_c& block) {
+    return fopAcM_GetName(&block) == fpcNm_Obj_IceBlock_e ?
+               static_cast<daObjIceBlk_c&>(block).mMode == daObjIceBlk_c::MODE_PROC_WALK_e :
+               static_cast<daObjMovebox::Act_c&>(block).field_0x902 == 0;
+}
+
+std::string_view wayOf(s16 angle) {
+    const s16 seen = Config::enhancements.mirror_mode.value ? -angle : angle;
+    return kWays[static_cast<u16>(seen + 0x2000) >> 14];
+}
+
+void readBlock(daAlink_c& link) {
+    const s16 name = daAlink_c::getMoveBGActorName(link.mPolyInfo1, TRUE);
+    const bool isPulling = link.mProcID == daAlink_c::PROC_PULL_MOVE;
+    const bool isHolding = (name == fpcNm_Obj_Movebox_e || name == fpcNm_Obj_IceBlock_e) &&
+                           (isPulling || link.mProcID == daAlink_c::PROC_PUSH_PULL_WAIT ||
+                            link.mProcID == daAlink_c::PROC_PUSH_MOVE);
+    s16 angle = link.shape_angle.y + (isPulling ? 0x8000 : 0);
+    if (!std::exchange(s_isHolding, isHolding) && isHolding) {
+        s_block = fopAcM_GetID(dComIfG_Bgsp().GetActorPointer(link.mPolyInfo1));
+        s_blockLine = fmt::format("Holding the block, facing {}. ", wayOf(angle));
+    }
+    fopAc_ac_c* block = fopAcM_SearchByID(s_block);
+    const bool wasMoving = std::exchange(s_isMoving, block && isMoving(*block));
+    if (s_isMoving && !wasMoving) {
+        if (fopAcM_GetName(block) == fpcNm_Obj_IceBlock_e) {
+            angle = block->current.angle.y;
+        }
+        s_blockLine = fmt::format("Block moves {}. ", wayOf(angle));
+    } else if (block && wasMoving && !s_isMoving) {
+        const bool isFree = static_cast<dBgS_MoveBgActor*>(block)->mpBgW->ChkPushPullOk();
+        s_blockLine += isFree ? "Block stopped. " : "Block in place. ";
+    }
+}
 
 States readStates(daAlink_c& link) {
     States states = {"Lantern off", "Senses off", "Off the magnet", ""};
@@ -167,9 +209,11 @@ void tick() {
     }
     daAlink_c& link = *daAlink_getAlinkActorClass();
     const States states = readStates(link);
+    readBlock(link);
     if (std::exchange(s_link, fopAcM_GetID(&link)) != fopAcM_GetID(&link)) {
         s_states = states;
         s_names.clear();
+        s_blockLine.clear();
         s_items.clear();
     }
     if (isKeyPressed) {
@@ -179,7 +223,9 @@ void tick() {
         s_items.push_back(dItemNo_ARROW_1_e);
     }
     const bool isCounted = std::exchange(s_isCounted, true);
-    if (!isCounted || (s_items.empty() && states == s_states) || voice::isSpeaking()) {
+    if (!isCounted || (s_items.empty() && states == s_states && s_blockLine.empty()) ||
+        voice::isSpeaking())
+    {
         return;
     }
     std::string line = std::exchange(s_names, {});
@@ -195,6 +241,7 @@ void tick() {
         }
     }
     s_states = states;
+    line += std::exchange(s_blockLine, {});
     voice::say(line, voice::Mode::Queue);
 }
 
