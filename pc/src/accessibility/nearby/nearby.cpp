@@ -1,6 +1,6 @@
 #include "nearby.hpp"
 
-#include "d/actor/d_a_player.h"
+#include "d/actor/d_a_alink.h"
 #include "d/d_com_inf_game.h"
 
 #include "../places.hpp"
@@ -28,6 +28,7 @@ constexpr float kLoudest = 0.6f;
 constexpr float kQuietest = 0.15f;
 constexpr float kForgetRatio = 1.4f;
 constexpr u8 kObjectsRemoved = 8;
+constexpr float kHerdReach = 8000.0f;
 
 struct Reach {
     float sound;
@@ -68,13 +69,18 @@ float nameReach(const places::Place& place) {
     return place.isInReach ? INFINITY : kReaches[static_cast<size_t>(place.cue)].name;
 }
 
+float soundReach(size_t cue) {
+    const bool isHerd = cue == static_cast<size_t>(Cue::Animal) && daAlink_c::checkCowGame();
+    return isHerd ? kHerdReach : kReaches[cue].sound;
+}
+
 void offer(Found& found, const places::Place& place) {
     const size_t cue = static_cast<size_t>(place.cue);
     const float distance = place.position.abs(dComIfGp_getPlayer(0)->current.pos);
     if (distance > nameReach(place) * kForgetRatio) {
         s_named.erase(place.id);
     }
-    if (distance < found[cue].distance && distance <= kReaches[cue].sound && !place.isMissing) {
+    if (distance < found[cue].distance && distance <= soundReach(cue) && !place.isMissing) {
         found[cue] = {place, distance};
     }
 }
@@ -142,7 +148,7 @@ void tick() {
     if (next == kCueCount) {
         return;
     }
-    const float far = found[next].distance / kReaches[next].sound;
+    const float far = found[next].distance / soundReach(next);
     const std::chrono::milliseconds wait(std::lround(std::lerp(kShortestWait, kLongestWait, far)));
     s_due[next] = now + wait;
     cues::play(static_cast<Cue>(next), std::lerp(kLoudest, kQuietest, far),

@@ -7,6 +7,7 @@
 #include "aiming/aiming.hpp"
 #include "descriptions/descriptions.hpp"
 #include "edges/edges.hpp"
+#include "goats/goats.hpp"
 #include "narration/dialogue.hpp"
 #include "narration/title.hpp"
 #include "nearby/nearby.hpp"
@@ -26,6 +27,7 @@ void tick() {
     nearby::tick();
     aiming::tick();
     edges::tick();
+    goats::tick();
     descriptions::tick();
 #ifdef CR_VOICE
     placelist::tick();

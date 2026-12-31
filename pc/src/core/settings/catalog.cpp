@@ -676,6 +676,10 @@ const std::vector<MenuItem>& rootItems() {
                 .label = "Edge Sounds",
                 .description = "Play a sound when you walk towards a drop, another when it is deadly, and others for gaps to jump and ledges to climb",
                 .boolPtr = &Config::accessibility.edges.value}},
+            MenuOption{{
+                .label = "Slow Goats",
+                .description = "Goats run slowly while you herd them",
+                .boolPtr = &Config::accessibility.slow_goats.value}},
 #ifdef CR_VOICE
             MenuOption{{
                 .label = "Cutscene Descriptions",

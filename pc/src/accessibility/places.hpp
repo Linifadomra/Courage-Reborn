@@ -9,6 +9,8 @@
 #include <vector>
 
 namespace cr::accessibility::places {
+inline constexpr Vec kBarnDoor = {-10200.0f, 15000.0f, -20246.0f};
+
 struct Place {
     u64 id = 0;
     Cue cue = Cue::Exit;

@@ -33,6 +33,8 @@
 #include "d/d_item_data.h"
 #include "f_pc/f_pc_name.h"
 
+#include "places.hpp"
+
 #include <algorithm>
 #include <array>
 #include <utility>
@@ -456,6 +458,8 @@ bool isMissing(fopAc_ac_c& actor, const Thing& thing) {
         return fopAcM_isSwitch(&rock, rock.getSwBit0()) ||
                (rock.getNameNo() == 1 && !fopAcM_isSwitch(&rock, rock.getSwBit1()));
     }
+    case fpcNm_COW_e:
+        return daAlink_c::checkCowGame() && actor.current.pos.x <= kBarnDoor.x;
     case fpcNm_MYNA_e:
     case fpcNm_NPC_KS_e:
     case fpcNm_Obj_Lv6bemos_e:
