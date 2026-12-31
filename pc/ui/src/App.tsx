@@ -1,5 +1,6 @@
 import { FreecamHud } from "@/components/freecam/FreecamHud";
 import { FpsCounter } from "@/components/fps/FpsCounter";
+import { InputDisplay } from "@/components/inputDisplay/InputDisplay";
 import { ModPanelHost } from "@/components/modPanel/ModPanelHost";
 import { ModPopupHost } from "@/components/modPopup/ModPopupHost";
 import { GameToasts } from "@/components/toasts/GameToasts";
@@ -13,6 +14,7 @@ export function App() {
     <UiScaleProvider>
       <MusicProvider>
         <Router />
+        <InputDisplay />
         <ModPopupHost />
         <StartFailedToast />
         <GameToasts />

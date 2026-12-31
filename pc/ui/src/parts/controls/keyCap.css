@@ -1,0 +1,12 @@
+.keyCap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.keyCapText {
+  pointer-events: none;
+  font-family: Inter-Bold;
+  font-weight: 700;
+}

@@ -50,6 +50,19 @@ enum MapTransitionMode {
     MAP_TRANSITION_INSTANT = 2
 };
 
+enum InputDisplayLayout {
+    INPUT_DISPLAY_AUTO       = 0,
+    INPUT_DISPLAY_CONTROLLER = 1,
+    INPUT_DISPLAY_KEYBOARD   = 2
+};
+
+enum InputDisplayCorner {
+    INPUT_DISPLAY_TOP_LEFT     = 0,
+    INPUT_DISPLAY_TOP_RIGHT    = 1,
+    INPUT_DISPLAY_BOTTOM_LEFT  = 2,
+    INPUT_DISPLAY_BOTTOM_RIGHT = 3
+};
+
 /* Default Names */
 constexpr static const char* GAME_TITLE = "Courage Reborn";
 
@@ -232,6 +245,11 @@ struct DisplayConfig {
     ConfigEntry<int>   height             = configEntry("height", 720);
     ConfigEntry<int>   fps_limit          = configEntry("fps_limit", 30);
     ConfigEntry<bool>  fps_counter        = CONFIG_ENTRY_BOOLEAN("fps_counter");
+    ConfigEntry<bool>  input_display      = CONFIG_ENTRY_BOOLEAN("input_display");
+    ConfigEntry<int>   input_display_layout = configEntry("input_display_layout", (int)InputDisplayLayout::INPUT_DISPLAY_AUTO);
+    ConfigEntry<int>   input_display_corner = configEntry("input_display_corner", (int)InputDisplayCorner::INPUT_DISPLAY_BOTTOM_RIGHT);
+    ConfigEntry<float> input_display_size = configEntry("input_display_size", 1.0f);
+    ConfigEntry<int>   input_display_opacity = configEntry("input_display_opacity", 90);
     #if PLATFORM_ANDROID || PLATFORM_IOS
     ConfigEntry<float> render_scale       = configEntry("render_scale", 1.0f);
     ConfigEntry<int>   window_mode        = configEntry("window_mode",  (int)WindowMode::FULLSCREEN);
@@ -254,6 +272,11 @@ struct DisplayConfig {
             height, 
             fps_limit, 
             fps_counter,
+            input_display,
+            input_display_layout,
+            input_display_corner,
+            input_display_size,
+            input_display_opacity,
             render_scale, 
             aspect_ratio, 
             window_mode, 

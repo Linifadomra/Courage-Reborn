@@ -25,6 +25,7 @@ export type TModPanel = {
   modId: string;
   title: string;
   Panel: ComponentType<TModUiProps>;
+  running: boolean;
 };
 
 export type TModUiLayout = {
@@ -72,6 +73,7 @@ export type TModGlobals = typeof globalThis & {
 export type TLoadedModUi = {
   entry: TModUiEntry;
   state: TModState;
+  running: boolean;
 };
 
 export type TModPanelState = {

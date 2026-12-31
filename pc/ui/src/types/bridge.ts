@@ -6,6 +6,7 @@ import type { TPlayTime } from "./pause";
 import type { TCatalogQuery, TModBrowserState } from "./modBrowser";
 import type { TMod } from "./mods";
 import type { EReportKind, TBugReport, TCrashReport, TReportFacts, TReportState } from "./report";
+import type { TInputDisplayState } from "./inputDisplay";
 import type { TCollectModel, TSaveFile } from "./saves";
 import type { TScreenshot } from "./screenshots";
 import type { TSchemaCategory, TSettingValue, TSettingValues } from "./settings";
@@ -67,6 +68,7 @@ export enum EDispatchType {
   InputAssignPad = "input/assign-pad",
   InputSticksWatch = "input/sticks-watch",
   InputSticksTest = "input/sticks-test",
+  InputDisplayWatch = "input/display-watch",
   SettingRebind = "setting/rebind",
   SettingRebindCancel = "setting/rebind-cancel",
   TexturePacksEnable = "texturepacks/enable",
@@ -166,6 +168,7 @@ export enum EBridgeEvent {
   SettingChanged = "setting/changed",
   InputPadsChanged = "input/pads-changed",
   InputSticks = "input/sticks",
+  InputDisplay = "input/display",
   SettingRebindResult = "setting/rebind-result",
   TexturePacksChanged = "texturepacks/changed",
   UpdaterChanged = "updater/changed",
@@ -255,6 +258,7 @@ export type TCommand =
   | { type: EDispatchType.InputAssignPad; slot: number; id: number }
   | { type: EDispatchType.InputSticksWatch; active: boolean }
   | { type: EDispatchType.InputSticksTest; active: boolean }
+  | { type: EDispatchType.InputDisplayWatch; active: boolean }
   | { type: EDispatchType.TexturePacksEnable; enabled: boolean }
   | { type: EDispatchType.TexturePacksRescan }
   | { type: EDispatchType.TexturePackEnable; id: string; enabled: boolean }
@@ -299,6 +303,7 @@ export type TEvent =
   | { type: EBridgeEvent.MenuClose }
   | { type: EBridgeEvent.SettingChanged; id: string; value: TSettingValue }
   | ({ type: EBridgeEvent.InputSticks } & TSticks)
+  | ({ type: EBridgeEvent.InputDisplay } & TInputDisplayState)
   | ({ type: EBridgeEvent.InputPadsChanged } & TPads)
   | { type: EBridgeEvent.SettingRebindResult; status: string; action: number; slot: number; displayName?: string }
   | ({ type: EBridgeEvent.TexturePacksChanged } & TTexturePacks)
@@ -348,7 +353,7 @@ export interface IBridgeQueries {
   [EBridgeQuery.ModUiPopupBundle]: { req: { modId: string }; res: { ok: boolean; bundle: string } };
   [EBridgeQuery.ModUiPanelActive]: { req: void; res: { modId: string } };
   [EBridgeQuery.ModUiPanelBundle]: { req: { modId: string }; res: { ok: boolean; bundle: string } };
-  [EBridgeQuery.ModUiState]: { req: { modId: string }; res: { state: string } };
+  [EBridgeQuery.ModUiState]: { req: { modId: string }; res: { state: string; running: boolean } };
   [EBridgeQuery.MapState]: { req: void; res: TMapState };
   [EBridgeQuery.MapStages]: { req: void; res: TMapStage[] };
   [EBridgeQuery.MapScan]: { req: { stage: string }; res: TMapScan };

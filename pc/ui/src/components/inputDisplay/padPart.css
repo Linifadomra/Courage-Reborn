@@ -1,0 +1,15 @@
+.padPart {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.padPartLabel {
+  position: relative;
+  pointer-events: none;
+  font-family: Inter-Bold;
+  font-weight: 700;
+  line-height: 1;
+}

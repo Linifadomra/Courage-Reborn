@@ -18,5 +18,5 @@ export async function loadModUi(bridge: TBridge, modId: string, kind: EModUiKind
   if (!entry) return null;
 
   const stateReply = await bridge.query(EBridgeQuery.ModUiState, { modId });
-  return { entry, state: parseModState(stateReply.state) };
+  return { entry, state: parseModState(stateReply.state), running: stateReply.running };
 }

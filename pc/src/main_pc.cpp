@@ -79,6 +79,7 @@ CR_FILENAME_LOGGER();
 
 #include "cr/boot/assets/setup.hpp"
 #include "cr/core/input/setup.hpp"
+#include "cr/input/pad_display.hpp"
 
 #include "gcesfa/gcesfa.hpp"
 
@@ -400,6 +401,7 @@ namespace {
                 cr::render::clearAspectOverride();
                 cr::input::Tick();
                 tp_tick();
+                cr::input::display::record();
                 cr::vdt::commit();
                 stepNs = cr::vdt::getStepNs();
                 ticked = true;

@@ -94,7 +94,8 @@ namespace cr::ui::bridge {
             }
 
             static Json getState(const Json &req) {
-                return {{"state", mod::uiStateJson(req.value("modId", ""))}};
+                const std::string modId = req.value("modId", "");
+                return {{"state", mod::uiStateJson(modId)}, {"running", mod::uiModRunning(modId)}};
             }
 
             static Json readBundle(const Json &req, bool popup) {

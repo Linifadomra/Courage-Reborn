@@ -30,44 +30,11 @@
   white-space: nowrap;
 }
 
-.controlsKey {
-  background-color: #55534a;
-}
-
-.controlsPartLit {
-  background-color: #e8c15a;
-}
-
-.controlsPartText {
-  font-family: Inter-Bold;
-  font-weight: 700;
-  color: #f4ecd2;
-}
-
-.controlsPartTextLit {
-  color: #26231a;
-}
-
 .controlsKeyboard {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-}
-
-.controlsKeyRow {
-  display: flex;
-  flex-direction: row;
-}
-
-.controlsKey {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.controlsKeyUsed {
-  background-color: #7a6a3c;
 }
 
 @keyframes controlsDeviceIn {
