@@ -7,6 +7,8 @@
 #include <prism.h>
 
 #include <atomic>
+#include <chrono>
+#include <semaphore>
 
 CR_FILENAME_LOGGER();
 
@@ -16,16 +18,23 @@ namespace {
 PrismContext* s_context = nullptr;
 PrismBackend* s_backend = nullptr;
 std::atomic<bool> s_backendsChanged = true;
+std::counting_semaphore<> s_firstScan{0};
+bool s_hasOpened = false;
 
 PrismContext* openContext() {
     PrismConfig config = prism_config_init();
     config.availability_callback = [](void*, PrismBackendId, const char*, bool) {
         s_backendsChanged = true;
     };
-    config.availability_baseline_callback = [](void*) { s_backendsChanged = true; };
+    config.availability_baseline_callback = [](void*) {
+        s_backendsChanged = true;
+        s_firstScan.release();
+    };
     PrismContext* context = prism_init(&config);
     if (!context) {
         LOG_ERROR("narration could not start");
+    } else if (!s_firstScan.try_acquire_for(std::chrono::seconds(1))) {
+        LOG_WARN("the search for screen readers is slow");
     }
     return context;
 }
@@ -42,10 +51,19 @@ void pickBackend() {
 
 }  // namespace
 
-void say(const std::string& text, Mode mode) {
-    if (!s_context) {
-        s_context = openContext();
+void open() {
+    if (s_hasOpened) {
+        return;
     }
+    s_hasOpened = true;
+    s_context = openContext();
+    if (s_context && s_backendsChanged.exchange(false)) {
+        pickBackend();
+    }
+}
+
+void say(const std::string& text, Mode mode) {
+    open();
     const bool canSwitch = mode == Mode::Interrupt || !s_backend;
     if (s_context && canSwitch && s_backendsChanged.exchange(false)) {
         pickBackend();
@@ -102,6 +120,7 @@ void shutdown() {
     s_backend = nullptr;
     s_context = nullptr;
     s_backendsChanged = true;
+    s_hasOpened = false;
 }
 
 }  // namespace cr::accessibility::voice
@@ -109,6 +128,7 @@ void shutdown() {
 #else
 
 namespace cr::accessibility::voice {
+void open() {}
 void say(const std::string&, Mode) {}
 void stop() {}
 bool isSpeaking() {
