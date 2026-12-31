@@ -1,5 +1,6 @@
 #include "cr/accessibility/accessibility.hpp"
 
+#include "cr/accessibility/status.hpp"
 #include "cr/accessibility/voice.hpp"
 #include "cr/core/config/config.hpp"
 
@@ -13,7 +14,9 @@ namespace cr::accessibility {
 
 void tick() {
     const AccessibilityConfig& settings = Config::accessibility;
-    if (settings.narration.value || settings.descriptions.value || settings.place_list.value) {
+    if (settings.narration.value || settings.descriptions.value || settings.place_list.value ||
+        settings.status.value)
+    {
         voice::open();
     }
     narration::dialogue::tick();
@@ -22,6 +25,7 @@ void tick() {
     descriptions::tick();
 #ifdef CR_VOICE
     placelist::tick();
+    status::tick();
 #endif
 }
 

@@ -256,7 +256,20 @@ constexpr std::pair<int, const char*> kItems[] = {
     {dItemNo_ARROW_20_e, "20 arrows"},
     {dItemNo_ARROW_30_e, "30 arrows"},
     {dItemNo_PACHINKO_SHOT_e, "50 seeds"},
+    {dItemNo_BOMB_5_e, "5 bombs"},
+    {dItemNo_BOMB_10_e, "10 bombs"},
+    {dItemNo_BOMB_20_e, "20 bombs"},
+    {dItemNo_BOMB_30_e, "30 bombs"},
+    {dItemNo_WATER_BOMB_5_e, "5 water bombs"},
+    {dItemNo_WATER_BOMB_10_e, "10 water bombs"},
+    {dItemNo_WATER_BOMB_20_e, "15 water bombs"},
+    {dItemNo_WATER_BOMB_30_e, "3 water bombs"},
+    {dItemNo_BOMB_INSECT_5_e, "5 bomblings"},
+    {dItemNo_BOMB_INSECT_10_e, "10 bomblings"},
+    {dItemNo_BOMB_INSECT_20_e, "3 bomblings"},
+    {dItemNo_RECOVERY_FAILY_e, "Fairy"},
     {dItemNo_SMALL_KEY_e, "Small key"},
+    {dItemNo_LIGHT_DROP_e, "Tear of light"},
 };
 
 constexpr auto kByProc = [] {
@@ -275,6 +288,11 @@ const Thing* findThing(fopAc_ac_c& actor) {
     return kByProc[fopAcM_GetName(&actor)];
 }
 
+const char* itemName(int number) {
+    const auto* item = std::ranges::find(kItems, number, &std::pair<int, const char*>::first);
+    return item != std::end(kItems) ? item->second : nullptr;
+}
+
 const char* nameOf(fopAc_ac_c& actor, const Thing& thing) {
     switch (fopAcM_GetName(&actor)) {
     case fpcNm_E_RD_e:
@@ -284,9 +302,8 @@ const char* nameOf(fopAc_ac_c& actor, const Thing& thing) {
                                                                               thing.name;
     case fpcNm_ITEM_e:
     case fpcNm_Obj_LifeContainer_e: {
-        const int number = static_cast<daItemBase_c&>(actor).getItemNo();
-        const auto* item = std::ranges::find(kItems, number, &std::pair<int, const char*>::first);
-        return item != std::end(kItems) ? item->second : thing.name;
+        const char* name = itemName(static_cast<daItemBase_c&>(actor).getItemNo());
+        return name ? name : thing.name;
     }
     default:
         return thing.name;

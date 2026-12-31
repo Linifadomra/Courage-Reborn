@@ -682,6 +682,11 @@ const std::vector<MenuItem>& rootItems() {
                 .label = "Place List",
                 .description = "Press the left shoulder button or N to choose a place near you and follow a sound to it",
                 .boolPtr = &Config::accessibility.place_list.value}},
+            MenuOption{{
+                .label = "Status Updates",
+                .description = "Say what you pick up, how many spurs are left, and when the lantern, wolf senses or a magnet turn on or off. Press F6 to hear how much lantern oil is left",
+                .boolPtr = &Config::accessibility.status.value,
+                .onChange = applySpeech}},
 #endif
         }},
         MenuOption{{

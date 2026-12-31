@@ -14,6 +14,7 @@ struct Thing {
 };
 
 [[nodiscard]] const Thing* findThing(fopAc_ac_c& actor);
+[[nodiscard]] const char* itemName(int number);
 [[nodiscard]] const char* nameOf(fopAc_ac_c& actor, const Thing& thing);
 [[nodiscard]] bool isMissing(fopAc_ac_c& actor, const Thing& thing);
 }  // namespace cr::accessibility::places
