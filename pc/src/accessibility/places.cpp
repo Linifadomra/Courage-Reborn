@@ -3,11 +3,15 @@
 #include "SSystem/SComponent/c_lib.h"
 #include "SSystem/SComponent/c_m3d_g_lin.h"
 #include "SSystem/SComponent/c_m3d_g_tri.h"
+#include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_player.h"
 #include "d/actor/d_a_scene_exit.h"
 #include "d/actor/d_a_scene_exit2.h"
+#include "d/d_bg_s_gnd_chk.h"
+#include "d/d_bg_s_wtr_chk.h"
 #include "d/d_bg_w_kcol.h"
 #include "d/d_com_inf_game.h"
+#include "d/d_kankyo.h"
 #include "f_op/f_op_actor_iter.h"
 #include "f_op/f_op_camera_mng.h"
 #include "f_op/f_op_overlap_mng.h"
@@ -37,6 +41,7 @@ constexpr f32 kUpright = 0.05f;
 constexpr f32 kGap = 70.0f;
 constexpr f32 kDepth = 5.0f;
 constexpr f32 kMeter = 100.0f;
+constexpr f32 kSwimDepth = 140.0f;
 
 constexpr const char* kDirections[] = {"ahead",  "ahead left",   "left",  "behind left",
                                        "behind", "behind right", "right", "ahead right"};
@@ -233,6 +238,34 @@ std::string describe(const Place& place) {
 bool hasControl() {
     return dComIfGp_getPlayer(0) && !dComIfGp_isPauseFlag() && !vdt::isPaused() &&
            !dComIfGp_event_runCheck() && !dComIfGp_isEnableNextStage() && !fopOvlpM_IsDoingReq();
+}
+
+f32 floorBelow(const cXyz& position) {
+    dBgS_LinkGndChk ground;
+    ground.SetPos(&position);
+    dBgS& collision = dComIfG_Bgsp();
+    const f32 floor = collision.GroundCross(&ground);
+    const int code = floor == -G_CM3D_F_INF ? 4 : collision.GetGroundCode(ground);
+    if (code == 4 || code == 10 ||
+        (collision.GetPolyAtt0(ground) == 3 && collision.GetPolyAtt1(ground) == 2) ||
+        (dKy_pol_argument_get(&ground) & 0x80))
+    {
+        return -G_CM3D_F_INF;
+    }
+    cXyz bottom(position.x, floor, position.z);
+    dBgS_WtrChk water;
+    water.Set(bottom, position.y + kSwimDepth);
+    if (!collision.WaterChk(&water)) {
+        return floor;
+    }
+    const f32 surface = water.GetHeight();
+    const bool isDeep = surface - floor > kSwimDepth;
+    const bool isFreezing =
+        isDeep && collision.GetRoomId(ground) == 0 && daAlink_c::checkStageName("F_SP114");
+    if (isFreezing || collision.GetPolyAtt0(water) == 6 || (dKy_pol_argument_get(&water) & 0x80)) {
+        return -G_CM3D_F_INF;
+    }
+    return isDeep ? surface : floor;
 }
 
 std::vector<Place> find() {

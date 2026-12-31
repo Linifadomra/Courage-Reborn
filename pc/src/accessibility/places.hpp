@@ -22,4 +22,5 @@ struct Place {
 [[nodiscard]] s16 turnTo(const Place& place);
 [[nodiscard]] std::string describe(const Place& place);
 [[nodiscard]] bool hasControl();
+[[nodiscard]] f32 floorBelow(const cXyz& position);
 }  // namespace cr::accessibility::places

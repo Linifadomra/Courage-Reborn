@@ -21,6 +21,10 @@ enum class Cue {
     Ready,
     Beacon,
     Arrival,
+    Drop,
+    Danger,
+    Gap,
+    Ledge,
     Count
 };
 

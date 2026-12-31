@@ -672,6 +672,10 @@ const std::vector<MenuItem>& rootItems() {
                 .label = "Aiming Sounds",
                 .description = "Play a sound that leads your aim to the nearest target, and another when a shot would hit",
                 .boolPtr = &Config::accessibility.aiming.value}},
+            MenuOption{{
+                .label = "Edge Sounds",
+                .description = "Play a sound when you walk towards a drop, another when it is deadly, and others for gaps to jump and ledges to climb",
+                .boolPtr = &Config::accessibility.edges.value}},
 #ifdef CR_VOICE
             MenuOption{{
                 .label = "Cutscene Descriptions",

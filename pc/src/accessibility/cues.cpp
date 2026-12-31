@@ -90,6 +90,11 @@ constexpr Tone kTones[] = {
     {Cue::Arrival, kSoft, 784, 784, 0.1f, 5},
     {Cue::Arrival, kSoft, 988, 988, 0.1f, 5},
     {Cue::Arrival, kSoft, 1319, 1319, 0.3f, 5},
+    {Cue::Drop, kSoft, 440, 220, 0.12f, 2},
+    {Cue::Danger, kSquare, 220, 220, 0.06f, 1, 0.02f},
+    {Cue::Danger, kSquare, 156, 156, 0.1f, 2},
+    {Cue::Gap, kBell, 988, 1480, 0.12f, 3},
+    {Cue::Ledge, kSoft, 294, 587, 0.14f, 2},
 };
 
 std::vector<s16> s_sounds[static_cast<size_t>(Cue::Count)][2];
