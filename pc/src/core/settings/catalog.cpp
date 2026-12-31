@@ -662,6 +662,10 @@ const std::vector<MenuItem>& rootItems() {
                 .description = "Read menus and text boxes aloud with your screen reader or system voice",
                 .boolPtr = &Config::accessibility.narration.value,
                 .onChange = applyNarration}},
+            MenuOption{{
+                .label = "Nearby Sounds",
+                .description = "Play a sound from the direction of people, enemies, chests, doors and items near you",
+                .boolPtr = &Config::accessibility.nearby.value}},
         }},
         MenuOption{{
             .label = "Back To Title",

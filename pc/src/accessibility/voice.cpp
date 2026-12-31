@@ -69,6 +69,11 @@ void stop() {
     }
 }
 
+bool isSpeaking() {
+    bool speaking = false;
+    return s_backend && prism_backend_is_speaking(s_backend, &speaking) == PRISM_OK && speaking;
+}
+
 bool hasScreenReader() {
     PrismContext* context = openContext();
     if (!context) {
@@ -106,6 +111,9 @@ void shutdown() {
 namespace cr::accessibility::voice {
 void say(const std::string&, Mode) {}
 void stop() {}
+bool isSpeaking() {
+    return false;
+}
 bool hasScreenReader() {
     return false;
 }

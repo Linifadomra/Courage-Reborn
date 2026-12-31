@@ -342,9 +342,10 @@ struct AudioConfig {
 struct AccessibilityConfig {
     const char* header = "accessibility";
     ConfigEntry<bool> narration = CONFIG_ENTRY_BOOLEAN("narration");
+    ConfigEntry<bool> nearby = CONFIG_ENTRY_BOOLEAN("nearby");
 
     auto entries() {
-        return std::tie(narration);
+        return std::tie(narration, nearby);
     }
 };
 
