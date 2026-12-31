@@ -8,6 +8,7 @@
 #include "cr/ui/themes/paths.hpp"
 #include "cr/ui/themes/theme.hpp"
 #include "cr/utility/log.hpp"
+#include "d/d_camera.h"
 #include "d/d_com_inf_game.h"
 #include "d/d_demo.h"
 #include "d/d_msg_object.h"
@@ -33,6 +34,7 @@ namespace {
 using Json = nlohmann::json;
 
 constexpr f32 kLongestWait = 60.0f;
+constexpr f32 kSamePlace = 10.0f;
 constexpr u16 kEventStarted = 0x100;
 constexpr u16 kBoxIdle = 1;
 constexpr u16 kBoxFloating = 11;
@@ -47,9 +49,11 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Line, frame, after, text)
 struct State {
     bool isPlaying = false;
     bool isDemo = false;
+    bool isSkipped = false;
     bool hasSpoken = false;
     f32 clock = 0.0f;
     u32 box = 0;
+    Json camera;
     std::vector<Line> lines;
     Line waiting;
 };
@@ -61,9 +65,9 @@ void loadScenes() {
     std::ifstream file(ui::themes::builtInDir() / ui::themes::kDefaultId /
                        "cutscene_descriptions.json");
     s_scenes = Json::parse(file, nullptr, false);
-    if (s_scenes.is_discarded()) {
+    if (!s_scenes.is_object()) {
         LOG_ERROR("cutscene descriptions could not be read");
-        s_scenes = Json::array();
+        s_scenes = Json::object();
     }
 }
 
@@ -91,20 +95,46 @@ void sayWaiting() {
     s_state.hasSpoken = true;
 }
 
-void start() {
+int roomNo() {
     const int stay = dComIfGp_roomControl_getStayNo();
+    return stay < 0 ? dComIfGp_getStartStageRoomNo() : stay;
+}
+
+void startScene() {
     const Json event = dComIfGp_getEventManager().getRunEventName();
     const Json place = {
         {"stage", dComIfGp_getStartStageName()},
-        {"room", stay < 0 ? dComIfGp_getStartStageRoomNo() : stay},
+        {"room", roomNo()},
         {"layer", dComIfG_play_c::getLayerNo(0)},
     };
-    for (const Json& scene : s_scenes) {
+    for (const Json& scene : s_scenes["events"]) {
         const Json& places = scene["places"];
         if (scene["event"] == event && std::ranges::find(places, place) != places.end()) {
             s_state.isPlaying = true;
             s_state.isDemo = scene["clock"] == "demo";
             scene["lines"].get_to(s_state.lines);
+            return;
+        }
+    }
+}
+
+void startShot() {
+    if (s_state.isSkipped || !dComIfGp_getCamera(0) || dCam_getBody()->Active()) {
+        return;
+    }
+    const Json stage = dComIfGp_getStartStageName();
+    const cXyz eye = dCam_getBody()->Eye();
+    for (const Json& shot : s_scenes["shots"]) {
+        const Json& camera = shot["camera"];
+        if (shot["stage"] == stage && shot["room"] == roomNo() && camera != s_state.camera &&
+            eye.abs(cXyz(camera[0], camera[1], camera[2])) < kSamePlace)
+        {
+            s_state.isPlaying = true;
+            s_state.isDemo = false;
+            s_state.waiting.frame -= s_state.clock;
+            s_state.clock = 0.0f;
+            s_state.camera = camera;
+            shot["lines"].get_to(s_state.lines);
             return;
         }
     }
@@ -136,8 +166,8 @@ void tick() {
         return;
     }
     dEvt_control_c& control = *dComIfGp_getEvent();
+    const bool isSkipped = control.mSkipTimer < 0.0f || control.checkSkipEdge();
     if (s_state.isPlaying) {
-        const bool isSkipped = control.mSkipTimer < 0.0f || control.checkSkipEdge();
         const bool isTitleSilenced =
             (mDoCPd_c::getTrig(PAD_1) || vdt::isPaused()) && fopAcM_SearchByName(fpcNm_TITLE_e);
         if (isSkipped || isTitleSilenced) {
@@ -145,14 +175,19 @@ void tick() {
                 voice::stop();
             }
             s_state = {};
+            s_state.isSkipped = true;
         }
     }
+    s_state.isSkipped |= isSkipped;
     if (control.chkEventFlag(kEventStarted) || !control.runCheck()) {
         sayWaiting();
         s_state = {};
         if (control.runCheck()) {
-            start();
+            startScene();
         }
+    }
+    if (control.runCheck()) {
+        startShot();
     }
     if (!s_state.isPlaying || vdt::isPaused()) {
         return;

@@ -1,4 +1,4 @@
-[
+{"events": [
   {"event": "B_W_START", "clock": "event", "places": [{"stage": "F_SP108", "room": 1, "layer": 2}], "lines": [
     {"frame": 45, "text": "Out of black specks, {player} appears, as a human."}
   ]},
@@ -1731,4 +1731,857 @@
   {"event": "zp_2nddayLH", "clock": "demo", "places": [{"stage": "R_SP01", "room": 4, "layer": 0}], "lines": [
     {"after": 3071, "text": "Light falls through a star-shaped window."}
   ]}
-]
+],
+"shots": [
+  {"stage": "D_MN05A", "room": 50, "camera": [95, 50, 2800], "lines": [
+    {"frame": 20, "text": "The giant head thrashes wildly. Spray flies up."},
+    {"frame": 212, "text": "It rears up, turns brown and withers."},
+    {"frame": 420, "text": "Its eyeball drops out and lies on the ground."},
+    {"frame": 529, "text": "It bursts."},
+    {"frame": 580, "text": "A glowing heart is left behind."}
+  ]},
+  {"stage": "D_MN05A", "room": 50, "camera": [110, 560, 3090], "lines": [
+    {"frame": 10, "text": "The withered plant droops over the purple water."},
+    {"frame": 260, "text": "It bursts into black specks."},
+    {"frame": 350, "text": "The purple drains out of the water."}
+  ]},
+  {"stage": "D_MN05A", "room": 50, "camera": [1320, 1293, -701], "lines": [
+    {"frame": 50, "text": "The specks stream together and vanish."}
+  ]},
+  {"stage": "D_MN05A", "room": 50, "camera": [116, 100, 2766], "lines": [
+    {"frame": 4, "text": "A dark, jagged thing floats above {player}."}
+  ]},
+  {"stage": "D_MN05A", "room": 50, "camera": [400, 1000, 2200], "lines": [
+    {"frame": 20, "text": "Between the two heads, rings spread on the water."},
+    {"frame": 184, "text": "Both heads dive under."},
+    {"frame": 232, "text": "A giant stalk shoots up in purple spray."},
+    {"frame": 330, "text": "Its huge jaws open. Inside is one big eye."}
+  ]},
+  {"stage": "D_MN05A", "room": 50, "camera": [240, 274, 2075], "lines": [
+    {"frame": 5, "text": "A huge hollow. Trees like pillars, purple falls between them."}
+  ]},
+  {"stage": "D_MN05A", "room": 50, "camera": [1685, 95, 2021], "lines": [
+    {"frame": 5, "text": "Purple water covers the ground."},
+    {"frame": 240, "text": "{player} stops at the edge."}
+  ]},
+  {"stage": "D_MN05A", "room": 50, "camera": [1394, 313, -300], "lines": [
+    {"frame": 20, "text": "Rings spread on the water."},
+    {"frame": 135, "text": "Two huge heads burst out on long necks."}
+  ]},
+  {"stage": "D_MN05A", "room": 50, "camera": [-900, 1000, 1471], "lines": [
+    {"frame": 30, "text": "The big monkey swings in on a rope, past the head."},
+    {"frame": 133, "text": "It lands in a wooden window high up."}
+  ]},
+  {"stage": "D_MN05A", "room": 50, "camera": [71, 114, 2304], "lines": [
+    {"frame": 95, "text": "It turns round and holds out a round golden bug."}
+  ]},
+  {"stage": "D_MN05A", "room": 50, "camera": [-560, 717, 1948], "lines": [
+    {"frame": 5, "text": "It swings off again."}
+  ]},
+  {"stage": "D_MN07A", "room": 50, "camera": [0, 0, 6500], "lines": [
+    {"frame": 29, "text": "It blows apart."}
+  ]},
+  {"stage": "D_MN07A", "room": 50, "camera": [35, 100, 1091], "lines": [
+    {"frame": 12, "text": "The dark clouds clear away."},
+    {"frame": 77, "text": "A glowing heart falls down by {player}."},
+    {"frame": 247, "text": "Streaks of light whirl together in the air."},
+    {"frame": 352, "text": "They flash and become a piece of mirror."}
+  ]},
+  {"stage": "D_MN07A", "room": 50, "camera": [122, 80, 278], "lines": [
+    {"frame": 2, "text": "It lies on the tower top."},
+    {"frame": 97, "text": "It raises its head."},
+    {"frame": 229, "text": "Lightning flashes. It flies up."},
+    {"frame": 402, "text": "The rest of its black armor flies off. It is red all over."},
+    {"frame": 537, "text": "It climbs into the dark clouds."}
+  ]},
+  {"stage": "D_MN07A", "room": 50, "camera": [-2641, 108, 2563], "lines": [
+    {"frame": 13, "text": "A plant shakes in the grass."},
+    {"frame": 158, "text": "It rises, whirling its leaves, and flies up past a pillar."},
+    {"frame": 318, "text": "More flying plants rise round the pillars."}
+  ]},
+  {"stage": "D_MN07A", "room": 50, "camera": [-910, 520, 5500], "lines": [
+    {"frame": 4, "text": "Tall pillars stand round a grassy tower top, high in the clouds."}
+  ]},
+  {"stage": "D_MN07A", "room": 50, "camera": [0, 100, 3000], "lines": [
+    {"frame": 52, "text": "{player} walks out onto the grass."},
+    {"frame": 292, "text": "Other towers float in the clouds."},
+    {"frame": 374, "text": "A huge black dragon glides past on red wings."},
+    {"frame": 496, "text": "The tip of its tail is gold."}
+  ]},
+  {"stage": "D_MN07A", "room": 50, "camera": [0, 460, 2800], "lines": [
+    {"frame": 0, "text": "It sweeps low over {player}."},
+    {"frame": 60, "text": "It soars up again."}
+  ]},
+  {"stage": "D_MN07A", "room": 50, "camera": [0, 1700, -680], "lines": [
+    {"after": 1157, "text": "The dragon hangs in the air, beating its wings."}
+  ]},
+  {"stage": "D_MN10A", "room": 50, "camera": [105, 1880, -945], "lines": [
+    {"frame": 153, "text": "Zant's sword falls and sticks fast."}
+  ]},
+  {"stage": "D_MN10A", "room": 50, "camera": [110, 1880, -885], "lines": [
+    {"frame": 0, "text": "It shatters and leaves a glowing heart."}
+  ]},
+  {"stage": "D_MN10A", "room": 50, "camera": [-340, 2075, -4505], "lines": [
+    {"frame": 3, "text": "A stone bridge slides out over the pit."}
+  ]},
+  {"stage": "D_MN10A", "room": 50, "camera": [535, 1725, -3515], "lines": [
+    {"frame": 2, "text": "It leads to a tall doorway."}
+  ]},
+  {"stage": "D_MN10A", "room": 50, "camera": [-180, 1390, 3080], "lines": [
+    {"frame": 57, "text": "It rears up and waves its arms about."}
+  ]},
+  {"stage": "D_MN10A", "room": 50, "camera": [1675, 1120, -2310], "lines": [
+    {"frame": 107, "text": "It falls. The skull hits the sand."},
+    {"frame": 200, "text": "The light in its eyes goes out."}
+  ]},
+  {"stage": "D_MN10A", "room": 50, "camera": [1400, 2215, 1480], "lines": [
+    {"frame": 42, "text": "The bones sink into the sand."},
+    {"frame": 266, "text": "The sand sinks too, and the skull shows again."},
+    {"frame": 376, "text": "Under the sand is a round stone floor."}
+  ]},
+  {"stage": "D_MN10A", "room": 50, "camera": [0, 1980, 5300], "lines": [
+    {"frame": 4, "text": "{player} enters a huge round hall, full of mist."}
+  ]},
+  {"stage": "D_MN10A", "room": 50, "camera": [695, 3200, 2570], "lines": [
+    {"frame": 4, "text": "Down below lie the bones of a giant beast."}
+  ]},
+  {"stage": "D_MN10A", "room": 50, "camera": [181, 1190, 844], "lines": [
+    {"frame": 52, "text": "Zant appears, standing on its skull."}
+  ]},
+  {"stage": "D_MN10A", "room": 50, "camera": [25, 1125, 1450], "lines": [
+    {"after": 8003, "text": "Zant spreads his arms wide."}
+  ]},
+  {"stage": "D_MN10A", "room": 50, "camera": [75, 1010, 1540], "lines": [
+    {"frame": 116, "text": "Red light gathers before him and becomes a sword."}
+  ]},
+  {"stage": "D_MN10A", "room": 50, "camera": [150, 1115, 1670], "lines": [
+    {"frame": 50, "text": "He lifts the sword high."},
+    {"frame": 134, "text": "He drives it into the skull."}
+  ]},
+  {"stage": "D_MN10A", "room": 50, "camera": [348, 1213, 2058], "lines": [
+    {"frame": 29, "text": "Red lines run over the bones."}
+  ]},
+  {"stage": "D_MN10A", "room": 50, "camera": [340, 755, 2020], "lines": [
+    {"frame": 146, "text": "Zant fades away. The sword stays."}
+  ]},
+  {"stage": "D_MN10A", "room": 50, "camera": [600, 710, 1300], "lines": [
+    {"frame": 146, "text": "A light goes on in the eye of the skull."},
+    {"frame": 386, "text": "The skull lifts off the ground."},
+    {"frame": 496, "text": "The whole skeleton rears up, with ribs, arms and huge hands."},
+    {"frame": 701, "text": "It leans down until its snout is right in front of {player}."}
+  ]},
+  {"stage": "D_MN10A", "room": 50, "camera": [180, 1840, 1885], "lines": [
+    {"frame": 2, "text": "The giant skull floats up, its eyes alight."}
+  ]},
+  {"stage": "D_MN10A", "room": 50, "camera": [45, 2260, 1250], "lines": [
+    {"frame": 0, "text": "It throws {player} down into the pit."}
+  ]},
+  {"stage": "D_MN07B", "room": 51, "camera": [345, 50, 4], "lines": [
+    {"frame": 4, "text": "The winged lizard sways and sinks down."},
+    {"frame": 171, "text": "Its sword drops."},
+    {"frame": 219, "text": "It falls flat and turns black."},
+    {"frame": 297, "text": "It blows apart."},
+    {"frame": 344, "text": "{player} puts the sword away."}
+  ]},
+  {"stage": "D_MN09", "room": 15, "camera": [6608, 2030, 6058], "lines": [
+    {"frame": 24, "text": "It swoops down past {player}."},
+    {"frame": 119, "text": "It flies on between the towers."}
+  ]},
+  {"stage": "D_MN07B", "room": 51, "camera": [-212, 100, 338], "lines": [
+    {"frame": 38, "text": "{player} walks into a high hall of pale stone."},
+    {"frame": 184, "text": "Something flies past overhead."},
+    {"frame": 258, "text": "{player} looks all round."},
+    {"frame": 348, "text": "High in the wall is a big hole, open to the sky."},
+    {"frame": 460, "text": "A winged lizard drops down, with sword and shield."},
+    {"frame": 573, "text": "It wears a horned helmet."},
+    {"frame": 739, "text": "It flies up, beating its wings."},
+    {"frame": 819, "text": "{player} faces it, sword drawn."}
+  ]},
+  {"stage": "D_MN07B", "room": 51, "camera": [510, 150, 6], "lines": [
+    {"frame": 87, "text": "The winged lizard flies up under the roof."}
+  ]},
+  {"stage": "D_MN06A", "room": 50, "camera": [0, 197, 2679], "lines": [
+    {"frame": 3, "text": "{player} enters a dark hall. Big statues stand along the wall."}
+  ]},
+  {"stage": "D_MN06A", "room": 50, "camera": [-688, 155, -680], "lines": [
+    {"frame": 9, "text": "One lies in ruins under a beam of light."},
+    {"frame": 233, "text": "The light goes dark."}
+  ]},
+  {"stage": "D_MN06A", "room": 50, "camera": [-1368, 158, -1397], "lines": [
+    {"frame": 68, "text": "A giant spider hangs on the ceiling."},
+    {"frame": 144, "text": "On its back, one big orange eye opens."}
+  ]},
+  {"stage": "D_MN09B", "room": 0, "camera": [-354, 1250, -71], "lines": [
+    {"frame": 4, "text": "{player} leaps on Ganondorf."}
+  ]},
+  {"stage": "D_MN09B", "room": 0, "camera": [18, 1146, -203], "lines": [
+    {"frame": 29, "text": "Ganondorf lies with his mouth wide open."}
+  ]},
+  {"stage": "D_MN09B", "room": 0, "camera": [18, 1188, -132], "lines": [
+    {"frame": 37, "text": "{player} stares down at him."}
+  ]},
+  {"stage": "D_MN09B", "room": 0, "camera": [-70, 1564, -1884], "lines": [
+    {"frame": 12, "text": "Zelda looks on."},
+    {"frame": 167, "text": "{player}'s sword stands in Ganondorf's chest."},
+    {"frame": 252, "text": "They are tiny far below. Clouds drift over them."}
+  ]},
+  {"stage": "D_MN09B", "room": 0, "camera": [200, 1318, -1355], "lines": [
+    {"frame": 57, "text": "The horse gallops away with him."},
+    {"frame": 119, "text": "Both crash down in a cloud of dust."}
+  ]},
+  {"stage": "D_MN09B", "room": 0, "camera": [389, 1326, -2356], "lines": [
+    {"frame": 4, "text": "Zelda lowers her golden bow and looks on."}
+  ]},
+  {"stage": "D_MN09B", "room": 0, "camera": [86, 1321, -1277], "lines": [
+    {"frame": 130, "text": "The dust thins. Ganondorf is on one knee."},
+    {"frame": 220, "text": "He stands up, a white wound in his chest."},
+    {"after": 3694, "text": "He strides forward."}
+  ]},
+  {"stage": "D_MN09B", "room": 0, "camera": [938, 1675, 1337], "lines": [
+    {"frame": 0, "text": "He holds out a glowing white sword. {player} is far off."}
+  ]},
+  {"stage": "D_MN09B", "room": 0, "camera": [92, 1361, -2045], "lines": [
+    {"frame": 0, "text": "A golden wall shuts Zelda out."}
+  ]},
+  {"stage": "D_MN09B", "room": 0, "camera": [154, 1199, -819], "lines": [
+    {"frame": 5, "text": "Inside it, {player} and Ganondorf face each other."}
+  ]},
+  {"stage": "D_MN09A", "room": 50, "camera": [681, 70, -2695], "lines": [
+    {"frame": 22, "text": "The giant boar rears up. The wound on its belly blazes."},
+    {"frame": 163, "text": "It claws at the air."},
+    {"frame": 323, "text": "It crashes down beside {player}."},
+    {"frame": 386, "text": "It lies still."}
+  ]},
+  {"stage": "D_MN09A", "room": 50, "camera": [-1079, 220, -1605], "lines": [
+    {"frame": 3, "text": "A black shape crouches on the floor."},
+    {"frame": 110, "text": "A mane grows on its back."},
+    {"frame": 174, "text": "It rears up. A white wound blazes on its belly."},
+    {"frame": 296, "text": "It is a giant boar with tusks."},
+    {"after": 1169, "text": "Its mane is red."},
+    {"frame": 585, "text": "It lowers its head and faces {player}."}
+  ]},
+  {"stage": "D_MN01A", "room": 50, "camera": [-473, -23869, -1581], "lines": [
+    {"frame": 93, "text": "The huge mouth sinks into the sand."},
+    {"frame": 297, "text": "It bursts up again, with a long body behind it."}
+  ]},
+  {"stage": "D_MN01A", "room": 50, "camera": [7180, -16100, 100], "lines": [
+    {"frame": 3, "text": "It is a giant eel, taller than the pillars."},
+    {"frame": 213, "text": "One big orange eye sits on top of its head."},
+    {"frame": 313, "text": "Red fins stand up along its back."}
+  ]},
+  {"stage": "D_MN01A", "room": 50, "camera": [-1236, -23800, -3470], "lines": [
+    {"frame": 4, "text": "It dives down between the pillars."}
+  ]},
+  {"stage": "D_MN01A", "room": 50, "camera": [5000, -17000, 5000], "lines": [
+    {"frame": 9, "text": "The giant eel thrashes up between the pillars."}
+  ]},
+  {"stage": "D_MN01A", "room": 50, "camera": [2130, -23071, 7383], "lines": [
+    {"frame": 10, "text": "It swims in wild turns through the water."},
+    {"frame": 185, "text": "It slams into the wall, head first."}
+  ]},
+  {"stage": "D_MN01A", "room": 50, "camera": [4716, -22925, 1873], "lines": [
+    {"frame": 11, "text": "Its body sinks to the floor and lies still."}
+  ]},
+  {"stage": "D_MN01A", "room": 50, "camera": [-600, -16245, -1331], "lines": [
+    {"frame": 375, "text": "The water sinks away."}
+  ]},
+  {"stage": "D_MN01A", "room": 50, "camera": [-1629, -23891, 8958], "lines": [
+    {"frame": 50, "text": "Its eye bursts. A glowing heart falls out."}
+  ]},
+  {"stage": "D_MN01A", "room": 50, "camera": [-3295, -22459, 7307], "lines": [
+    {"frame": 55, "text": "It bursts into black specks, from head to tail."}
+  ]},
+  {"stage": "D_MN01A", "room": 50, "camera": [-4820, -18600, -510], "lines": [
+    {"frame": 0, "text": "The specks stream together and vanish."}
+  ]},
+  {"stage": "D_MN01A", "room": 50, "camera": [-1389, -23874, 8563], "lines": [
+    {"frame": 33, "text": "A Fused Shadow floats above {player}."}
+  ]},
+  {"stage": "D_MN01A", "room": 50, "camera": [-1705, -23870, -762], "lines": [
+    {"frame": 4, "text": "A tentacle grows out of the sand."},
+    {"frame": 84, "text": "An eyeball slides up and down inside it."},
+    {"frame": 407, "text": "More tentacles come up all around it."},
+    {"frame": 602, "text": "A huge mouth full of teeth rises up."}
+  ]},
+  {"stage": "D_MN06B", "room": 51, "camera": [0, -300, 0], "lines": [
+    {"frame": 38, "text": "The knight swings its heavy sword back."}
+  ]},
+  {"stage": "D_MN06B", "room": 51, "camera": [250, -330, 1250], "lines": [
+    {"frame": 26, "text": "The sword flies at {player}."},
+    {"frame": 120, "text": "The knight draws a slim sword."}
+  ]},
+  {"stage": "D_MN06B", "room": 51, "camera": [172, -350, 416], "lines": [
+    {"frame": 3, "text": "The knight sways, bent over, a hand on the slim sword."},
+    {"frame": 176, "text": "It lifts the sword high."},
+    {"frame": 224, "text": "Its hands are empty."},
+    {"frame": 290, "text": "It falls and lies still."},
+    {"frame": 398, "text": "Its body turns black."},
+    {"frame": 486, "text": "It blows apart."}
+  ]},
+  {"stage": "D_MN06B", "room": 51, "camera": [145, -210, 351], "lines": [
+    {"frame": 4, "text": "A huge knight in black armor stands with its back turned."},
+    {"frame": 123, "text": "It turns round, holding up a round shield."},
+    {"frame": 237, "text": "It swings a broad, heavy sword."},
+    {"frame": 351, "text": "It crouches behind the shield."}
+  ]},
+  {"stage": "D_MN06B", "room": 51, "camera": [-100, 20, 2880], "lines": [
+    {"frame": 45, "text": "{player} walks into a dark round hall with tall pillars."}
+  ]},
+  {"stage": "D_MN06B", "room": 51, "camera": [-154, -170, 1531], "lines": [
+    {"frame": 146, "text": "Light falls through a hole in the domed roof."}
+  ]},
+  {"stage": "D_MN06B", "room": 51, "camera": [0, -200, 2400], "lines": [
+    {"frame": 121, "text": "Far off, a dark statue stands by a window."}
+  ]},
+  {"stage": "D_MN11A", "room": 50, "camera": [-300, 500, -1000], "lines": [
+    {"frame": 17, "text": "The ice around Yeta cracks and breaks away."},
+    {"frame": 139, "text": "She throws herself about, her red eyes wide."},
+    {"frame": 337, "text": "The last block drops and shatters."}
+  ]},
+  {"stage": "D_MN11A", "room": 50, "camera": [665, 200, 144], "lines": [
+    {"frame": 0, "text": "Yeta lies on the floor."},
+    {"frame": 63, "text": "The frost melts away from the room."},
+    {"frame": 143, "text": "Streaks of light whirl together in the air."},
+    {"frame": 233, "text": "They flash and become a piece of mirror."},
+    {"frame": 342, "text": "It floats down toward {player}."}
+  ]},
+  {"stage": "D_MN11A", "room": 50, "camera": [0, 250, 1450], "lines": [
+    {"after": 9038, "text": "Yeta leads {player} across a bedroom with a big, curtained bed."}
+  ]},
+  {"stage": "D_MN11A", "room": 50, "camera": [-30, 260, -1574], "lines": [
+    {"frame": 104, "text": "A broken piece of mirror hangs on the wall."},
+    {"after": 9041, "text": "She leans close to it. Her back goes dark."},
+    {"frame": 1040, "text": "She turns, eyes red."},
+    {"after": 9042, "text": "Her face has become a monster's."}
+  ]},
+  {"stage": "D_MN11A", "room": 50, "camera": [1172, 3086, 582], "lines": [
+    {"frame": 42, "text": "Snow blasts in through the windows."}
+  ]},
+  {"stage": "D_MN11A", "room": 50, "camera": [0, 50, 500], "lines": [
+    {"frame": 72, "text": "It whirls round Yeta and hides her."},
+    {"frame": 296, "text": "The white cloud grows huge."},
+    {"frame": 451, "text": "It clears. A giant block of ice hangs there."},
+    {"frame": 546, "text": "It drops. Ice everywhere."}
+  ]},
+  {"stage": "D_MN11A", "room": 50, "camera": [0, 1000, 1200], "lines": [
+    {"frame": 14, "text": "New blocks of ice rise and close up around Yeta."}
+  ]},
+  {"stage": "D_MN11A", "room": 50, "camera": [0, 450, -730], "lines": [
+    {"frame": 5, "text": "Her eyes glow red over a mouth full of fangs."},
+    {"frame": 155, "text": "White mist gathers."},
+    {"frame": 283, "text": "Big blocks of ice form around her."},
+    {"frame": 368, "text": "The blocks fly up, points down."}
+  ]},
+  {"stage": "D_MN08D", "room": 60, "camera": [228, 50, -897], "lines": [
+    {"frame": 3, "text": "Zant reels about, waving his long arms."},
+    {"frame": 220, "text": "He leans far back and spreads his arms."},
+    {"frame": 336, "text": "He throws up both arms."}
+  ]},
+  {"stage": "D_MN08D", "room": 60, "camera": [0, 5, -800], "lines": [
+    {"frame": 57, "text": "They drop to his sides."}
+  ]},
+  {"stage": "D_MN08D", "room": 56, "camera": [-225, 344, 381], "lines": [
+    {"frame": 5, "text": "Zant appears in the air."},
+    {"frame": 89, "text": "The place goes dark."},
+    {"frame": 135, "text": "Red signs circle him."},
+    {"frame": 186, "text": "Frost appears."}
+  ]},
+  {"stage": "D_MN08D", "room": 50, "camera": [0, 270, -194], "lines": [
+    {"frame": 4, "text": "Zant stands bent over backward, his arms spread."},
+    {"frame": 109, "text": "He stands up."}
+  ]},
+  {"stage": "D_MN08D", "room": 50, "camera": [0, 70, -300], "lines": [
+    {"frame": 3, "text": "{player} stands at the foot of wide stairs. Zant is at the top."},
+    {"after": 3644, "text": "Zant floats up into the air."}
+  ]},
+  {"stage": "D_MN08D", "room": 50, "camera": [85, 594, -1182], "lines": [
+    {"frame": 237, "text": "The hall goes dark."},
+    {"frame": 335, "text": "Red signs circle him."}
+  ]},
+  {"stage": "D_MN08D", "room": 50, "camera": [-120, 47, -260], "lines": [
+    {"frame": 30, "text": "Huge roots appear."}
+  ]},
+  {"stage": "D_MN08D", "room": 57, "camera": [-225, 344, 381], "lines": [
+    {"frame": 5, "text": "Zant appears in the air."},
+    {"frame": 89, "text": "The place goes dark."},
+    {"frame": 135, "text": "Red signs circle him."},
+    {"frame": 186, "text": "A sky appears."}
+  ]},
+  {"stage": "D_MN08D", "room": 60, "camera": [0, 50, -600], "lines": [
+    {"frame": 5, "text": "Zant lands before Hyrule Castle, under a golden pyramid."},
+    {"frame": 139, "text": "Two blades shoot from his sleeves."}
+  ]},
+  {"stage": "D_MN08D", "room": 53, "camera": [-225, 344, 381], "lines": [
+    {"frame": 3, "text": "Zant appears in the air."},
+    {"frame": 89, "text": "The place goes dark."},
+    {"frame": 135, "text": "Red signs circle him."},
+    {"frame": 186, "text": "Fire appears."}
+  ]},
+  {"stage": "D_MN08D", "room": 55, "camera": [-225, 344, 381], "lines": [
+    {"frame": 5, "text": "Zant appears in the air."},
+    {"frame": 89, "text": "The place goes dark."},
+    {"frame": 135, "text": "Red signs circle him."},
+    {"frame": 186, "text": "Posts appear."}
+  ]},
+  {"stage": "D_MN08D", "room": 54, "camera": [-225, 344, 381], "lines": [
+    {"frame": 5, "text": "Zant appears in the air."},
+    {"frame": 89, "text": "The place goes dark."},
+    {"frame": 135, "text": "Red signs circle him."},
+    {"frame": 186, "text": "All is under water."}
+  ]},
+  {"stage": "D_MN07", "room": 6, "camera": [-4600, 80, -12450], "lines": [
+    {"frame": 0, "text": "A huge black dragon sweeps past on red wings."},
+    {"frame": 171, "text": "It flies off between the towers."}
+  ]},
+  {"stage": "D_MN07", "room": 6, "camera": [-4688, 340, -12450], "lines": [
+    {"frame": 28, "text": "{player} walks to an arched door."}
+  ]},
+  {"stage": "D_MN01B", "room": 51, "camera": [150, 100, 800], "lines": [
+    {"frame": 8, "text": "The giant toad rears up and thrashes about."},
+    {"frame": 173, "text": "It coughs up a lump."},
+    {"frame": 224, "text": "It slumps and turns black."},
+    {"frame": 280, "text": "It bursts."},
+    {"frame": 313, "text": "The lump melts away. Inside is a chest."}
+  ]},
+  {"stage": "D_MN01B", "room": 51, "camera": [0, 240, 1300], "lines": [
+    {"frame": 118, "text": "Something covered in small eyes clings high above."},
+    {"frame": 253, "text": "It raises its head. It is a giant toad."}
+  ]},
+  {"stage": "D_MN01B", "room": 51, "camera": [-150, 150, 1600], "lines": [
+    {"frame": 5, "text": "It drops from the ceiling and lands by {player}."},
+    {"frame": 110, "text": "It rears up and opens its wide mouth."}
+  ]},
+  {"stage": "D_MN01B", "room": 51, "camera": [800, 800, -500], "lines": [
+    {"frame": 4, "text": "Round eggs with eyes cover its back."},
+    {"frame": 108, "text": "The eggs fly off and hatch as they land."}
+  ]},
+  {"stage": "D_MN04A", "room": 50, "camera": [200, 100, 900], "lines": [
+    {"frame": 9, "text": "The burning giant reels about, swinging its chains."},
+    {"frame": 399, "text": "It clutches the gem on its brow."},
+    {"frame": 529, "text": "White light bursts from the gem."},
+    {"frame": 624, "text": "The light dies."}
+  ]},
+  {"stage": "D_MN04A", "room": 50, "camera": [100, 100, 900], "lines": [
+    {"frame": 14, "text": "A glowing heart flies out of the flames."},
+    {"frame": 169, "text": "It bursts into black specks."},
+    {"frame": 234, "text": "A dark figure slumps down in the fire."}
+  ]},
+  {"stage": "D_MN04A", "room": 50, "camera": [813, 942, -1001], "lines": [
+    {"frame": 71, "text": "The specks stream together and vanish."}
+  ]},
+  {"stage": "D_MN04A", "room": 50, "camera": [0, 100, 900], "lines": [
+    {"frame": 8, "text": "A Fused Shadow floats above {player}."}
+  ]},
+  {"stage": "D_MN04A", "room": 50, "camera": [-100, 370, 1105], "lines": [
+    {"frame": 4, "text": "{player} enters a dark hall."}
+  ]},
+  {"stage": "D_MN04A", "room": 50, "camera": [0, 217, 1968], "lines": [
+    {"frame": 17, "text": "Far ahead, a huge black shape stands in chains."}
+  ]},
+  {"stage": "D_MN04A", "room": 50, "camera": [0, 163, 857], "lines": [
+    {"frame": 99, "text": "It is a giant. Its arms are chained wide, its head bowed."}
+  ]},
+  {"stage": "D_MN04A", "room": 50, "camera": [10, 362, 296], "lines": [
+    {"frame": 13, "text": "An eye-shaped gem in its brow is dull."},
+    {"frame": 113, "text": "The gem lights up orange, then blazes."},
+    {"frame": 208, "text": "Its eyes open, white."}
+  ]},
+  {"stage": "D_MN04A", "room": 50, "camera": [-200, 100, 900], "lines": [
+    {"frame": 28, "text": "The giant wakes and strains at its chains."},
+    {"frame": 398, "text": "Fire bursts from its body."},
+    {"frame": 643, "text": "It tears one arm free, then the other."}
+  ]},
+  {"stage": "D_MN05", "room": 7, "camera": [-5700, 4675, 10950], "lines": [
+    {"frame": 4, "text": "The stalk is gone. The spiked mouth gapes."}
+  ]},
+  {"stage": "D_MN05", "room": 7, "camera": [-5700, 4740, 14644], "lines": [
+    {"frame": 7, "text": "Behind a chained, locked gate, a monkey waves its arms."}
+  ]},
+  {"stage": "D_MN05", "room": 7, "camera": [-5687, 4505, 11008], "lines": [
+    {"frame": 2, "text": "A giant plant. Its orange mouth is ringed with spikes."},
+    {"frame": 151, "text": "High on a stalk sways its head."}
+  ]},
+  {"stage": "D_MN04B", "room": 51, "camera": [-500, 100, 1800], "lines": [
+    {"frame": 5, "text": "The Goron splashes into lava at the edge."},
+    {"frame": 95, "text": "It shoots up into the air and crashes down on its belly."}
+  ]},
+  {"stage": "D_MN04B", "room": 51, "camera": [306, 1187, -372], "lines": [
+    {"frame": 14, "text": "Slowly it gets up."},
+    {"after": 6004, "text": "It stands up."}
+  ]},
+  {"stage": "D_MN04B", "room": 51, "camera": [-2486, 3256, 1418], "lines": [
+    {"frame": 9, "text": "The disc rises slowly out of the lava."}
+  ]},
+  {"stage": "D_MN04B", "room": 51, "camera": [-175, 2246, 1418], "lines": [
+    {"frame": 5, "text": "On the far side of a metal disc sits a huge Goron."}
+  ]},
+  {"stage": "D_MN04B", "room": 51, "camera": [-341, 24, 2223], "lines": [
+    {"frame": 103, "text": "The disc settles. The Goron faces {player}."}
+  ]},
+  {"stage": "D_MN09A", "room": 50, "camera": [200, 200, -1400], "lines": [
+    {"frame": 4, "text": "Zelda, pale and glowing, drifts through the air, sword in hand."},
+    {"frame": 204, "text": "She sinks to the floor."}
+  ]},
+  {"stage": "D_MN05", "room": 4, "camera": [116, 3400, 4597], "lines": [
+    {"frame": 117, "text": "A wooden bridge hangs on ropes across a deep gap."},
+    {"frame": 265, "text": "A small monkey runs past {player} onto the bridge."}
+  ]},
+  {"stage": "D_MN05", "room": 4, "camera": [0, 3700, 354], "lines": [
+    {"frame": 41, "text": "At the far end sits a big monkey with a blade."},
+    {"frame": 139, "text": "It whirls the blade and throws it."}
+  ]},
+  {"stage": "D_MN05", "room": 4, "camera": [-477, 3119, 1643], "lines": [
+    {"frame": 44, "text": "The blade slices the bridge in two."},
+    {"frame": 144, "text": "The big monkey catches the blade and slaps its bottom."},
+    {"frame": 306, "text": "It hops away."}
+  ]},
+  {"stage": "D_MN05", "room": 4, "camera": [-282, 2534, 3147], "lines": [
+    {"frame": 5, "text": "The small monkey climbs up the hanging planks."}
+  ]},
+  {"stage": "D_MN05", "room": 4, "camera": [-131, 3452, 4552], "lines": [
+    {"frame": 42, "text": "It runs back to {player}."}
+  ]},
+  {"stage": "D_MN05", "room": 4, "camera": [343, 3422, 4271], "lines": [
+    {"frame": 3, "text": "It jumps by a round door."}
+  ]},
+  {"stage": "D_MN05B", "room": 51, "camera": [250, 4600, -6450], "lines": [
+    {"frame": 35, "text": "It slams into a post and hangs there."},
+    {"frame": 130, "text": "A spiny bug flies off its head and lands on its back."},
+    {"frame": 234, "text": "{player} walks up to it."},
+    {"frame": 282, "text": "Its legs curl in. It bursts into black bits."}
+  ]},
+  {"stage": "D_MN05B", "room": 51, "camera": [130, 4000, -6650], "lines": [
+    {"frame": 15, "text": "The monkey stands up, its head bare, and looks around."}
+  ]},
+  {"stage": "D_MN05B", "room": 51, "camera": [50, 3970, -5650], "lines": [
+    {"frame": 5, "text": "It hunches with its back to {player}."},
+    {"frame": 100, "text": "It looks over its shoulder, then leaps onto a post."}
+  ]},
+  {"stage": "D_MN05B", "room": 51, "camera": [450, 4270, -6850], "lines": [
+    {"frame": 3, "text": "It leaps over the posts and out through a bright hole."}
+  ]},
+  {"stage": "D_MN05B", "room": 51, "camera": [450, 3970, -5850], "lines": [
+    {"frame": 5, "text": "{player} stands alone among the posts."},
+    {"frame": 155, "text": "The curved blade lies on orange leaves, glowing."},
+    {"frame": 272, "text": "Wind whirls it up."},
+    {"after": 5054, "text": "It flies a wide circle in the whirling wind and into {player}'s hands."}
+  ]},
+  {"stage": "D_MN05B", "room": 51, "camera": [-262, 4538, -7106], "lines": [
+    {"frame": 0, "text": "A big monkey squats on a post, its bottom bright red."}
+  ]},
+  {"stage": "D_MN05B", "room": 51, "camera": [0, 4550, -6500], "lines": [
+    {"frame": 67, "text": "It grins and whirls a curved blade over its head."}
+  ]},
+  {"stage": "D_MN05B", "room": 51, "camera": [-300, 3933, -4345], "lines": [
+    {"frame": 54, "text": "It throws the blade."},
+    {"frame": 109, "text": "The blade cuts plant heads from the branches."}
+  ]},
+  {"stage": "D_MN05B", "room": 51, "camera": [100, 4003, -4633], "lines": [
+    {"frame": 63, "text": "They land, jaws snapping."},
+    {"frame": 120, "text": "The monkey catches the blade."},
+    {"frame": 200, "text": "It turns its back and slaps its bottom."}
+  ]},
+  {"stage": "F_SP117", "room": 3, "camera": [-4350, 502, 5100], "lines": [
+    {"frame": 2, "text": "A wall fades away, opening an archway."}
+  ]},
+  {"stage": "F_SP117", "room": 3, "camera": [-10852, 1800, 16927], "lines": [
+    {"frame": 3, "text": "Huge old trees. Light falls in shafts."},
+    {"frame": 125, "text": "A small, blue-faced figure drops down with a lantern."},
+    {"frame": 231, "text": "It blows a horn."}
+  ]},
+  {"stage": "F_SP117", "room": 3, "camera": [-11292, 1900, 16544], "lines": [
+    {"frame": 29, "text": "Wooden puppets drop down on strings."}
+  ]},
+  {"stage": "F_SP117", "room": 3, "camera": [-11917, 1750, 16567], "lines": [
+    {"frame": 24, "text": "The figure skips away toward a bright tunnel."},
+    {"frame": 118, "text": "The tunnel goes dark as it runs in."}
+  ]},
+  {"stage": "D_MN10", "room": 2, "camera": [-10, 165, 690], "lines": [
+    {"frame": 50, "text": "A great hall. Stairs rise to a dark doorway, between blue flames."},
+    {"frame": 212, "text": "Four small lanterns float in from the dark doorway."}
+  ]},
+  {"stage": "D_MN10", "room": 2, "camera": [-942, 433, -1403], "lines": [
+    {"frame": 135, "text": "One draws in a blue flame. Its stand goes dark."}
+  ]},
+  {"stage": "D_MN10", "room": 2, "camera": [-45, 84, -851], "lines": [
+    {"frame": 23, "text": "Now all the stands are dark. The lanterns burn blue."}
+  ]},
+  {"stage": "D_MN10", "room": 2, "camera": [160, 520, -1990], "lines": [
+    {"frame": 90, "text": "A golden gate slams shut over the doorway."},
+    {"frame": 179, "text": "The lanterns circle {player}."},
+    {"frame": 291, "text": "Three leave, one stays."}
+  ]},
+  {"stage": "D_MN08B", "room": 51, "camera": [-210, 40, -2790], "lines": [
+    {"frame": 4, "text": "At the end of a dark hall, a stone hand holds a ball of light."},
+    {"frame": 157, "text": "Black pillars rise. A red barrier closes."}
+  ]},
+  {"stage": "D_MN08B", "room": 51, "camera": [295, 85, -2790], "lines": [
+    {"frame": 9, "text": "A green ghost of Zant appears, arms wide."},
+    {"frame": 128, "text": "It lifts a red ball of light over its head."},
+    {"frame": 313, "text": "The ball bursts into black squares."},
+    {"frame": 393, "text": "Above, they join into a black gate with red rings."}
+  ]},
+  {"stage": "D_MN08B", "room": 51, "camera": [-92, 270, -1042], "lines": [
+    {"frame": 31, "text": "Black bats fly out of it."}
+  ]},
+  {"stage": "D_MN08C", "room": 52, "camera": [185, 100, -3330], "lines": [
+    {"frame": 51, "text": "A red barrier closes."},
+    {"frame": 149, "text": "Behind {player}, the green ghost of Zant appears."},
+    {"frame": 249, "text": "It lifts a red ball of light over its head."}
+  ]},
+  {"stage": "D_MN08C", "room": 52, "camera": [20, 130, -2630], "lines": [
+    {"frame": 0, "text": "{player} turns round."}
+  ]},
+  {"stage": "D_MN08C", "room": 52, "camera": [-130, -10, -600], "lines": [
+    {"frame": 60, "text": "The ball has burst. Above, a black gate opens."}
+  ]},
+  {"stage": "D_MN08C", "room": 52, "camera": [15, 285, -760], "lines": [
+    {"frame": 1, "text": "Black plants with jaws sprout up."}
+  ]},
+  {"stage": "D_MN09", "room": 15, "camera": [-7514, 2084, 7539], "lines": [
+    {"frame": 0, "text": "A portcullis rises in the tower."},
+    {"frame": 84, "text": "Two tall lizards with swords come out."}
+  ]},
+  {"stage": "D_MN09", "room": 15, "camera": [-8183, 4264, 7991], "lines": [
+    {"frame": 2, "text": "An archer leans from a window high above."}
+  ]},
+  {"stage": "D_MN09", "room": 15, "camera": [-8337, 4488, 8451], "lines": [
+    {"frame": 139, "text": "A burning arrow lands at {player}'s feet."}
+  ]},
+  {"stage": "D_MN09", "room": 15, "camera": [-5215, 2108, 5327], "lines": [
+    {"frame": 82, "text": "More archers aim from the tower."}
+  ]},
+  {"stage": "D_MN09", "room": 15, "camera": [-5232, 2201, 5295], "lines": [
+    {"frame": 53, "text": "A blast throws them from the tower."},
+    {"frame": 135, "text": "The lizards charge."},
+    {"frame": 181, "text": "An explosion hurls them away."},
+    {"frame": 260, "text": "A hawk circles over the towers."}
+  ]},
+  {"stage": "D_MN09", "room": 15, "camera": [-3963, 147, 8094], "lines": [
+    {"frame": 69, "text": "It lands on Rusl's arm. He wears a helmet."},
+    {"frame": 167, "text": "Auru kneels with a cannon on his shoulder."}
+  ]},
+  {"stage": "D_MN09", "room": 15, "camera": [-4676, 161, 8282], "lines": [
+    {"frame": 50, "text": "Ashei and Shad stand with them."}
+  ]},
+  {"stage": "D_MN09", "room": 15, "camera": [-4274, 272, 7969], "lines": [
+    {"frame": 16, "text": "Rusl waves up at {player}."}
+  ]},
+  {"stage": "D_MN09", "room": 15, "camera": [-5286, 2104, 5957], "lines": [
+    {"frame": 30, "text": "{player} nods."}
+  ]},
+  {"stage": "D_MN09", "room": 15, "camera": [-4852, 1171, 7072], "lines": [
+    {"frame": 19, "text": "The four run off across the garden."}
+  ]},
+  {"stage": "D_MN09", "room": 13, "camera": [-7575, 220, -5595], "lines": [
+    {"frame": 9, "text": "The horned rider slumps over his axe."}
+  ]},
+  {"stage": "D_MN09", "room": 13, "camera": [-7382, 185, -5360], "lines": [
+    {"frame": 62, "text": "He rides up on his armored boar."}
+  ]},
+  {"stage": "D_MN09", "room": 13, "camera": [-7625, 140, -5495], "lines": [
+    {"frame": 5, "text": "The horned rider stands on foot in the rain, an axe on his shoulder."},
+    {"after": 9907, "text": "He holds the axe ready, his eyes glowing red."}
+  ]},
+  {"stage": "F_SP121", "room": 13, "camera": [-93593, -5871, 42603], "lines": [
+    {"frame": 0, "text": "Fire burns at the end of the bridge."},
+    {"frame": 76, "text": "A masked archer fires a burning arrow."}
+  ]},
+  {"stage": "F_SP121", "room": 13, "camera": [-93539, -5857, 30480], "lines": [
+    {"frame": 5, "text": "Dark oil covers the stones."},
+    {"frame": 118, "text": "Flames spread across it."},
+    {"frame": 232, "text": "The archer shoots again."}
+  ]},
+  {"stage": "F_SP121", "room": 13, "camera": [-92609, -5139, 46210], "lines": [
+    {"frame": 3, "text": "Now the other end burns too."},
+    {"frame": 105, "text": "Fire all round."}
+  ]},
+  {"stage": "F_SP115", "room": 0, "camera": [-102392, -23393, 39031], "lines": [
+    {"frame": 3, "text": "A masked archer stands in the dry lake bed."}
+  ]},
+  {"stage": "F_SP115", "room": 0, "camera": [-102766, -23371, 38006], "lines": [
+    {"frame": 139, "text": "It picks a curved, glowing plant."},
+    {"frame": 214, "text": "It blows into it like a flute."},
+    {"frame": 678, "text": "A huge black flying beast swoops down."},
+    {"frame": 779, "text": "The archer leaps onto its back."},
+    {"frame": 848, "text": "Glowing plants still grow there."}
+  ]},
+  {"stage": "F_SP108", "room": 0, "camera": [-16140, 18, 518], "lines": [
+    {"frame": 0, "text": "Red-marked posts stand before a glowing way out."}
+  ]},
+  {"stage": "D_MN10", "room": 7, "camera": [-9167, 550, -658], "lines": [
+    {"frame": 19, "text": "A skeleton among the skulls lifts its head."},
+    {"frame": 204, "text": "It stands up, with a sword and a shield."}
+  ]},
+  {"stage": "D_MN01", "room": 10, "camera": [16258, 1860, 553], "lines": [
+    {"frame": 11, "text": "A small green creature sits on the floor."},
+    {"frame": 105, "text": "A big blob of clear jelly swallows it."}
+  ]},
+  {"stage": "D_MN11B", "room": 51, "camera": [130, 98, -963], "lines": [
+    {"frame": 6, "text": "{player} faces a barred gate."}
+  ]},
+  {"stage": "D_MN11B", "room": 51, "camera": [0, 84, -1344], "lines": [
+    {"frame": 0, "text": "A huge suit of armor stands right behind {player}."},
+    {"frame": 114, "text": "{player} spins round, sword drawn. It does not move."},
+    {"frame": 234, "text": "Far behind it, a second giant in armor gets up."},
+    {"frame": 359, "text": "It lifts its head. Under the helmet is only darkness."},
+    {"frame": 489, "text": "It rises, big and heavy, and faces {player}."}
+  ]},
+  {"stage": "D_MN10B", "room": 51, "camera": [-330, 50, 501], "lines": [
+    {"frame": 3, "text": "The robed ghost flies up under the roof."},
+    {"frame": 158, "text": "It breaks up into black smoke."},
+    {"frame": 238, "text": "The smoke fades."},
+    {"frame": 294, "text": "The dark mist lifts, and warm light fills the room."}
+  ]},
+  {"stage": "D_MN10B", "room": 51, "camera": [299, 299, 598], "lines": [
+    {"frame": 3, "text": "A giant sword stands in the floor, tied down with ropes."},
+    {"frame": 123, "text": "Red signs light up on the blade."},
+    {"frame": 216, "text": "The ropes blow away in a burst of fire."}
+  ]},
+  {"stage": "D_MN10B", "room": 51, "camera": [224, 200, 331], "lines": [
+    {"frame": 27, "text": "Black smoke gathers at the tip."},
+    {"frame": 98, "text": "The sword pulls itself out of the floor."},
+    {"frame": 189, "text": "It swings through the air. No one can be seen holding it."},
+    {"frame": 310, "text": "It strikes the floor. Sparks fly."}
+  ]},
+  {"stage": "D_MN10B", "room": 51, "camera": [-268, 51, 647], "lines": [
+    {"frame": 3, "text": "A tall ghost in a long robe holds the sword."},
+    {"frame": 94, "text": "It has horns and red eyes."}
+  ]},
+  {"stage": "F_SP121", "room": 0, "camera": [37592, 1256, -24152], "lines": [
+    {"frame": 59, "text": "A dark hole with red rings opens in the sky."},
+    {"frame": 195, "text": "Black cracks run over a long stone bridge."},
+    {"frame": 317, "text": "A piece of the bridge breaks up into black squares."},
+    {"frame": 488, "text": "The hole swallows them."},
+    {"frame": 594, "text": "Black beasts drop out."},
+    {"frame": 653, "text": "The hole breaks apart."}
+  ]},
+  {"stage": "F_SP108", "room": 0, "camera": [-16031, 200, 73], "lines": [
+    {"frame": 69, "text": "Black squares gather into a dark hole in the sky."}
+  ]},
+  {"stage": "F_SP108", "room": 0, "camera": [-16143, 5000, 1602], "lines": [
+    {"frame": 51, "text": "Shadow beasts drop out."},
+    {"frame": 122, "text": "The hole breaks apart."}
+  ]},
+  {"stage": "F_SP108", "room": 0, "camera": [-15595, 140, -335], "lines": [
+    {"frame": 37, "text": "A shadow beast lands in the grass."}
+  ]},
+  {"stage": "F_SP108", "room": 0, "camera": [-15451, 45, 526], "lines": [
+    {"frame": 42, "text": "More land. They have {player} surrounded."}
+  ]},
+  {"stage": "F_SP115", "room": 0, "camera": [-101110, -18270, 53223], "lines": [
+    {"frame": 109, "text": "Black squares form a dark hole in the sky."}
+  ]},
+  {"stage": "F_SP115", "room": 0, "camera": [-100212, -3470, 52785], "lines": [
+    {"frame": 47, "text": "Black beasts drop out of it."},
+    {"frame": 120, "text": "The hole breaks apart."}
+  ]},
+  {"stage": "F_SP125", "room": 4, "camera": [1900, 4592, -20500], "lines": [
+    {"frame": 109, "text": "Black squares form a dark hole in the sky."}
+  ]},
+  {"stage": "F_SP125", "room": 4, "camera": [1900, 11000, -19500], "lines": [
+    {"frame": 47, "text": "Black beasts drop out of it."},
+    {"frame": 160, "text": "The hole breaks apart."}
+  ]},
+  {"stage": "F_SP104", "room": 1, "camera": [-1543, 5230, -9318], "lines": [
+    {"frame": 47, "text": "A black beast drops out. The hole breaks apart."}
+  ]},
+  {"stage": "F_SP102", "room": 0, "camera": [36496, 1358, -17344], "lines": [
+    {"frame": 15, "text": "An archer on the wall aims a burning arrow."}
+  ]},
+  {"stage": "F_SP102", "room": 0, "camera": [35059, -128, -16992], "lines": [
+    {"frame": 17, "text": "The spiked fence behind {player} catches fire."}
+  ]},
+  {"stage": "F_SP102", "room": 0, "camera": [34800, 10, -16170], "lines": [
+    {"frame": 62, "text": "At the far end waits the horned rider, fire behind him."}
+  ]},
+  {"stage": "F_SP102", "room": 0, "camera": [35167, -202, -35403], "lines": [
+    {"frame": 56, "text": "His boar paws the ground."},
+    {"frame": 246, "text": "His boar rears and charges."}
+  ]},
+  {"stage": "F_SP118", "room": 1, "camera": [1984, 151, 158], "lines": [
+    {"frame": 2, "text": "Horned skulls on a timber gate."}
+  ]},
+  {"stage": "F_SP102", "room": 0, "camera": [-8844, 317, 512], "lines": [
+    {"frame": 39, "text": "{player}'s horse rears. A rider waits far off on a hill."}
+  ]},
+  {"stage": "F_SP102", "room": 0, "camera": [-8586, 447, 18], "lines": [
+    {"frame": 4, "text": "Boar riders close in, arrows burning."},
+    {"frame": 83, "text": "On a pole hangs Colin, tied up, head drooping."},
+    {"frame": 189, "text": "A huge horned rider on an armored boar blows a horn."}
+  ]},
+  {"stage": "F_SP102", "room": 0, "camera": [-12022, 82, 51], "lines": [
+    {"frame": 339, "text": "He is far ahead."}
+  ]},
+  {"stage": "F_SP121", "room": 13, "camera": [-93217, -5783, 44734], "lines": [
+    {"frame": 6, "text": "Something glittering falls."},
+    {"after": 344, "text": "Evening falls over the bridge."}
+  ]},
+  {"stage": "F_SP115", "room": 0, "camera": [-80617, -17000, 32076], "lines": [
+    {"frame": 90, "text": "A ball of red lightning flies over the lake."}
+  ]},
+  {"stage": "F_SP115", "room": 0, "camera": [-86073, -18100, 36170], "lines": [
+    {"frame": 42, "text": "It dives into the water."}
+  ]},
+  {"stage": "F_SP115", "room": 0, "camera": [-89144, -18551, 39753], "lines": [
+    {"frame": 180, "text": "A bright light grows under the water."},
+    {"frame": 550, "text": "Red lightning bursts out of the water."}
+  ]},
+  {"stage": "D_MN08", "room": 1, "camera": [-4150, 100, 1280], "lines": [
+    {"frame": 9, "text": "A red glowing sign closes the doorway."}
+  ]},
+  {"stage": "D_MN08B", "room": 51, "camera": [-25, 720, 2330], "lines": [
+    {"frame": 17, "text": "A huge stone hand guards a ball of blue light."}
+  ]},
+  {"stage": "D_MN08B", "room": 51, "camera": [300, 200, 420], "lines": [
+    {"frame": 4, "text": "The stone hand slides away over the floor."}
+  ]},
+  {"stage": "F_SP126", "room": 0, "camera": [2900, 300, 500], "lines": [
+    {"frame": 128, "text": "A wooden hut with red-lit windows."}
+  ]},
+  {"stage": "F_SP115", "room": 0, "camera": [-104077, -22701, 39928], "lines": [
+    {"frame": 0, "text": "The black flying beast hovers before {player}."}
+  ]},
+  {"stage": "F_SP115", "room": 0, "camera": [-103552, -23037, 40164], "lines": [
+    {"frame": 2, "text": "Midna flies onto its back."},
+    {"after": 6005, "text": "The beast takes off and flies out over the lake. {player} hangs from its claws."}
+  ]},
+  {"stage": "D_MN05", "room": 22, "camera": [-112, 2420, 13414], "lines": [
+    {"frame": 1, "text": "The cage breaks. The monkey is free."},
+    {"frame": 155, "text": "It climbs the vines past big spiders, and waves from a ledge."}
+  ]},
+  {"stage": "F_SP108", "room": 5, "camera": [-30653, 357, -17289], "lines": [
+    {"frame": 13, "text": "The monkey runs off. The lantern lies by a wooden gate."}
+  ]},
+  {"stage": "F_SP108", "room": 6, "camera": [-36509, 412, -21127], "lines": [
+    {"frame": 4, "text": "The monkey crouches, then gets up."}
+  ]},
+  {"stage": "F_SP108", "room": 6, "camera": [-37509, 805, -22416], "lines": [
+    {"frame": 15, "text": "The monkey with a red flower runs along the cliff."}
+  ]},
+  {"stage": "F_SP108", "room": 6, "camera": [-37817, 800, -21442], "lines": [
+    {"frame": 32, "text": "It runs into wooden puppets."}
+  ]},
+  {"stage": "F_SP108", "room": 6, "camera": [-36489, 399, -20932], "lines": [
+    {"frame": 21, "text": "They dance round it."}
+  ]},
+  {"stage": "F_SP108", "room": 5, "camera": [-22672, 311, -15080], "lines": [
+    {"frame": 124, "text": "A monkey snatches the lantern with a stick."}
+  ]},
+  {"stage": "F_SP108", "room": 5, "camera": [-23163, 474, -15653], "lines": [
+    {"frame": 64, "text": "It swings the lantern. The purple fog draws back."}
+  ]},
+  {"stage": "F_SP108", "room": 5, "camera": [-22277, 355, -15077], "lines": [
+    {"frame": 29, "text": "Midna rises up."}
+  ]},
+  {"stage": "D_MN05", "room": 2, "camera": [11710, 3936, 4253], "lines": [
+    {"frame": 1, "text": "{player} crosses, and the bridge falls down behind."}
+  ]},
+  {"stage": "D_MN05", "room": 0, "camera": [-531, 3295, 7381], "lines": [
+    {"frame": 19, "text": "Two monkeys run ahead, toward a round door on a high ledge."}
+  ]},
+  {"stage": "F_SP110", "room": 3, "camera": [1150, 150, 1900], "lines": [
+    {"frame": 199, "text": "Two Gorons on a platform. One raises a hand."},
+    {"frame": 558, "text": "A Goron rolls up and jumps down."}
+  ]}
+]}
