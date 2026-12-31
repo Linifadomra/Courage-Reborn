@@ -4166,14 +4166,27 @@ void dKyr_drawStar(Mtx drawMtx, u8** tex) {
         mDoLib_project(&moon_pos, &moon_proj);
 
         GXSetNumChans(1);
+#if PLATFORM_PC
+        GXSetChanCtrl(GX_COLOR0A0, GX_DISABLE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_CLAMP, GX_AF_NONE);
+#else
         GXSetChanCtrl(GX_COLOR0, GX_DISABLE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_CLAMP, GX_AF_NONE);
+#endif
         GXSetNumTexGens(0);
         GXSetNumTevStages(1);
+#if PLATFORM_PC
+        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+        GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_RASC);
+#else
         GXSetTevColor(GX_TEVREG0, color_reg0);
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
         GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_C0);
+#endif
         GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+#if PLATFORM_PC
+        GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_RASA);
+#else
         GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_A0);
+#endif
         GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
         GXSetZMode(GX_ENABLE, GX_LEQUAL, GX_DISABLE);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
@@ -4182,6 +4195,16 @@ void dKyr_drawStar(Mtx drawMtx, u8** tex) {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_CLR_RGBA, GX_F32, 0);
         GXClearVtxDesc();
         GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+#if PLATFORM_PC
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+        GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+
+        static struct {
+            f32 v[9];
+            GXColor color;
+        } star_tris[2 * 2048];
+        int star_tri_count = 0;
+#endif
 
         Mtx rotMtx;
         MTXRotRad(rotMtx, 'Z', DEG_TO_RAD(rot));
@@ -4291,7 +4314,9 @@ void dKyr_drawStar(Mtx drawMtx, u8** tex) {
                 color_reg0.a = 70.0f + ((i & 63) * 2);
             }
 
+#if !PLATFORM_PC
             GXSetTevColor(GX_TEVREG0, color_reg0);
+#endif
 
             cXyz sp68;
             cXyz sp5C;
@@ -4328,6 +4353,37 @@ void dKyr_drawStar(Mtx drawMtx, u8** tex) {
             }
 
             // if a star is too close to the moon then avoid drawing
+#if PLATFORM_PC
+            if (moon_dist_to_star > moon_threshold) {
+                for (int mirror = 0; mirror < (draw_mirrored ? 2 : 1); mirror++) {
+                    if (star_tri_count >= ARRAY_SIZE(star_tris)) {
+                        break;
+                    }
+
+                    cXyz tri_center(spBC.x + star_pos.x, spBC.y + (mirror ? -star_pos.y : star_pos.y), spBC.z + star_pos.z);
+                    for (int k = 0; k < 3; k++) {
+                        star_tris[star_tri_count].v[k * 3 + 0] = tri_center.x + (var_f31 * (pos[k].x - spBC.x));
+                        star_tris[star_tri_count].v[k * 3 + 1] = tri_center.y + (var_f31 * (pos[k].y - spBC.y));
+                        star_tris[star_tri_count].v[k * 3 + 2] = tri_center.z + (var_f31 * (pos[k].z - spBC.z));
+                    }
+                    star_tris[star_tri_count].color = color_reg0;
+                    star_tri_count++;
+                }
+            }
+        }
+
+        if (star_tri_count > 0) {
+            GXBegin(GX_TRIANGLES, GX_VTXFMT0, star_tri_count * 3);
+            for (int t = 0; t < star_tri_count; t++) {
+                for (int k = 0; k < 3; k++) {
+                    GXPosition3f32(star_tris[t].v[k * 3 + 0], star_tris[t].v[k * 3 + 1], star_tris[t].v[k * 3 + 2]);
+                    GXColor4u8(star_tris[t].color.r, star_tris[t].color.g, star_tris[t].color.b, star_tris[t].color.a);
+                }
+            }
+            GXEnd();
+        }
+
+#else
             if (moon_dist_to_star > moon_threshold) {
                 GXBegin(GX_TRIANGLES, GX_VTXFMT0, 3);
                 GXPosition3f32(sp68.x + (var_f31 * (pos[0].x - spBC.x)), sp68.y + (var_f31 * (pos[0].y - spBC.y)), sp68.z + (var_f31 * (pos[0].z - spBC.z)));
@@ -4349,6 +4405,7 @@ void dKyr_drawStar(Mtx drawMtx, u8** tex) {
             }
         }
 
+#endif
         J3DShape::resetVcdVatCache();
     }
 }

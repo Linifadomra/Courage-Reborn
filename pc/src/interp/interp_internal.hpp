@@ -174,6 +174,74 @@ bool advance(Tracked<N>& rEntry, const float* pData, uint32_t tick) {
     return rEntry.hasPrev && std::memcmp(rEntry.cur, pData, sizeof(rEntry.cur)) == 0;
 }
 
+template <class V>
+class FlatPtrMap {
+public:
+    V& operator[](const void* pKey) {
+        if (mSlots.empty() || (mCount + 1) * 2 > mSlots.size()) {
+            grow();
+        }
+        const size_t mask = mSlots.size() - 1;
+        size_t i = slotFor(pKey) & mask;
+        while (mSlots[i].pKey != nullptr) {
+            if (mSlots[i].pKey == pKey) {
+                return mSlots[i].value;
+            }
+            i = (i + 1) & mask;
+        }
+        mSlots[i].pKey = pKey;
+        mSlots[i].value = V{};
+        ++mCount;
+        return mSlots[i].value;
+    }
+
+    template <class Pred>
+    void eraseIf(Pred shouldErase) {
+        std::vector<Slot> old;
+        old.swap(mSlots);
+        mSlots.assign(old.size(), Slot{});
+        mCount = 0;
+        for (Slot& rSlot : old) {
+            if (rSlot.pKey != nullptr && !shouldErase(rSlot.value)) {
+                (*this)[rSlot.pKey] = rSlot.value;
+            }
+        }
+    }
+
+    void clear() {
+        mSlots.assign(mSlots.size(), Slot{});
+        mCount = 0;
+    }
+
+private:
+    struct Slot {
+        const void* pKey = nullptr;
+        V value{};
+    };
+
+    static size_t slotFor(const void* pKey) {
+        uint64_t v = reinterpret_cast<uintptr_t>(pKey);
+        v ^= v >> 17;
+        v *= 0x9E3779B97F4A7C15ull;
+        return static_cast<size_t>(v >> 32);
+    }
+
+    void grow() {
+        std::vector<Slot> old;
+        old.swap(mSlots);
+        mSlots.assign(old.empty() ? 4096 : old.size() * 2, Slot{});
+        mCount = 0;
+        for (Slot& rSlot : old) {
+            if (rSlot.pKey != nullptr) {
+                (*this)[rSlot.pKey] = rSlot.value;
+            }
+        }
+    }
+
+    std::vector<Slot> mSlots;
+    size_t mCount = 0;
+};
+
 template <class Map>
 void pruneStale(Map& rMap, uint32_t tick) {
     for (auto it = rMap.begin(); it != rMap.end();) {
@@ -183,6 +251,11 @@ void pruneStale(Map& rMap, uint32_t tick) {
             ++it;
         }
     }
+}
+
+template <class V>
+void pruneStale(FlatPtrMap<V>& rMap, uint32_t tick) {
+    rMap.eraseIf([tick](const V& rValue) { return rValue.tick + 2 < tick; });
 }
 
 constexpr float kShadowMatchDist = 150.0f;
@@ -361,10 +434,10 @@ struct DrawStateStore {
 };
 
 struct EffectState {
-    std::unordered_map<const void*, ParticleTrack> particles;
-    std::unordered_map<const void*, Tracked<3>> emitters;
+    FlatPtrMap<ParticleTrack> particles;
+    FlatPtrMap<Tracked<3>> emitters;
     std::unordered_map<const void*, Tracked<3>> shadowLights;
-    std::unordered_map<const void*, Tracked<12>> emitterRots;
+    FlatPtrMap<Tracked<12>> emitterRots;
     std::vector<std::pair<JPABaseEmitter*, std::array<float, 12>>> shiftedRots;
     std::deque<std::vector<unsigned char>> scratch;
     std::vector<std::pair<JPABaseParticle*, JGeometry::TVec3<f32>>> shifted;
