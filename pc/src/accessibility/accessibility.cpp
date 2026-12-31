@@ -20,7 +20,9 @@ void tick() {
     nearby::tick();
     aiming::tick();
     descriptions::tick();
+#ifdef CR_VOICE
     placelist::tick();
+#endif
 }
 
 void shutdown() {

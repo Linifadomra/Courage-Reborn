@@ -104,7 +104,7 @@ void applyChannels(float) {
     cr::audio::applyChannels();
 }
 
-void applySpeech(float on) {
+[[maybe_unused]] void applySpeech(float on) {
     if (on == 0.0f) {
         cr::accessibility::voice::stop();
     }
@@ -657,11 +657,13 @@ const std::vector<MenuItem>& rootItems() {
             }},
         }},
         MenuCategory{"Accessibility", "Ways to play that suit you", {
+#ifdef CR_VOICE
             MenuOption{{
                 .label = "Narration",
                 .description = "Read menus and text boxes aloud with your screen reader or system voice",
                 .boolPtr = &Config::accessibility.narration.value,
                 .onChange = applySpeech}},
+#endif
             MenuOption{{
                 .label = "Nearby Sounds",
                 .description = "Play a sound from the direction of people, enemies, chests, doors, exits, ladders and more near you",
@@ -670,6 +672,7 @@ const std::vector<MenuItem>& rootItems() {
                 .label = "Aiming Sounds",
                 .description = "Play a sound that leads your aim to the nearest target, and another when a shot would hit",
                 .boolPtr = &Config::accessibility.aiming.value}},
+#ifdef CR_VOICE
             MenuOption{{
                 .label = "Cutscene Descriptions",
                 .description = "Describe what happens in cutscenes aloud with your screen reader or system voice",
@@ -677,8 +680,9 @@ const std::vector<MenuItem>& rootItems() {
                 .onChange = applySpeech}},
             MenuOption{{
                 .label = "Place List",
-                .description = "Press the left shoulder button, L3 on Switch or N to choose a place near you and follow a sound to it",
+                .description = "Press the left shoulder button or N to choose a place near you and follow a sound to it",
                 .boolPtr = &Config::accessibility.place_list.value}},
+#endif
         }},
         MenuOption{{
             .label = "Back To Title",
