@@ -7,6 +7,8 @@
 #include <vector>
 
 namespace cr::mod::saveSlots {
+    inline constexpr std::string_view kEngineKeyPrefix = "courage.";
+
 #if PC_MOD
 
     void refreshMods();

@@ -17,6 +17,7 @@
 #include <cstring>
 
 #if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/custom_items.hpp"
 #include "cr/mod/save_slots.hpp"
 #endif
 
@@ -412,6 +413,12 @@ void dSv_player_item_c::setLineUpItem() {
             slot_idx++;
         }
     }
+
+#if PLATFORM_PC && PC_MOD
+    if (mItems[SLOT_7] == cr::mod::api::kCustomItemNo) {
+        mItemSlots[slot_idx] = SLOT_7;
+    }
+#endif
 }
 
 u8 dSv_player_item_c::getLineUpItem(int i_slotNo) const {
@@ -1810,6 +1817,9 @@ int dSv_info_c::memory_to_card(char* card_ptr, int dataNum) {
     savedata->getPlayer().getPlayerStatusB().setDateIpl(OSGetTime());
 
     memcpy(card_ptr, savedata, sizeof(dSv_save_c));
+#if PLATFORM_PC && PC_MOD
+    cr::mod::api::removeCustomItem(*(dSv_save_c*)card_ptr);
+#endif
     card_ptr += 0x958;
     OS_REPORT("(dSv_player_c) size %d\n", sizeof(dSv_player_c));
     OS_REPORT("(dSv_memory_c) size %d(%d)\n", sizeof(dSv_memory_c));
@@ -1888,6 +1898,7 @@ int dSv_info_c::card_to_memory(char* i_cardPtr, int i_dataNum) {
     OS_REPORT("########### save stage ====> %s\n", dMeter2Info_getSaveStageName());
 #if PLATFORM_PC && PC_MOD
     cr::mod::saveSlots::slotLoaded(i_dataNum);
+    cr::mod::api::restoreCustomItem();
 #endif
     if (i_cardPtr - var_r30 > (QUEST_LOG_SIZE - 8)) {
         printf("LOAD size over(%d/%d)\n", (QUEST_LOG_SIZE - 8), (int)(i_cardPtr - var_r30));

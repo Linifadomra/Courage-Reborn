@@ -13,6 +13,8 @@ namespace cr::mod::api {
 
     int openCourageItems(lua_State *L);
 
+    bool isGameItemId(std::string_view id);
+
     ItemPress takeItemPress();
 
     void tapItemButton(int button);

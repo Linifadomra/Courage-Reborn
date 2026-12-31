@@ -37,6 +37,8 @@ namespace cr::mod::api {
 
     char *dialogChoiceText(u32 messageId);
 
+    std::string toMessageBytes(std::string_view text);
+
     std::vector<std::string> checkDialogLines(lua_State *L, int index, const char *what);
 
     DialogChoices checkDialogChoices(lua_State *L, int specIndex, const char *what);

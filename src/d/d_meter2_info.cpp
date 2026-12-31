@@ -20,6 +20,7 @@
 #endif
 
 #if PC_MOD
+#include "cr/mod/api/custom_items.hpp"
 #include "cr/mod/bmg.hpp"
 #endif
 
@@ -842,6 +843,11 @@ int dMeter2Info_c::readItemTexture(u8 i_itemNo, void* i_texBuf1, J2DPicture* i_p
             JUT_ASSERT(1222, size != 0);
         } else {
             u32 size;
+#if PLATFORM_PC && PC_MOD
+            if (i_itemNo == cr::mod::api::kCustomItemNo) {
+                size = cr::mod::api::copyCustomItemIcon(i_texBuf1, 0xC00);
+            } else
+#endif
             if (param_9 >= 0) {
                 size = JKRReadIdxResource(i_texBuf1, 0xC00, param_9, dComIfGp_getItemIconArchive());
             } else {

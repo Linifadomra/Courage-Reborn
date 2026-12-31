@@ -10,6 +10,7 @@
 #include "cr/interp/interp.hpp"
 #if PC_MOD
 #include "cr/mod/api/combat.hpp"
+#include "cr/mod/api/custom_items.hpp"
 #include "cr/mod/api/dialog.hpp"
 #include "cr/mod/api/enemies.hpp"
 #include "cr/mod/api/hands.hpp"
@@ -14656,9 +14657,23 @@ enum daAlink_ItemProc {
     /* 13 */ ITEM_PROC_BOTTLE_SWING,
     /* 14 */ ITEM_PROC_NOT_USE_ITEM,
     /* 15 */ ITEM_PROC_GRASS_WHISTLE,
+#if PLATFORM_PC && PC_MOD
+    ITEM_PROC_MOD,
+#endif
 };
 
 int daAlink_c::changeItemTriggerKeepProc(u8 i_selItemIdx, int i_procType) {
+#if PLATFORM_PC && PC_MOD
+    if (i_procType == ITEM_PROC_MOD) {
+        mItemTrigger &= ~(1 << i_selItemIdx);
+        if (cr::mod::api::customItemEmptiesHands() && mEquipItem != dItemNo_NONE_e && mEquipItem != 0x10B) {
+            allUnequip(FALSE);
+        }
+        cr::mod::api::useCustomItem(i_selItemIdx);
+        return 1;
+    }
+#endif
+
     u32 sel_item = dComIfGp_getSelectItem(i_selItemIdx);
     mSelectItemId = i_selItemIdx;
 
@@ -14729,6 +14744,15 @@ int daAlink_c::changeItemTriggerKeepProc(u8 i_selItemIdx, int i_procType) {
  * `changeItemTriggerKeepProc`
  */
 int daAlink_c::checkNewItemChange(u8 i_selItemIdx) {
+#if PLATFORM_PC && PC_MOD
+    if (cr::mod::api::customItemOnButton(i_selItemIdx)) {
+        if (checkSpinnerRide() || checkBoardRide() || checkCloudSea() || checkModeFlg(0x40000)) {
+            return ITEM_PROC_NONE;
+        }
+        return cr::mod::api::canUseCustomItem(i_selItemIdx) ? ITEM_PROC_MOD : ITEM_PROC_NONE;
+    }
+#endif
+
     u16 sel_item = dComIfGp_getSelectItem(i_selItemIdx);
 
     if (checkSpinnerRide()

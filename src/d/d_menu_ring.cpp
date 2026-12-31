@@ -35,6 +35,10 @@
 #include "cr/interp/interp.hpp"
 #endif
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/custom_items.hpp"
+#endif
+
 typedef void (dMenu_Ring_c::*initFunc)();
 static initFunc stick_init[] = {
     /* STATUS_WAIT          */ &dMenu_Ring_c::stick_wait_init,
@@ -1224,6 +1228,10 @@ void dMenu_Ring_c::setNameString(u32 i_stringID) {
         for (int i = 0; i < 4; i++) {
             if (i_stringID == 0) {
                 strcpy(textBox[i]->getStringPtr(), "");
+#if PLATFORM_PC && PC_MOD
+            } else if (cr::mod::api::writeCustomItemName(i_stringID, textBox[i])) {
+                continue;
+#endif
             } else {
                 mpString->getString(i_stringID, textBox[i], NULL, NULL, NULL, 0);
             }

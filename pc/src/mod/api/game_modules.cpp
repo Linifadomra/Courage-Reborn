@@ -11,6 +11,7 @@
 #include "cr/mod/api/darknut.hpp"
 #include "cr/mod/api/pace.hpp"
 #include "cr/mod/api/tracks.hpp"
+#include "cr/mod/api/custom_items.hpp"
 #include "cr/mod/api/cutscenes.hpp"
 #include "cr/mod/api/dialog.hpp"
 #include "cr/mod/api/enemies.hpp"
@@ -141,6 +142,7 @@ namespace cr::mod {
         ModuleRegistry::instance().registerModule(&api::GrassManager::instance());
         ModuleRegistry::instance().registerModule(&api::NpcManager::instance());
         ModuleRegistry::instance().registerModule(&api::HandManager::instance());
+        ModuleRegistry::instance().registerModule(&api::CustomItemManager::instance());
 
         addReleaseHandler([](std::string_view modId) {
             ModuleRegistry::instance().notifyModUnload(modId);

@@ -156,19 +156,25 @@ namespace cr::mod::saveSlots {
             return std::any_of(mods.begin(), mods.end(), [id](const LoadedMod &mod) { return mod.id == id; });
         }
 
+        bool needsMod(const ModValues &values) {
+            return std::any_of(values.begin(), values.end(),
+                               [](const auto &entry) { return !entry.first.starts_with(kEngineKeyPrefix); });
+        }
+
         Json manifestJson() {
             const std::vector<LoadedMod> loaded = loadedMods();
             Json mods = Json::array();
             for (const LoadedMod &mod: loaded) {
+                const auto values = slotData().find(mod.id);
                 mods.push_back({
                     {"id", mod.id},
                     {"name", mod.name},
                     {"version", mod.version},
-                    {"required", mod.declaresProfile || slotData().contains(mod.id)},
+                    {"required", mod.declaresProfile || (values != slotData().end() && needsMod(values->second))},
                 });
             }
             for (const auto &[modId, values]: slotData()) {
-                if (!isLoaded(loaded, modId))
+                if (!isLoaded(loaded, modId) && needsMod(values))
                     mods.push_back({{"id", modId}, {"name", modId}, {"version", ""}, {"required", true}});
             }
             return mods;

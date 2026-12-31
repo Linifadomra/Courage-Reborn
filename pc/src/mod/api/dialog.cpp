@@ -225,36 +225,6 @@ namespace cr::mod::api {
             }
         }
 
-        std::string toMessageBytes(std::string_view text) {
-            std::string out;
-            out.reserve(text.size());
-            for (std::size_t i = 0; i < text.size();) {
-                const auto lead = static_cast<unsigned char>(text[i]);
-                if (lead == kControlCode) {
-                    const std::size_t length = controlLength(text, i);
-                    out.append(text.substr(i, length));
-                    i += length;
-                    continue;
-                }
-                const std::size_t length = sequenceLength(lead);
-                bool valid = length != 0 && i + length <= text.size();
-                u32 codePoint = valid ? lead & (0xFF >> (length + 1)) : 0;
-                for (std::size_t k = 1; valid && k < length; ++k) {
-                    const auto next = static_cast<unsigned char>(text[i + k]);
-                    valid = (next & 0xC0) == 0x80;
-                    codePoint = (codePoint << 6) | (next & 0x3F);
-                }
-                if (!valid) {
-                    out.push_back(text[i]);
-                    ++i;
-                    continue;
-                }
-                appendCodePoint(out, codePoint);
-                i += length;
-            }
-            return out;
-        }
-
         std::string wrapLine(std::string_view text) {
             std::string out;
             out.reserve(text.size());
@@ -631,6 +601,36 @@ namespace cr::mod::api {
             lua_pushinteger(L, handle);
             return 1;
         }
+    }
+
+    std::string toMessageBytes(std::string_view text) {
+        std::string out;
+        out.reserve(text.size());
+        for (std::size_t i = 0; i < text.size();) {
+            const auto lead = static_cast<unsigned char>(text[i]);
+            if (lead == kControlCode) {
+                const std::size_t length = controlLength(text, i);
+                out.append(text.substr(i, length));
+                i += length;
+                continue;
+            }
+            const std::size_t length = sequenceLength(lead);
+            bool valid = length != 0 && i + length <= text.size();
+            u32 codePoint = valid ? lead & (0xFF >> (length + 1)) : 0;
+            for (std::size_t k = 1; valid && k < length; ++k) {
+                const auto next = static_cast<unsigned char>(text[i + k]);
+                valid = (next & 0xC0) == 0x80;
+                codePoint = (codePoint << 6) | (next & 0x3F);
+            }
+            if (!valid) {
+                out.push_back(text[i]);
+                ++i;
+                continue;
+            }
+            appendCodePoint(out, codePoint);
+            i += length;
+        }
+        return out;
     }
 
     std::vector<std::string> checkDialogLines(lua_State *L, int index, const char *what) {

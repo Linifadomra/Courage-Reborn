@@ -1,5 +1,6 @@
 #include "cr/mod/api/items.hpp"
 
+#include "cr/mod/api/custom_items.hpp"
 #include "cr/mod/context.hpp"
 #include "cr/mod/game_api.hpp"
 #include "cr/mod/lua_util.hpp"
@@ -13,6 +14,7 @@
 #include <lua.h>
 #include <lualib.h>
 
+#include <algorithm>
 #include <cstring>
 #include <iterator>
 #include <map>
@@ -133,6 +135,8 @@ namespace cr::mod::api {
         }
 
         std::optional<int> findSlot(std::string_view id) {
+            if (!id.empty() && id == customItemId())
+                return SLOT_7;
             for (int slot = 0; slot < kSlotCount; slot++) {
                 if (id == kSlots[slot].id)
                     return slot;
@@ -163,6 +167,8 @@ namespace cr::mod::api {
         }
 
         const char *nameOf(int slot, u8 item) {
+            if (item == kCustomItemNo)
+                return customItemName();
             for (const ItemName &entry: kItemNames) {
                 if (entry.item == item)
                     return entry.name;
@@ -201,8 +207,10 @@ namespace cr::mod::api {
         }
 
         void pushItem(lua_State *L, int slot, u8 item) {
+            const bool custom = item == kCustomItemNo;
+            const std::string_view id = custom ? customItemId() : kSlots[slot].id;
             lua_createtable(L, 0, 8);
-            lua_pushstring(L, kSlots[slot].id);
+            lua_pushlstring(L, id.data(), id.size());
             lua_setfield(L, -2, "id");
             lua_pushinteger(L, item);
             lua_setfield(L, -2, "item");
@@ -210,8 +218,10 @@ namespace cr::mod::api {
             lua_setfield(L, -2, "slot");
             lua_pushstring(L, nameOf(slot, item));
             lua_setfield(L, -2, "name");
-            lua_pushfstring(L, "game/items/%d.png", static_cast<int>(item));
-            lua_setfield(L, -2, "icon");
+            if (!custom) {
+                lua_pushfstring(L, "game/items/%d.png", static_cast<int>(item));
+                lua_setfield(L, -2, "icon");
+            }
             if (const std::optional<Ammo> ammo = ammoOf(slot, item)) {
                 lua_pushinteger(L, ammo->count);
                 lua_setfield(L, -2, "count");
@@ -352,6 +362,10 @@ namespace cr::mod::api {
         }
     }
 
+    bool isGameItemId(std::string_view id) {
+        return std::any_of(std::begin(kSlots), std::end(kSlots), [&](const SlotInfo &slot) { return id == slot.id; });
+    }
+
     ItemPress takeItemPress() {
         const std::uint8_t held = heldBits();
         const ItemPress press = {
@@ -373,12 +387,16 @@ namespace cr::mod::api {
     }
 
     int openCourageItems(lua_State *L) {
-        lua_createtable(L, 0, 5);
+        lua_createtable(L, 0, 9);
         lua::setFunction(L, "owned", itemsOwned);
         lua::setFunction(L, "count", itemsCount);
         lua::setFunction(L, "equip", itemsEquip);
         lua::setFunction(L, "use", itemsUse);
         lua::setFunction(L, "hold", itemsHold);
+        lua::setFunction(L, "register", itemsRegister);
+        lua::setFunction(L, "give", itemsGive);
+        lua::setFunction(L, "take", itemsTake);
+        lua::setFunction(L, "has", itemsHas);
         lua_setreadonly(L, -1, true);
         return 1;
     }
