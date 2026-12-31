@@ -1,10 +1,11 @@
 #include "dialogue.hpp"
 
+#include "cr/accessibility/voice.hpp"
+#include "cr/core/config/config.hpp"
 #include "d/d_msg_class.h"
 #include "d/d_msg_object.h"
 
 #include "../message_reader.hpp"
-#include "../voice.hpp"
 
 #include <optional>
 
@@ -12,7 +13,6 @@ namespace cr::accessibility::narration::dialogue {
 namespace {
 
 constexpr u16 kOpening = 2;
-constexpr u16 kPageDone = 5;
 constexpr u16 kWriting = 6;
 constexpr u16 kChoosing2 = 8;
 constexpr u16 kChoosing3 = 9;
@@ -58,21 +58,18 @@ void sayChoice(u8 position) {
 }  // namespace
 
 void tick() {
-    dMsgObject_c* object = dMsgObject_getMsgObjectClass();
+    dMsgObject_c* object =
+        Config::accessibility.narration.value ? dMsgObject_getMsgObjectClass() : nullptr;
     if (!object) {
-        reset();
+        s_state = {};
         return;
     }
     const u16 status = object->getStatusLocal();
     const char* text = object->mpSeqProc->mpText;
     const bool isStarting = isShowing(status) && !isShowing(s_state.status);
     const bool isNew = (isShowing(status) || isChoosing(status)) && text != s_state.text;
-    if (isNew || (isStarting && s_state.status != kPageDone)) {
-        s_state.message = readMessage(*object);
-        s_state.text = text;
-    }
     if (isNew || isStarting) {
-        s_state.option.reset();
+        s_state = {.text = text, .message = readMessage(*object)};
         const std::vector<std::string>& pages = s_state.message.pages;
         if (const size_t page = object->mpRefer->field_0x5d2; page < pages.size()) {
             voice::say(pages[page], voice::Mode::Interrupt);
@@ -81,10 +78,6 @@ void tick() {
         sayChoice(object->mpRefer->getSelectPos());
     }
     s_state.status = status;
-}
-
-void reset() {
-    s_state = {};
 }
 
 }  // namespace cr::accessibility::narration::dialogue

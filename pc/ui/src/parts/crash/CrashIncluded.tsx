@@ -20,7 +20,7 @@ export function CrashIncluded({ layout, note, checks, hasDump, focus, onFocus }:
 
   return (
     <box className="crashIncluded" style={{ width: column.width, marginTop: Math.round(sectionGap / 2) }}>
-      <text className="crashIncludedNote" aria-live="polite" style={{ fontSize: noteFont, width: column.width, lineHeight }}>
+      <text className="crashIncludedNote" style={{ fontSize: noteFont, width: column.width, lineHeight }}>
         {note}
       </text>
       {checks.length > 0 && (
@@ -42,7 +42,7 @@ export function CrashIncluded({ layout, note, checks, hasDump, focus, onFocus }:
         </box>
       )}
       {hasDump && (
-        <text className="crashIncludedNote" aria-live="polite" style={{ fontSize: noteFont, width: column.width, lineHeight }}>
+        <text className="crashIncludedNote" style={{ fontSize: noteFont, width: column.width, lineHeight }}>
           {dumpNote}
         </text>
       )}

@@ -7,7 +7,7 @@
 #include "f_op/f_op_camera_mng.h"
 #include "f_op/f_op_overlap_mng.h"
 
-#include "../voice.hpp"
+#include "cr/accessibility/voice.hpp"
 #include "cr/core/config/config.hpp"
 #include "cr/core/frames/vdt.hpp"
 #include "things.hpp"

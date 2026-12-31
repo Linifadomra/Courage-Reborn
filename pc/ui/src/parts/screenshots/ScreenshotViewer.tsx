@@ -44,8 +44,8 @@ export function ScreenshotViewer({ layout, screenshot, position, total, onClose,
           onDelete={onDelete}
         />
       ) : (
-        <box className="screenshotViewerCaption" style={{ left: viewerCaption.left, top: viewerCaption.top, width: viewerCaption.width, height: viewerCaption.height }}>
-          <text className="screenshotViewerText" aria-live="polite" style={{ fontSize: captionFont }}>
+        <box className="screenshotViewerCaption" aria-live="polite" style={{ left: viewerCaption.left, top: viewerCaption.top, width: viewerCaption.width, height: viewerCaption.height }}>
+          <text className="screenshotViewerText" style={{ fontSize: captionFont }}>
             {screenshotCaption(screenshot, position, total)}
           </text>
           <box
@@ -57,7 +57,7 @@ export function ScreenshotViewer({ layout, screenshot, position, total, onClose,
             }}
           >
             <PictureIcon size={markerSize} color={toggleColor} off={!screenshot.inMenu} />
-            <text className="screenshotViewerText" aria-live="polite" style={{ fontSize: captionFont, color: toggleColor, marginLeft: Math.round(markerSize * 0.3) }}>
+            <text className="screenshotViewerText" style={{ fontSize: captionFont, color: toggleColor, marginLeft: Math.round(markerSize * 0.3) }}>
               {screenshot.inMenu ? "In Menu Background" : "Not in Menu Background"}
             </text>
           </box>

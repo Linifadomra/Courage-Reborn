@@ -8,5 +8,5 @@ export function readScreen(): TScreenText {
   const focus = selected.filter((element) => !element.parentElement?.closest('[aria-selected="true"]')).at(-1) ?? null;
   const spoken = visible.filter((element) => element === focus || element.getAttribute("aria-live") !== null);
 
-  return { focus, parts: new Map(spoken.map((element) => [element, elementText(element)])) };
+  return { focus, parts: new Map(spoken.map((element) => [element, elementText(element, element !== focus)])) };
 }

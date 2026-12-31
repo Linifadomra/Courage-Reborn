@@ -57,7 +57,6 @@ export function NameField({ box, labelFont, font, label, maxLength, problem, val
         ref={inputRef}
         className={focusOnSelect ? "nameFieldInput" : "nameFieldInput nameFieldInputPassive"}
         value={value}
-        aria-label={value}
         caretPos={value.length}
         focused={editing}
         style={{ fontSize: font, color: "#fbf3dc", width: "100%", flexGrow: 1 }}

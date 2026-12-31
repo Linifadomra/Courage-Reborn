@@ -36,7 +36,6 @@ export function BrowseField({ box, font, value, placeholder, selected, editing, 
     <box
       className={className}
       aria-selected={selected || focused}
-      aria-label={value || placeholder}
       style={{ ...box, paddingLeft: px(18), paddingRight: px(18), borderRadius: px(12) }}
       onPointerEnter={onHover}
       onClick={() => setFocus(inputRef.current)}

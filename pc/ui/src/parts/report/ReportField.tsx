@@ -35,7 +35,7 @@ export function ReportField({ name, width, height, font, placeholder, text, sele
   const fieldClass = typing ? "reportField reportFieldTyping" : selected ? "reportField reportFieldOn" : "reportField";
 
   return (
-    <box className={fieldClass} aria-selected={selected} aria-label={text.texts[name] || placeholder} style={{ width, height, borderRadius: px(6) }} onPointerEnter={onHover}>
+    <box className={fieldClass} aria-selected={selected} style={{ width, height, borderRadius: px(6) }} onPointerEnter={onHover}>
       <textinput
         ref={inputRef}
         className="reportFieldInput"

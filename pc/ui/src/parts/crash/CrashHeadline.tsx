@@ -23,10 +23,10 @@ export function CrashHeadline({ layout, phase, progress, question, note }: ICras
   return (
     <box className="crashHeadline" style={{ width: column.width }}>
       <ReportCrest size={crestSize} broken={phase !== EReportPhase.Sent} />
-      <text className="crashHeadlineTitle" aria-live="polite" style={{ fontSize: titleFont, marginTop: titleGap }}>
+      <text className="crashHeadlineTitle" style={{ fontSize: titleFont, marginTop: titleGap }}>
         {crashTitles[phase]}
       </text>
-      <text className="crashHeadlineQuestion" aria-live="polite" style={{ fontSize: questionFont, width: column.width, marginTop: Math.round(titleGap / 2) }}>
+      <text className="crashHeadlineQuestion" style={{ fontSize: questionFont, width: column.width, marginTop: Math.round(titleGap / 2) }}>
         {question}
       </text>
       {phase === EReportPhase.Sending ? (
@@ -36,7 +36,6 @@ export function CrashHeadline({ layout, phase, progress, question, note }: ICras
       ) : (
         <text
           className="crashHeadlineNote"
-          aria-live="polite"
           style={{ fontSize: summaryFont, width: column.width, lineHeight: `${Math.round(summaryFont * 1.45)}px`, marginTop: Math.round(titleGap / 2) }}
         >
           {note}

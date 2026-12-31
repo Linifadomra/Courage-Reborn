@@ -1,6 +1,6 @@
 #include "cr/core/settings/catalog.hpp"
 
-#include "cr/accessibility/narration.hpp"
+#include "cr/accessibility/voice.hpp"
 #include "cr/audio/volume.hpp"
 #include "cr/core/config/config.hpp"
 #include "cr/core/frames/vdt.hpp"
@@ -106,7 +106,7 @@ void applyChannels(float) {
 
 void applyNarration(float on) {
     if (on == 0.0f) {
-        cr::accessibility::narration::stop();
+        cr::accessibility::voice::stop();
     }
 }
 

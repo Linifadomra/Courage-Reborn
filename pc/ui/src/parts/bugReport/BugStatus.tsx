@@ -24,9 +24,9 @@ export function BugStatus({ layout, state, buttons, focus, onFocus }: IBugStatus
   const note = failed ? joinFacts([state.error, keptNote]) : joinFacts([state.reportId]);
 
   return (
-    <box className="bugStatus" style={status}>
+    <box className="bugStatus" aria-live="polite" style={status}>
       <ReportCrest size={crestSize} broken={failed} />
-      <text className="bugStatusTitle" aria-live="polite" style={{ fontSize: Math.round(font * 1.6), marginTop: px(28) }}>
+      <text className="bugStatusTitle" style={{ fontSize: Math.round(font * 1.6), marginTop: px(28) }}>
         {bugStatusTitles[state.phase]}
       </text>
       {state.phase === EReportPhase.Sending ? (
@@ -34,7 +34,7 @@ export function BugStatus({ layout, state, buttons, focus, onFocus }: IBugStatus
           <ReportProgress width={px(440)} progress={state.progress} />
         </box>
       ) : (
-        <text className="bugStatusNote" aria-live="polite" style={{ fontSize: font, width: Math.min(status.width, px(860)), lineHeight: `${Math.round(font * 1.45)}px`, marginTop: px(12) }}>
+        <text className="bugStatusNote" style={{ fontSize: font, width: Math.min(status.width, px(860)), lineHeight: `${Math.round(font * 1.45)}px`, marginTop: px(12) }}>
           {note}
         </text>
       )}

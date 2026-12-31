@@ -53,12 +53,12 @@ export function Dialog({ title, body, confirmLabel, cancelLabel = "Cancel", dang
     <box className="dialogShade" style={{ width: screen.width, height: screen.height }} onClick={(event) => event.stopPropagation()}>
       <box className="dialogCard" style={{ left: box.left, top: box.top, width: box.width, height: box.height }}>
         <PanelFrame width={box.width} height={box.height} />
-        <box className="dialogBody" style={{ width: box.width, height: box.height, paddingTop: pad, paddingBottom: pad, paddingLeft: pad, paddingRight: pad }}>
-          <text className={danger ? "dialogTitle dialogTitleDanger" : "dialogTitle"} aria-live="polite" style={{ fontSize: px(30) }}>
+        <box className="dialogBody" aria-live="polite" style={{ width: box.width, height: box.height, paddingTop: pad, paddingBottom: pad, paddingLeft: pad, paddingRight: pad }}>
+          <text className={danger ? "dialogTitle dialogTitleDanger" : "dialogTitle"} style={{ fontSize: px(30) }}>
             {title}
           </text>
           <box className="dialogRule" style={{ width: Math.round(box.width * 0.6), marginTop: px(12), marginBottom: px(18) }} />
-          <text className="dialogText" aria-live="polite" style={{ fontSize: bodyFont, width: box.width - pad * 2, lineHeight: `${Math.round(bodyFont * 1.4)}px` }}>
+          <text className="dialogText" style={{ fontSize: bodyFont, width: box.width - pad * 2, lineHeight: `${Math.round(bodyFont * 1.4)}px` }}>
             {body}
           </text>
           <ButtonRow

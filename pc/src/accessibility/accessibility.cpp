@@ -1,14 +1,14 @@
 #include "cr/accessibility/accessibility.hpp"
 
-#include "cr/accessibility/narration.hpp"
+#include "cr/accessibility/voice.hpp"
 
+#include "narration/dialogue.hpp"
 #include "nearby/nearby.hpp"
-#include "voice.hpp"
 
 namespace cr::accessibility {
 
 void tick() {
-    narration::tick();
+    narration::dialogue::tick();
     nearby::tick();
 }
 
