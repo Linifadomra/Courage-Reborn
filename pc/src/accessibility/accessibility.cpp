@@ -3,6 +3,7 @@
 #include "cr/accessibility/voice.hpp"
 #include "cr/core/config/config.hpp"
 
+#include "aiming/aiming.hpp"
 #include "narration/dialogue.hpp"
 #include "nearby/nearby.hpp"
 
@@ -14,6 +15,7 @@ void tick() {
     }
     narration::dialogue::tick();
     nearby::tick();
+    aiming::tick();
 }
 
 void shutdown() {

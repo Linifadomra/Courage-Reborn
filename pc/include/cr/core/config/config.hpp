@@ -343,9 +343,10 @@ struct AccessibilityConfig {
     const char* header = "accessibility";
     ConfigEntry<bool> narration = CONFIG_ENTRY_BOOLEAN("narration");
     ConfigEntry<bool> nearby = CONFIG_ENTRY_BOOLEAN("nearby");
+    ConfigEntry<bool> aiming = CONFIG_ENTRY_BOOLEAN("aiming");
 
     auto entries() {
-        return std::tie(narration, nearby);
+        return std::tie(narration, nearby, aiming);
     }
 };
 

@@ -72,6 +72,8 @@ constexpr Tone kTones[] = {
     {Cue::Door, kNoise, 0, 0, 0.09f, 7, 0, 900},
     {Cue::Animal, kSine, 620, 740, 0.08f, 5},
     {Cue::Animal, kSine, 740, 560, 0.08f, 5},
+    {Cue::Aim, kSine, 660, 660, 0.05f, 3},
+    {Cue::Ready, kBell, 1319, 1319, 0.05f, 4},
 };
 
 std::vector<s16> s_sounds[static_cast<size_t>(Cue::Count)][2];
@@ -127,17 +129,24 @@ std::vector<s16> build(Cue cue, bool isBehind) {
 
 }  // namespace
 
-void play(Cue cue, f32 volume, s16 turn) {
+void play(Cue cue, f32 volume, s16 turn, f32 pitch) {
     const bool isBehind = std::abs(turn) > kQuarterTurn;
     std::vector<s16>& samples = s_sounds[static_cast<size_t>(cue)][isBehind];
     if (samples.empty()) {
         samples = build(cue, isBehind);
     }
+    std::vector<s16> pitched;
+    for (f32 at = 0.0f; at <= samples.size() - 1; at += pitch) {
+        const size_t before = static_cast<size_t>(at);
+        const size_t after = static_cast<size_t>(std::ceil(at));
+        pitched.push_back(
+            static_cast<s16>(std::lerp(samples[before], samples[after], at - before)));
+    }
     const float pan = (1.0f - cM_ssin(turn)) / 2.0f;
-    if (PC_SubmitPCMPanned(samples.data(), static_cast<int>(samples.size()), 1,
+    if (PC_SubmitPCMPanned(pitched.data(), static_cast<int>(pitched.size()), 1,
                            volume * audio::sfxVolumeScale(), pan, false) < 0)
     {
-        LOG_WARN("a sound for something near could not be played");
+        LOG_WARN("a cue could not be played");
     }
 }
 
