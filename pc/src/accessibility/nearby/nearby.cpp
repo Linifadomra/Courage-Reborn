@@ -63,7 +63,7 @@ Clock::time_point s_nextLook;
 std::array<Clock::time_point, kCueCount> s_due;
 std::unordered_map<u64, const char*> s_named;
 std::array<u64, kCueCount> s_unsaid;
-places::Place s_last;
+std::unordered_map<u64, places::Place> s_breakable;
 
 float nameReach(const places::Place& place) {
     return place.isInReach ? INFINITY : kReaches[static_cast<size_t>(place.cue)].name;
@@ -95,22 +95,25 @@ void sayName(const Nearest& nearest) {
         std::exchange(s_named[nearest.place.id], nearest.place.name) != nearest.place.name)
     {
         voice::say(places::describe(nearest.place), voice::Mode::Queue);
-        s_last = nearest.place;
+        if (nearest.place.broken) {
+            s_breakable[nearest.place.id] = nearest.place;
+        }
     }
 }
 
 void sayBroken(const std::vector<places::Place>& places) {
-    const auto last = std::ranges::find(places, s_last.id, &places::Place::id);
-    if (last != places.end() && !last->isMissing) {
-        return;
-    }
-    const base_process_class* room = fpcM_SearchByID(s_last.room);
-    if (s_last.broken && room &&
-        !dComIfGp_roomControl_checkStatusFlag(fpcM_GetParam(room), kObjectsRemoved))
-    {
-        voice::say(s_last.broken, voice::Mode::Queue);
-    }
-    s_last = {};
+    std::erase_if(s_breakable, [&](const auto& named) {
+        const places::Place& place = named.second;
+        const auto now = std::ranges::find(places, place.id, &places::Place::id);
+        if (now != places.end() && !now->isMissing) {
+            return false;
+        }
+        const base_process_class* room = fpcM_SearchByID(place.room);
+        if (room && !dComIfGp_roomControl_checkStatusFlag(fpcM_GetParam(room), kObjectsRemoved)) {
+            voice::say(place.broken, voice::Mode::Queue);
+        }
+        return true;
+    });
 }
 
 }  // namespace
