@@ -13,20 +13,15 @@
 CR_FILENAME_LOGGER();
 
 @interface CRIsoPickerDelegate : NSObject <UIDocumentPickerDelegate>
-@property (nonatomic) BOOL done;
-@property (nonatomic) BOOL cancelled;
-@property (nonatomic, strong) NSURL *url;
+@property (nonatomic, copy) void (^finished)(NSURL *);
 @end
 
 @implementation CRIsoPickerDelegate
 - (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
-    if (urls.count > 0) self.url = urls.firstObject;
-    else self.cancelled = YES;
-    self.done = YES;
+    self.finished(urls.firstObject);
 }
 - (void)documentPickerWasCancelled:(UIDocumentPickerViewController *)controller {
-    self.cancelled = YES;
-    self.done = YES;
+    self.finished(nil);
 }
 @end
 
@@ -48,7 +43,10 @@ UIViewController* topViewController() {
     return vc;
 }
 
-NSURL* presentIsoPicker() {
+CRIsoPickerDelegate *gPickerDelegate = nil;
+NSURL *gPickedUrl = nil;
+
+bool showIsoPicker() {
     NSArray<NSString *> *exts = @[@"iso", @"gcm", @"ciso", @"gcz", @"wia", @"rvz", @"wbfs"];
     NSMutableArray<UTType *> *types = [NSMutableArray array];
     for (NSString *ext in exts) {
@@ -57,23 +55,41 @@ NSURL* presentIsoPicker() {
     }
     if (types.count == 0) [types addObject:[UTType typeWithIdentifier:@"public.data"]];
 
-    CRIsoPickerDelegate *d = [[CRIsoPickerDelegate alloc] init];
     UIDocumentPickerViewController *picker =
         [[UIDocumentPickerViewController alloc] initForOpeningContentTypes:types];
-    picker.delegate = d;
+    picker.delegate = gPickerDelegate;
     picker.allowsMultipleSelection = NO;
 
     UIViewController *root = topViewController();
-    if (!root) return nil;
+    if (!root) return false;
     [root presentViewController:picker animated:YES completion:nil];
-
-    while (!d.done) {
-        [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode
-                                 beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
-    }
-    return d.cancelled ? nil : d.url;
+    return true;
 }
 
+}
+
+namespace cr::boot::assets::impl {
+
+    bool pickDiscImage(std::function<void(const char *path)> done) {
+        gPickerDelegate = [[CRIsoPickerDelegate alloc] init];
+        gPickerDelegate.finished = ^(NSURL *url) {
+            if (url) {
+                [gPickedUrl stopAccessingSecurityScopedResource];
+                gPickedUrl = [url startAccessingSecurityScopedResource] ? url : nil;
+            }
+            done(url.path.UTF8String);
+        };
+        if (showIsoPicker()) {
+            return true;
+        }
+        done(nullptr);
+        return false;
+    }
+
+    void releaseDiscImage(const std::string &) {
+        [gPickedUrl stopAccessingSecurityScopedResource];
+        gPickedUrl = nil;
+    }
 }
 
 namespace cr::boot::assets::impl {
@@ -82,16 +98,7 @@ namespace cr::boot::assets::impl {
         : mPlatform(platform) {}
 
     AssetSourceIOS::~AssetSourceIOS() {
-        ReleaseScopedAccess();
-    }
-
-    void AssetSourceIOS::ReleaseScopedAccess() {
-        if (!mScopedUrl) {
-            return;
-        }
-        NSURL* url = (__bridge_transfer NSURL*)mScopedUrl;
-        mScopedUrl = nullptr;
-        [url stopAccessingSecurityScopedResource];
+        releaseDiscImage({});
     }
 
     bool AssetSourceIOS::EnsureDataDirectory() {
@@ -115,20 +122,19 @@ namespace cr::boot::assets::impl {
 
         while (true) {
             std::string selected;
-            @autoreleasepool {
-                NSURL* url = presentIsoPicker();
-                if (!url) {
-                    LOG_INFO("User cancelled file selection.");
-                    return false;
-                }
-
-                ReleaseScopedAccess();
-                if ([url startAccessingSecurityScopedResource]) {
-                    mScopedUrl = (__bridge_retained void*)url;
-                }
-
-                const char* path = url.path.UTF8String;
-                selected = path ? path : "";
+            bool done = false;
+            std::string *result = &selected;
+            pickDiscImage([&done, result](const char *path) {
+                if (path) *result = path;
+                done = true;
+            });
+            while (!done) {
+                [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode
+                                         beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
+            }
+            if (selected.empty()) {
+                LOG_INFO("User cancelled file selection.");
+                return false;
             }
 
             if (!selected.empty() && cr::boot::assets::IsValidDiscImage(selected.c_str())) {
@@ -137,7 +143,7 @@ namespace cr::boot::assets::impl {
                 return true;
             }
 
-            ReleaseScopedAccess();
+            releaseDiscImage(selected);
             mPlatform.ShowSimpleMessageBox(
                 cr::platform::IPlatform::MessageBoxFlags::MSG_ERROR,
                 "Invalid ISO",

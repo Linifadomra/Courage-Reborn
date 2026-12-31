@@ -77,7 +77,7 @@ export function SetupPanel({ layout, setup, locked, onAction }: ISetupPanelProps
   const body = (
     <box className="setupPanelBody" style={{ width, height: layout.bodyHeight, marginTop: layout.bodyGap }}>
       {picking ? (
-        <SetupPathField width={width} path={setup.path} failed={failed} layout={layout} />
+        <SetupPathField width={width} path={setup.filesOnly && setup.path ? "Disc image selected" : setup.path} failed={failed} layout={layout} />
       ) : (
         <SetupProgress width={width} progress={setupProgress(setup)} layout={layout} />
       )}

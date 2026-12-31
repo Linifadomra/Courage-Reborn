@@ -3,9 +3,13 @@
 #include "cr/boot/assets/iasset_source.hpp"
 #include "cr/platform/iplatform.hpp"
 
+#include <functional>
 #include <string>
 
 namespace cr::boot::assets::impl {
+    bool pickDiscImage(std::function<void(const char *)> done);
+    void releaseDiscImage(const std::string &path);
+
     class AssetSourceAndroid : public cr::boot::assets::IAssetSource {
     public:
         explicit AssetSourceAndroid(cr::platform::IPlatform& platform);

@@ -21,6 +21,7 @@ namespace cr::ui::setup {
         Step step = Step::Idle;
         std::string path;
         bool isFolder = false;
+        bool filesOnly = PLATFORM_ANDROID || PLATFORM_IOS;
         int done = 0;
         int total = 0;
         assets::InstallError error = assets::InstallError::None;

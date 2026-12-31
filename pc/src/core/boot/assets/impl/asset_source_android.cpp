@@ -6,11 +6,12 @@
 #include "cr/utility/log.hpp"
 
 #include <atomic>
-#include <cstdio>
-#include <cstring>
+#include <cstdlib>
 #include <string>
+#include <utility>
 
 #include <jni.h>
+#include <unistd.h>
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_system.h>
@@ -19,13 +20,13 @@ CR_FILENAME_LOGGER();
 
 namespace {
 
-struct IsoPickResult {
-    char mPath[512]{};
-    std::atomic<bool> mDone{false};
-    bool mCancelled = false;
-};
+std::function<void(const char*)> gOnPicked;
 
-IsoPickResult gIsoPick;
+void finishPick(const char* path) {
+    if (auto done = std::exchange(gOnPicked, nullptr)) {
+        done(path);
+    }
+}
 
 bool RequestIsoPicker() {
     JNIEnv* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
@@ -61,21 +62,29 @@ bool RequestIsoPicker() {
 extern "C" JNIEXPORT void JNICALL
 Java_org_linifadomra_couragereborn_MainActivity_nativeNotifyIsoPicked(
     JNIEnv* env, jobject, jstring path) {
-    if (!path) {
-        gIsoPick.mCancelled = true;
-        gIsoPick.mDone.store(true, std::memory_order_release);
-        return;
-    }
-
-    const char* chars = env->GetStringUTFChars(path, nullptr);
-    gIsoPick.mCancelled = (chars == nullptr || chars[0] == '\0');
-    if (!gIsoPick.mCancelled) {
-        std::snprintf(gIsoPick.mPath, sizeof(gIsoPick.mPath), "%s", chars);
-    }
+    const char* chars = path ? env->GetStringUTFChars(path, nullptr) : nullptr;
+    finishPick(chars && chars[0] ? chars : nullptr);
     if (chars) {
         env->ReleaseStringUTFChars(path, chars);
     }
-    gIsoPick.mDone.store(true, std::memory_order_release);
+}
+
+namespace cr::boot::assets::impl {
+
+    bool pickDiscImage(std::function<void(const char *path)> done) {
+        gOnPicked = std::move(done);
+        if (RequestIsoPicker()) {
+            return true;
+        }
+        finishPick(nullptr);
+        return false;
+    }
+
+    void releaseDiscImage(const std::string &path) {
+        if (path.starts_with("fd:")) {
+            close(std::atoi(path.c_str() + 3));
+        }
+    }
 }
 
 namespace cr::boot::assets::impl {
@@ -92,11 +101,14 @@ namespace cr::boot::assets::impl {
 
     bool AssetSourceAndroid::AcquireDiscImage(std::string& outPath) {
         while (true) {
-            gIsoPick.mPath[0] = '\0';
-            gIsoPick.mCancelled = false;
-            gIsoPick.mDone.store(false, std::memory_order_release);
+            std::string picked;
+            std::atomic<bool> done = false;
+            const bool opened = pickDiscImage([&](const char* path) {
+                picked = path ? path : "";
+                done.store(true, std::memory_order_release);
+            });
 
-            if (!RequestIsoPicker()) {
+            if (!opened) {
                 mPlatform.ShowSimpleMessageBox(
                     cr::platform::IPlatform::MessageBoxFlags::MSG_ERROR,
                     GAME_TITLE,
@@ -106,19 +118,19 @@ namespace cr::boot::assets::impl {
                 return false;
             }
 
-            while (!gIsoPick.mDone.load(std::memory_order_acquire)) {
+            while (!done.load(std::memory_order_acquire)) {
                 mPlatform.PumpEvents();
                 mPlatform.Delay(10);
             }
 
-            if (gIsoPick.mCancelled) {
+            if (picked.empty()) {
                 LOG_INFO("User cancelled file selection.");
                 return false;
             }
 
-            if (cr::boot::assets::IsValidDiscImage(gIsoPick.mPath)) {
-                LOG_INFO("Selected ISO: {}", gIsoPick.mPath);
-                outPath = gIsoPick.mPath;
+            if (cr::boot::assets::IsValidDiscImage(picked.c_str())) {
+                LOG_INFO("Selected ISO: {}", picked);
+                outPath = picked;
                 return true;
             }
 

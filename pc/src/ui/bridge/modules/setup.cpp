@@ -56,6 +56,7 @@ namespace cr::ui::bridge {
                 {"step", stepName(state.step)},
                 {"path", state.path},
                 {"isFolder", state.isFolder},
+                {"filesOnly", state.filesOnly},
                 {"done", state.done},
                 {"total", state.total},
                 {"error", errorName(state.error)},

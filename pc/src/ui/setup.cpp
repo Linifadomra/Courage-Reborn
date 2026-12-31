@@ -2,6 +2,11 @@
 
 #include "cr/core/config/config.hpp"
 #include "cr/platform/common/sdl.hpp"
+#if PLATFORM_ANDROID
+#include "cr/boot/assets/impl/asset_source_android.hpp"
+#elif PLATFORM_IOS
+#include "cr/boot/assets/impl/asset_source_ios.hpp"
+#endif
 
 #include <mutex>
 #include <thread>
@@ -53,6 +58,9 @@ namespace cr::ui::setup {
 
         void runInstall(const std::string &path) {
             const assets::InstallError error = assets::install(path, onReport);
+#if PLATFORM_ANDROID || PLATFORM_IOS
+            cr::boot::assets::impl::releaseDiscImage(path);
+#endif
 
             std::lock_guard lock(sMutex);
             sState.step = error == assets::InstallError::None ? Step::Done : Step::Error;
@@ -79,6 +87,19 @@ namespace cr::ui::setup {
 
 #ifdef __SWITCH__
     void browse() {
+    }
+
+    void browseFolder() {
+    }
+#elif PLATFORM_ANDROID || PLATFORM_IOS
+    void browse() {
+        if (!tryBeginBrowse())
+            return;
+
+        cr::boot::assets::impl::pickDiscImage([](const char *path) {
+            const char *const files[] = {path, nullptr};
+            onPicked(nullptr, files, 0);
+        });
     }
 
     void browseFolder() {

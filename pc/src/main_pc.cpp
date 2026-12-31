@@ -298,7 +298,7 @@ namespace {
     }
 #endif
 
-#if CR_UI_CREACT && !PLATFORM_IOS && !PLATFORM_ANDROID
+#if CR_UI_CREACT
     bool runSetupScreen(cr::platform::IPlatform &platform, const std::string &discLocation) {
         if (!discLocation.empty()) {
             cr::ui::setup::extract(discLocation);
@@ -308,7 +308,7 @@ namespace {
 #endif
 
     bool installGameData(cr::platform::IPlatform &platform, const std::string &discLocation) {
-#if CR_UI_CREACT && !PLATFORM_IOS && !PLATFORM_ANDROID
+#if CR_UI_CREACT
         if (cr::ui::overlay().opened() && cr::ui::phase() == cr::ui::Phase::Boot) {
             return runSetupScreen(platform, discLocation);
         }
@@ -559,7 +559,7 @@ int main(int argc, char *argv[]) {
     }
 #endif
 
-#if CR_UI_CREACT && !PLATFORM_IOS && !PLATFORM_ANDROID
+#if CR_UI_CREACT
     if (readiness == cr::assets::Readiness::NeedsDisc && Config::game.creact_mode.value == CREACT_FULL) {
         cr::ui::setup::begin();
     }
