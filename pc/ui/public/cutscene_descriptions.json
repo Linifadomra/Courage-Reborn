@@ -1,0 +1,1734 @@
+[
+  {"event": "B_W_START", "clock": "event", "places": [{"stage": "F_SP108", "room": 1, "layer": 2}], "lines": [
+    {"frame": 45, "text": "Out of black specks, {player} appears, as a human."}
+  ]},
+  {"event": "DAY2NDOP", "clock": "event", "places": [{"stage": "F_SP103", "room": 1, "layer": 4}], "lines": [
+    {"frame": 50, "text": "A bird glides over tall fir trees."},
+    {"frame": 178, "text": "Three children stand below the house, by a scarecrow."}
+  ]},
+  {"event": "FARONWOP", "clock": "event", "places": [{"stage": "F_SP108", "room": 0, "layer": 1}], "lines": [
+    {"after": 1115, "text": "{player} comes down a path in sunlit woods."}
+  ]},
+  {"event": "L0_rampart01", "clock": "demo", "places": [{"stage": "R_SP107", "room": 2, "layer": 14}], "lines": [
+    {"frame": 14, "text": "Rain falls on a castle tower."},
+    {"frame": 92, "text": "Below it runs a broken wall, lined with torn skull flags."},
+    {"frame": 326, "text": "Past a green roof, a winged creature circles."},
+    {"frame": 505, "text": "Beyond the roof stands another tower, with a pointed top."}
+  ]},
+  {"event": "LV3_R00_213b", "clock": "demo", "places": [{"stage": "D_MN01", "room": 0, "layer": 0}], "lines": [
+    {"frame": 4, "text": "A gate swings open. Behind it, a pale door."}
+  ]},
+  {"event": "METAMO_WOLF", "clock": "event", "places": [{"stage": "F_SP121", "room": 2, "layer": 14}], "lines": [
+    {"frame": 31, "text": "Patterns glow on a wall of light."},
+    {"frame": 95, "text": "{player} lies face down in front of it."},
+    {"frame": 190, "text": "{player} struggles up."},
+    {"frame": 285, "text": "{player} turns into a wolf again."}
+  ]},
+  {"event": "METAMO_WOLF", "clock": "event", "places": [{"stage": "F_SP121", "room": 9, "layer": 14}], "lines": [
+    {"frame": 30, "text": "A wall of pale light fills a rocky pass."},
+    {"frame": 114, "text": "{player} lies face down before it."},
+    {"frame": 185, "text": "He pushes himself up."},
+    {"frame": 284, "text": "Darkness falls. When it lifts, he is a wolf."}
+  ]},
+  {"event": "PARASTART", "clock": "event", "places": [{"stage": "F_SP117", "room": 1, "layer": 0}], "lines": [
+    {"frame": 30, "text": "Black specks rain down and form {player}, feet first."}
+  ]},
+  {"event": "R00_LookUp", "clock": "demo", "places": [{"stage": "R_SP209", "room": 7, "layer": 14}], "lines": [
+    {"frame": 16, "text": "A hole above."}
+  ]},
+  {"event": "R00_cannon", "clock": "demo", "places": [{"stage": "R_SP209", "room": 7, "layer": 0}], "lines": [
+    {"frame": 8, "text": "A wide cave hall with pillars."},
+    {"frame": 84, "text": "A huge broken cannon points up."},
+    {"frame": 188, "text": "Stairs go up."}
+  ]},
+  {"event": "R00_dark_in", "clock": "demo", "places": [{"stage": "F_SP110", "room": 0, "layer": 14}], "lines": [
+    {"frame": 8, "text": "{player}, in wolf form, runs up a rocky path."},
+    {"frame": 111, "text": "A tall wall of mesh blocks it."},
+    {"frame": 170, "text": "The path goes on above."}
+  ]},
+  {"event": "R00_demo", "clock": "demo", "places": [{"stage": "D_MN10", "room": 0, "layer": 0}], "lines": [
+    {"frame": 8, "text": "Big horned skulls in a sandy hall."},
+    {"frame": 84, "text": "The sand sinks into a dark hole."},
+    {"frame": 156, "text": "Broken blocks stick out of the sand."},
+    {"frame": 314, "text": "A gate below a winged crest."}
+  ]},
+  {"event": "R00_in00", "clock": "demo", "places": [{"stage": "F_SP111", "room": 0, "layer": 14}], "lines": [
+    {"frame": 12, "text": "{player}, in wolf form, walks up between cliffs."},
+    {"frame": 120, "text": "Old gravestones and bare trees."}
+  ]},
+  {"event": "R00_in07", "clock": "demo", "places": [{"stage": "F_SP111", "room": 0, "layer": 14}], "lines": [
+    {"frame": 14, "text": "Old stones lean below red cliffs."}
+  ]},
+  {"event": "R00_queen", "clock": "demo", "places": [{"stage": "F_SP111", "room": 0, "layer": 4}], "lines": [
+    {"frame": 10, "text": "{player} walks along a ledge."},
+    {"frame": 98, "text": "Light falls on a low ledge with a tall carved stone."}
+  ]},
+  {"event": "R00_start", "clock": "demo", "places": [{"stage": "F_SP128", "room": 0, "layer": 2}], "lines": [
+    {"frame": 20, "text": "A crooked wooden sign hangs over a gate."},
+    {"frame": 130, "text": "Behind it lies a dusty street of old wooden houses."},
+    {"frame": 262, "text": "{player} walks in and stops."},
+    {"frame": 352, "text": "A cat lies in front of a closed door."},
+    {"frame": 442, "text": "No people are in sight."},
+    {"frame": 532, "text": "{player} stands alone in the street."},
+    {"frame": 696, "text": "The door stays shut."}
+  ]},
+  {"event": "R01-4b", "clock": "demo", "places": [{"stage": "D_MN05", "room": 1, "layer": 0}], "lines": [
+    {"frame": 2, "text": "A wooden gate slides open. Behind it, a chest."},
+    {"frame": 104, "text": "Propellers spin on posts."}
+  ]},
+  {"event": "R01-HVSW", "clock": "demo", "places": [{"stage": "D_MN04", "room": 1, "layer": 0}], "lines": [
+    {"frame": 3, "text": "The button stops the fire jet."}
+  ]},
+  {"event": "R01-HVSW2", "clock": "demo", "places": [{"stage": "D_MN04", "room": 1, "layer": 0}], "lines": [
+    {"frame": 4, "text": "The button stops a fire jet."}
+  ]},
+  {"event": "R01-HVSW3", "clock": "demo", "places": [{"stage": "D_MN04", "room": 1, "layer": 0}], "lines": [
+    {"frame": 4, "text": "{player} stands on a button."},
+    {"frame": 62, "text": "Over the lava, the fire jet is out."}
+  ]},
+  {"event": "R01-start", "clock": "demo", "places": [{"stage": "D_MN04", "room": 1, "layer": 0}], "lines": [
+    {"frame": 14, "text": "Lava pours down a rock wall into a glowing lake."},
+    {"frame": 212, "text": "Fountains of lava shoot up between stone islands."},
+    {"frame": 504, "text": "{player} looks out over the lava from above."}
+  ]},
+  {"event": "R01_chan", "clock": "demo", "places": [{"stage": "D_MN09", "room": 1, "layer": 7}], "lines": [
+    {"frame": 104, "text": "A dark hall with balconies."},
+    {"frame": 215, "text": "On a balcony, an arched door."}
+  ]},
+  {"event": "R01_chan_r", "clock": "demo", "places": [{"stage": "D_MN09", "room": 1, "layer": 1}], "lines": [
+    {"frame": 8, "text": "A chandelier hangs overhead."},
+    {"frame": 92, "text": "It comes down past a lit balcony."},
+    {"frame": 194, "text": "Another hangs above the balcony, before a barred door."},
+    {"frame": 314, "text": "The first stops beside the balcony."}
+  ]},
+  {"event": "R01_jump00", "clock": "demo", "places": [{"stage": "R_SP107", "room": 1, "layer": 14}], "lines": [
+    {"frame": 8, "text": "Broken stairs, with wide gaps."}
+  ]},
+  {"event": "R01_kaidan", "clock": "demo", "places": [{"stage": "R_SP107", "room": 1, "layer": 14}], "lines": [
+    {"frame": 14, "text": "Stairs wind up inside a round tower, with gaps."},
+    {"frame": 158, "text": "High up, a rope is stretched across."}
+  ]},
+  {"event": "R01_start", "clock": "demo", "places": [{"stage": "D_MN09", "room": 1, "layer": 1}], "lines": [
+    {"frame": 8, "text": "A dark hall with a checkered floor."},
+    {"frame": 82, "text": "Torches burn on balconies. The hall grows bright."},
+    {"frame": 190, "text": "Chandeliers hang high under the roof."},
+    {"frame": 275, "text": "At the left, a balcony with a door."}
+  ]},
+  {"event": "R01_start", "clock": "demo", "places": [{"stage": "D_MN10", "room": 1, "layer": 0}], "lines": [
+    {"frame": 24, "text": "At the end of a dark hall, a barred door."}
+  ]},
+  {"event": "R01_top", "clock": "demo", "places": [{"stage": "R_SP107", "room": 1, "layer": 14}], "lines": [
+    {"after": 4033, "text": "A lit door in the wall."}
+  ]},
+  {"event": "R01_yami", "clock": "demo", "places": [{"stage": "D_MN09", "room": 1, "layer": 1}], "lines": [
+    {"frame": 14, "text": "A round golden wall rises."}
+  ]},
+  {"event": "R02-start", "clock": "demo", "places": [{"stage": "D_MN05", "room": 2, "layer": 0}], "lines": [
+    {"frame": 8, "text": "A monkey shakes the bars of its cage."},
+    {"frame": 114, "text": "A second monkey runs over a bridge."},
+    {"frame": 245, "text": "It climbs a pole."},
+    {"frame": 290, "text": "It clings to the cage. The other stretches out its arms."}
+  ]},
+  {"event": "R02_HSTAIR", "clock": "demo", "places": [{"stage": "D_MN10", "room": 2, "layer": 0}], "lines": [
+    {"frame": 5, "text": "A dark hall. In its floor, a slab."},
+    {"frame": 90, "text": "The slab slides aside."},
+    {"frame": 185, "text": "Under it, stairs lead down."}
+  ]},
+  {"event": "R02_enter01", "clock": "demo", "places": [{"stage": "R_SP01", "room": 2, "layer": 1}], "lines": [
+    {"frame": 8, "text": "{player} leaps through a high window and lands upstairs."}
+  ]},
+  {"event": "R02_start", "clock": "demo", "places": [{"stage": "D_MN10", "room": 2, "layer": 0}], "lines": [
+    {"frame": 8, "text": "Statues in a dark hall."}
+  ]},
+  {"event": "R02_sword", "clock": "demo", "places": [{"stage": "F_SP121", "room": 2, "layer": 14}], "lines": [
+    {"frame": 10, "text": "In the dark, Talo holds a wooden sword."},
+    {"frame": 102, "text": "Malo looks up."},
+    {"frame": 182, "text": "Beth."},
+    {"frame": 232, "text": "Colin."}
+  ]},
+  {"event": "R03-HVSW", "clock": "demo", "places": [{"stage": "D_MN04", "room": 3, "layer": 0}], "lines": [
+    {"frame": 8, "text": "A crane with a big hanging magnet. It glows blue."},
+    {"frame": 214, "text": "The crane swings round."},
+    {"frame": 276, "text": "A second crane with a magnet."}
+  ]},
+  {"event": "R03-m2", "clock": "demo", "places": [{"stage": "D_MN04", "room": 3, "layer": 0}], "lines": [
+    {"frame": 18, "text": "Two cranes with blue magnets."}
+  ]},
+  {"event": "R03-neoshige", "clock": "demo", "places": [{"stage": "D_MN01", "room": 3, "layer": 0}], "lines": [
+    {"frame": 12, "text": "A stair crosses a round hall. High beyond it, a door in chains."}
+  ]},
+  {"event": "R03-s1", "clock": "demo", "places": [{"stage": "D_MN04", "room": 3, "layer": 0}], "lines": [
+    {"frame": 8, "text": "{player} stands at a round door."},
+    {"frame": 80, "text": "A walkway leads from it out over lava."},
+    {"frame": 166, "text": "Green creatures guard a platform."},
+    {"frame": 244, "text": "A crane holds a huge metal block with a glowing blue base."}
+  ]},
+  {"event": "R03-s2", "clock": "demo", "places": [{"stage": "D_MN04", "room": 3, "layer": 0}], "lines": [
+    {"frame": 8, "text": "A walkway over lava, to a platform in the middle."},
+    {"frame": 137, "text": "A fenced platform."},
+    {"frame": 184, "text": "Green creatures guard a button."}
+  ]},
+  {"event": "R03_big_vol", "clock": "demo", "places": [{"stage": "F_SP110", "room": 3, "layer": 0}], "lines": [
+    {"frame": 5, "text": "A burning rock falls from the sky."},
+    {"frame": 84, "text": "It hits the ground in flames and smoke."},
+    {"frame": 170, "text": "It stays there, a tall, glowing pillar."}
+  ]},
+  {"event": "R03_gate", "clock": "demo", "places": [{"stage": "F_SP121", "room": 3, "layer": 14}], "lines": [
+    {"frame": 24, "text": "A big wooden gate."},
+    {"frame": 66, "text": "Two creatures."}
+  ]},
+  {"event": "R03_rot", "clock": "demo", "places": [{"stage": "D_MN10", "room": 15, "layer": 5}], "lines": [
+    {"frame": 8, "text": "The walls of a round room turn about a pillar."},
+    {"frame": 100, "text": "They stop. Now they open onto an alcove lit by a torch."},
+    {"frame": 366, "text": "A wrapped figure, with a sword."}
+  ]},
+  {"event": "R03_start", "clock": "demo", "places": [{"stage": "D_MN09", "room": 3, "layer": 1}], "lines": [
+    {"frame": 12, "text": "A long hallway with a blue carpet."},
+    {"frame": 92, "text": "Two tall lizards with swords guard the far door. They wear horned skulls."}
+  ]},
+  {"event": "R03_wolf_in", "clock": "demo", "places": [{"stage": "F_SP110", "room": 3, "layer": 14}], "lines": [
+    {"frame": 8, "text": "A rocky pass."},
+    {"frame": 272, "text": "Dark creatures crouch below."}
+  ]},
+  {"event": "R04_start", "clock": "demo", "places": [{"stage": "D_MN09", "room": 4, "layer": 1}], "lines": [
+    {"frame": 10, "text": "A huge horned knight in full armor walks past, carrying a mace."},
+    {"frame": 132, "text": "A second one follows. Both hold heavy shields."}
+  ]},
+  {"event": "R05-30", "clock": "demo", "places": [{"stage": "D_MN05", "room": 5, "layer": 0}], "lines": [
+    {"frame": 8, "text": "The lowest wooden stair rises."}
+  ]},
+  {"event": "R05-36", "clock": "demo", "places": [{"stage": "D_MN05", "room": 5, "layer": 0}], "lines": [
+    {"frame": 14, "text": "The second stair sinks into the floor."}
+  ]},
+  {"event": "R05-37", "clock": "demo", "places": [{"stage": "D_MN05", "room": 5, "layer": 0}], "lines": [
+    {"frame": 14, "text": "Between the stairs, one more rises."}
+  ]},
+  {"event": "R05-38", "clock": "demo", "places": [{"stage": "D_MN05", "room": 5, "layer": 0}], "lines": [
+    {"frame": 14, "text": "The highest stair at the back sinks."}
+  ]},
+  {"event": "R05-clear", "clock": "demo", "places": [{"stage": "D_MN05", "room": 5, "layer": 0}], "lines": [
+    {"frame": 6, "text": "A barred door."},
+    {"frame": 48, "text": "The stairs lead all the way up to it."}
+  ]},
+  {"event": "R05-start", "clock": "demo", "places": [{"stage": "D_MN05", "room": 5, "layer": 0}], "lines": [
+    {"frame": 14, "text": "{player} stands on a broken wooden ledge."},
+    {"frame": 92, "text": "Candles burn before a gap in the stairs. High beyond it is a round gate."},
+    {"frame": 240, "text": "Behind its bars and locked chains, a small monkey waves its arms."}
+  ]},
+  {"event": "R05-start", "clock": "demo", "places": [{"stage": "D_MN04", "room": 5, "layer": 0}], "lines": [
+    {"frame": 8, "text": "{player} stands at a round door in a cave."},
+    {"frame": 122, "text": "Below is a dark pool."},
+    {"frame": 172, "text": "On its floor is a square button."},
+    {"frame": 246, "text": "A green metal strip curves up the wall."},
+    {"frame": 328, "text": "It ends near a round door."}
+  ]},
+  {"event": "R05_end", "clock": "demo", "places": [{"stage": "D_MN09", "room": 5, "layer": 1}], "lines": [
+    {"frame": 4, "text": "Torches light a hall with a red carpet. A door at the end."}
+  ]},
+  {"event": "R06-H1", "clock": "demo", "places": [{"stage": "D_MN04", "room": 6, "layer": 0}], "lines": [
+    {"frame": 3, "text": "A rope comes loose. A red bridge falls flat."},
+    {"frame": 125, "text": "It joins a torchlit walkway to a round door."}
+  ]},
+  {"event": "R06-MH", "clock": "demo", "places": [{"stage": "D_MN04", "room": 6, "layer": 0}], "lines": [
+    {"frame": 8, "text": "{player} stands on a button."},
+    {"frame": 62, "text": "In the rock wall, a magnet lights up blue."},
+    {"frame": 158, "text": "A blue crystal."},
+    {"frame": 196, "text": "Below, a door between torches."},
+    {"frame": 268, "text": "A beam crosses the cave."}
+  ]},
+  {"event": "R06-MH2", "clock": "demo", "places": [{"stage": "D_MN04", "room": 6, "layer": 0}], "lines": [
+    {"frame": 4, "text": "{player} stands on a button. A magnet lights up."}
+  ]},
+  {"event": "R06_start", "clock": "demo", "places": [{"stage": "D_MN09", "room": 6, "layer": 1}], "lines": [
+    {"frame": 8, "text": "A red carpet in a hall."},
+    {"frame": 130, "text": "High at the left, a narrow lit window."}
+  ]},
+  {"event": "R07-H1", "clock": "demo", "places": [{"stage": "D_MN04", "room": 7, "layer": 0}], "lines": [
+    {"frame": 8, "text": "A rope comes loose. A red bridge falls flat."},
+    {"frame": 140, "text": "It lies over water and leads to a round door."}
+  ]},
+  {"event": "R07-HVSW", "clock": "demo", "places": [{"stage": "D_MN04", "room": 7, "layer": 0}], "lines": [
+    {"frame": 8, "text": "A crane with a big hanging magnet. It glows blue."},
+    {"frame": 175, "text": "The crane swings round."},
+    {"frame": 302, "text": "A wooden walkway. A yellow rope holds up a bridge."}
+  ]},
+  {"event": "R07-ON", "clock": "demo", "places": [{"stage": "D_MN04", "room": 7, "layer": 0}], "lines": [
+    {"frame": 8, "text": "A wooden bridge beyond a rusty block."},
+    {"frame": 94, "text": "A green archer stands on the bridge."}
+  ]},
+  {"event": "R07-clear", "clock": "demo", "places": [{"stage": "D_MN05", "room": 7, "layer": 0}], "lines": [
+    {"frame": 20, "text": "The dead plant blows apart in black smoke."},
+    {"frame": 114, "text": "A small key lies on the ground."}
+  ]},
+  {"event": "R07-s1", "clock": "demo", "places": [{"stage": "D_MN04", "room": 7, "layer": 0}], "lines": [
+    {"frame": 8, "text": "{player} stands at a door."},
+    {"frame": 62, "text": "Outside, wooden walkways fill a canyon."},
+    {"frame": 176, "text": "A crane holds a heavy metal block."},
+    {"frame": 254, "text": "Green archers shoot burning arrows."}
+  ]},
+  {"event": "R09_rain", "clock": "demo", "places": [{"stage": "D_MN09", "room": 9, "layer": 1}], "lines": [
+    {"frame": 6, "text": "Graves in rain. A gate."},
+    {"frame": 72, "text": "Behind it, a round tower."}
+  ]},
+  {"event": "R09_start", "clock": "demo", "places": [{"stage": "D_MN09", "room": 9, "layer": 1}], "lines": [
+    {"frame": 12, "text": "A tall tower rises beyond high walls. Rain is falling."}
+  ]},
+  {"event": "R11_left", "clock": "demo", "places": [{"stage": "D_MN09", "room": 11, "layer": 0}], "lines": [
+    {"frame": 16, "text": "A round golden wall rises."}
+  ]},
+  {"event": "R11_right", "clock": "demo", "places": [{"stage": "D_MN09", "room": 11, "layer": 0}], "lines": [
+    {"frame": 8, "text": "Two long-eared creatures."},
+    {"frame": 66, "text": "A golden wall."}
+  ]},
+  {"event": "R11_start", "clock": "demo", "places": [{"stage": "D_MN09", "room": 11, "layer": 0}], "lines": [
+    {"after": 1109, "text": "Behind the castle gate lies a garden of low hedges, wet with rain."},
+    {"frame": 262, "text": "{player} stands before the main tower. It rises higher and higher."},
+    {"frame": 410, "text": "Stone bridges run from it to other towers on all sides."}
+  ]},
+  {"event": "R12-saruc", "clock": "demo", "places": [{"stage": "D_MN05", "room": 12, "layer": 0}], "lines": [
+    {"frame": 10, "text": "Monkeys leap up red mushrooms on a tree."},
+    {"frame": 104, "text": "One by one, they run out along a branch."},
+    {"frame": 225, "text": "They hang from it in a chain, each holding the next."},
+    {"frame": 418, "text": "The chain hangs over a deep drop."},
+    {"frame": 550, "text": "It swings to and fro before a round door on a platform."},
+    {"frame": 810, "text": "From the high branch, the long chain keeps swinging."}
+  ]},
+  {"event": "R12_b1", "clock": "demo", "places": [{"stage": "D_MN09", "room": 12, "layer": 1}], "lines": [
+    {"frame": 4, "text": "A golden wall rises."}
+  ]},
+  {"event": "R12_b2", "clock": "demo", "places": [{"stage": "D_MN09", "room": 12, "layer": 1}], "lines": [
+    {"frame": 4, "text": "A golden wall rises."}
+  ]},
+  {"event": "R12_b3", "clock": "demo", "places": [{"stage": "D_MN09", "room": 12, "layer": 1}], "lines": [
+    {"frame": 12, "text": "A golden wall rises."},
+    {"frame": 62, "text": "An armored knight stands before a chained door."},
+    {"frame": 166, "text": "The knight comes, with a big sword and shield."},
+    {"frame": 264, "text": "Its helmet has horns."}
+  ]},
+  {"event": "R12_hazure", "clock": "demo", "places": [{"stage": "D_MN10", "room": 12, "layer": 0}], "lines": [
+    {"frame": 2, "text": "A seated golden figure."},
+    {"frame": 62, "text": "A gap in the wall. Torchlight beyond it."}
+  ]},
+  {"event": "R13-start", "clock": "demo", "places": [{"stage": "D_MN04", "room": 13, "layer": 0}], "lines": [
+    {"frame": 8, "text": "{player} stands at a round door."},
+    {"frame": 78, "text": "Stone islands rise from the lava."},
+    {"frame": 150, "text": "Pointed rocks hang from the ceiling."},
+    {"frame": 232, "text": "Something blue glints in a hole above an arch."}
+  ]},
+  {"event": "R13_barr", "clock": "demo", "places": [{"stage": "D_MN09", "room": 13, "layer": 0}], "lines": [
+    {"frame": 4, "text": "A round golden wall rises."}
+  ]},
+  {"event": "R13_start", "clock": "demo", "places": [{"stage": "D_MN09", "room": 13, "layer": 0}], "lines": [
+    {"frame": 7, "text": "A rainy yard with spiked fences."},
+    {"frame": 76, "text": "A golden wall rises."},
+    {"frame": 160, "text": "The wall closes in a ring."},
+    {"frame": 230, "text": "Behind it, a barred gate."},
+    {"frame": 292, "text": "The bars lift. Long-eared creatures wait with broad blades."}
+  ]},
+  {"event": "R14_start", "clock": "demo", "places": [{"stage": "D_MN09", "room": 14, "layer": 0}], "lines": [
+    {"frame": 14, "text": "A walled yard with spiked fences."},
+    {"frame": 97, "text": "A horned archer looks down from a wooden tower."},
+    {"frame": 176, "text": "Two red creatures crouch below."}
+  ]},
+  {"event": "R15_left", "clock": "demo", "places": [{"stage": "D_MN09", "room": 15, "layer": 1}], "lines": [
+    {"frame": 6, "text": "A door at the right."},
+    {"frame": 56, "text": "The walkway ends at a wall. Beyond it, a tall tower."}
+  ]},
+  {"event": "R15_left_y", "clock": "demo", "places": [{"stage": "D_MN09", "room": 15, "layer": 1}], "lines": [
+    {"frame": 2, "text": "Golden walls rise."}
+  ]},
+  {"event": "R22-opening", "clock": "demo", "places": [{"stage": "D_MN05", "room": 22, "layer": 0}], "lines": [
+    {"frame": 8, "text": "Light falls on a path under an entrance arch."},
+    {"frame": 138, "text": "A dark hollow. A torch burns."},
+    {"after": 1101, "text": "The path leads to a door hung with vines."}
+  ]},
+  {"event": "R50_midna", "clock": "demo", "places": [{"stage": "D_MN09A", "room": 50, "layer": 0}], "lines": [
+    {"frame": 5, "text": "Midna lies on the ground."}
+  ]},
+  {"event": "R50_toDemo", "clock": "demo", "places": [{"stage": "D_MN09A", "room": 51, "layer": 0}], "lines": [
+    {"frame": 20, "text": "{player} walks along a dark carpet, into a dark hall."}
+  ]},
+  {"event": "R51_prop1", "clock": "demo", "places": [{"stage": "D_MN05B", "room": 51, "layer": 0}], "lines": [
+    {"frame": 2, "text": "A propeller spins."},
+    {"frame": 48, "text": "Torches light up by a barred gate. It lifts a little."}
+  ]},
+  {"event": "R51_st2", "clock": "demo", "places": [{"stage": "D_MN04B", "room": 51, "layer": 0}], "lines": [
+    {"frame": 32, "text": "A big golden ball."}
+  ]},
+  {"event": "R51_start", "clock": "demo", "places": [{"stage": "D_MN09A", "room": 51, "layer": 0}], "lines": [
+    {"frame": 10, "text": "A closed door."},
+    {"frame": 78, "text": "It lies between two stairs."},
+    {"frame": 170, "text": "The wall above is broken. Yellow sky shows."},
+    {"frame": 312, "text": "The roof is torn open to the clouds."}
+  ]},
+  {"event": "RANCHOP", "clock": "event", "places": [{"stage": "F_SP00", "room": 0, "layer": 12}], "lines": [
+    {"frame": 20, "text": "{player} comes up a path between grassy banks."},
+    {"frame": 205, "text": "Black goats stand by a barn in a fenced pasture."},
+    {"after": 1110, "text": "A man waits ahead. {player} comes in."}
+  ]},
+  {"event": "TOARUVOP", "clock": "event", "places": [{"stage": "F_SP103", "room": 0, "layer": 6}], "lines": [
+    {"frame": 16, "text": "{player} waits at a gateway, near a large woman, a thin man and a girl."},
+    {"after": 1111, "text": "Round houses stand by a stream."},
+    {"frame": 334, "text": "On a jetty, the man with the mustache swings a sword. A woman and a blond child watch."},
+    {"frame": 505, "text": "A white chicken walks past. Horns hang over a gateway on the path ahead."}
+  ]},
+  {"event": "URISTART2", "clock": "event", "places": [{"stage": "R_SP01", "room": 5, "layer": 0}, {"stage": "R_SP01", "room": 5, "layer": 2}, {"stage": "R_SP01", "room": 5, "layer": 4}], "lines": [
+    {"frame": 8, "text": "{player} enters a living room."}
+  ]},
+  {"event": "bomb_barn", "clock": "demo", "places": [{"stage": "F_SP109", "room": 0, "layer": 14}], "lines": [
+    {"frame": 10, "text": "{player}, in wolf form, runs out with Midna."},
+    {"frame": 110, "text": "Behind them lies a ruined building at the foot of a cliff."},
+    {"frame": 332, "text": "Three blue lights shine above the rubble."}
+  ]},
+  {"event": "dark_rider", "clock": "demo", "places": [{"stage": "R_SP109", "room": 2, "layer": 14}], "lines": [
+    {"frame": 8, "text": "Two armored creatures at a table."}
+  ]},
+  {"event": "demo01_01", "clock": "demo", "places": [{"stage": "F_SP108", "room": 1, "layer": 13}], "lines": [
+    {"frame": 5, "text": "Low sunlight falls through trees onto waterfalls."},
+    {"frame": 129, "text": "A wide pool."},
+    {"frame": 165, "text": "Two people sit by it."},
+    {"after": 3003, "text": "One is a man with a mustache and a sword on his back."},
+    {"after": 3004, "text": "The other is young."},
+    {"after": 3007, "text": "The man turns to {player}."},
+    {"after": 3008, "text": "{player} looks back and smiles slightly."},
+    {"frame": 1160, "text": "The man stands up."},
+    {"frame": 1370, "text": "{player} gets up and walks off."},
+    {"frame": 1515, "text": "Across the water, the two stand by a horse loaded with firewood, then walk off along the shore."}
+  ]},
+  {"event": "demo01_02", "clock": "demo", "places": [{"stage": "F_SP104", "room": 1, "layer": 13}], "lines": [
+    {"frame": 50, "text": "{player} and the man walk toward a rope bridge. {player} leads a horse loaded with firewood."},
+    {"frame": 240, "text": "The sun sits low between the hills as they cross the bridge over a deep gorge."},
+    {"frame": 410, "text": "The man fastens a tall gate covered with flowers."},
+    {"frame": 590, "text": "They both turn and walk back."},
+    {"frame": 690, "text": "They walk on along a forest path, with the horse behind."}
+  ]},
+  {"event": "demo01_03", "clock": "demo", "places": [{"stage": "F_SP103", "room": 1, "layer": 9}], "lines": [
+    {"frame": 15, "text": "{player} stands in a clearing, holding the horse. The firewood is gone."},
+    {"frame": 145, "text": "The man raises a hand and walks away."},
+    {"frame": 262, "text": "He goes to a woman in a red apron and a small child."},
+    {"frame": 425, "text": "The small blond child looks back over one shoulder."},
+    {"frame": 520, "text": "{player}, standing by the horse, smiles."},
+    {"frame": 704, "text": "A giant tree against an orange sky."},
+    {"frame": 828, "text": "The horse stands below it."},
+    {"frame": 920, "text": "A girl in a white top walks up to the horse, barefoot."},
+    {"frame": 1080, "text": "The girl leads the horse away along a path into the woods."},
+    {"frame": 1205, "text": "A man runs up to a house built into the tree."},
+    {"frame": 1478, "text": "{player} looks out of a high window."},
+    {"frame": 1695, "text": "{player} ducks in."},
+    {"frame": 1737, "text": "The man waits below, looking at the house."},
+    {"after": 3014, "text": "The path where the girl went is empty."}
+  ]},
+  {"event": "demo01_04", "clock": "demo", "places": [{"stage": "F_SP104", "room": 1, "layer": 14}], "lines": [
+    {"frame": 50, "text": "{player} walks onto sunlit sand and stops."},
+    {"frame": 209, "text": "Ahead, the girl walks up to the horse at the edge of a pool and strokes its nose."},
+    {"frame": 355, "text": "She has short fair hair, tied at the back."},
+    {"frame": 790, "text": "{player} smiles."}
+  ]},
+  {"event": "demo01_05", "clock": "demo", "places": [{"stage": "F_SP00", "room": 0, "layer": 8}], "lines": [
+    {"after": 1110, "text": "A bright sky over green hills."},
+    {"frame": 180, "text": "Black goats wander in the pasture by the barn."},
+    {"frame": 271, "text": "{player} sits in the grass."},
+    {"after": 3015, "text": "{player} looks over, then gets up."},
+    {"frame": 482, "text": "A man stands at the barn door, goats on both sides."}
+  ]},
+  {"event": "demo02", "clock": "demo", "places": [{"stage": "F_SP103", "room": 0, "layer": 8}], "lines": [
+    {"after": 1111, "text": "A tall wooden gate."},
+    {"frame": 178, "text": "{player} rides in through the gate on {horse}."},
+    {"frame": 322, "text": "The girl with the short fair hair looks up and comes forward."},
+    {"frame": 487, "text": "A big bald man in a white shirt walks up too."},
+    {"frame": 631, "text": "The girl walks up to {horse}."},
+    {"frame": 735, "text": "She stops beside {player} and looks up."},
+    {"after": 3021, "text": "{player} climbs down from the saddle."},
+    {"after": 3024, "text": "{player} and the big man turn around."},
+    {"after": 3025, "text": "The girl crouches by {horse}."},
+    {"after": 3030, "text": "{player} and the mayor stand there, heads bowed."},
+    {"frame": 2380, "text": "Ilia leads {horse} away past them."},
+    {"after": 3033, "text": "The path ahead of them is empty."}
+  ]},
+  {"event": "demo04", "clock": "demo", "places": [{"stage": "F_SP104", "room": 1, "layer": 8}], "lines": [
+    {"frame": 15, "text": "{player} crawls out of a low tunnel in a rock wall and stands up."},
+    {"after": 3051, "text": "Ilia stands at the edge of the spring with Colin, a small boy with fair hair, and {horse}."},
+    {"frame": 425, "text": "She turns, and walks over to {horse}."},
+    {"after": 3058, "text": "She smiles."},
+    {"frame": 1525, "text": "{player} smiles back."},
+    {"frame": 1590, "text": "All three turn to the tall gate, woven with flowers."},
+    {"frame": 1700, "text": "A huge boar smashes through it, two riders on its back."},
+    {"frame": 1838, "text": "A green rider in a mask fires an arrow."},
+    {"frame": 1915, "text": "Ilia falls."},
+    {"frame": 1957, "text": "From a second boar, a rider clubs {player} from behind."},
+    {"frame": 2095, "text": "A rider lifts Ilia by one limp arm."},
+    {"frame": 2170, "text": "The other holds Colin under one arm."},
+    {"frame": 2330, "text": "{player} lies in the water, eyes closed."},
+    {"frame": 2475, "text": "A much bigger rider sits on an armored beast. Two tall horns rise from the rider's helmet."},
+    {"frame": 2795, "text": "The big rider lifts a horn and blows it."},
+    {"frame": 2985, "text": "Black squares gather in the sky, and join into a dark disk with glowing red lines."},
+    {"frame": 3180, "text": "The armored beast rears, turns and gallops away. Two boars follow."},
+    {"frame": 3402, "text": "{player}'s eyes open."},
+    {"frame": 3530, "text": "Slowly, {player} sits up, then stands."},
+    {"frame": 3745, "text": "Ilia, Colin and {horse} are gone."},
+    {"frame": 3825, "text": "{player} runs out between the trees."},
+    {"frame": 3930, "text": "Ahead is a long rope bridge."},
+    {"frame": 4022, "text": "On the far side, the light turns a fiery orange."},
+    {"frame": 4140, "text": "{player} stops short and looks up."},
+    {"frame": 4285, "text": "A black wall fills the path, edged in gold and covered in square patterns."},
+    {"frame": 4452, "text": "A huge dark hand shoots out, grabs {player} and pulls {player} in."},
+    {"frame": 4590, "text": "The patterns on the wall fade away."}
+  ]},
+  {"event": "demo04_01", "clock": "demo", "places": [{"stage": "F_SP108", "room": 0, "layer": 8}], "lines": [
+    {"frame": 38, "text": "A black creature with a carved plate for a face holds {player} by the neck."},
+    {"frame": 200, "text": "Three joined triangles glow on {player}'s hand."},
+    {"frame": 300, "text": "The creature flings {player} away."},
+    {"frame": 368, "text": "{player} lands face down on the ground."},
+    {"frame": 640, "text": "On hands and knees, {player} shakes."},
+    {"frame": 812, "text": "{player}'s face stretches into a wolf's muzzle."},
+    {"frame": 905, "text": "Now all wolf, {player} howls at the sky."},
+    {"frame": 1005, "text": "The wolf drops to the ground."},
+    {"frame": 1090, "text": "The three triangles glow on one front paw, then fade."},
+    {"frame": 1312, "text": "The creature drags the wolf away by a back leg."},
+    {"frame": 1530, "text": "Someone small watches, in a tall stone helmet, with glowing orange hair."}
+  ]},
+  {"event": "demo04_02", "clock": "demo", "places": [{"stage": "R_SP107", "room": 0, "layer": 11}], "lines": [
+    {"frame": 18, "text": "{player}, still a wolf, lies on a stone floor."},
+    {"frame": 172, "text": "{player}'s head lifts."},
+    {"frame": 240, "text": "A chain holds one front leg."},
+    {"frame": 312, "text": "{player} bites at it."},
+    {"frame": 385, "text": "Heavy bars shut in the cell."}
+  ]},
+  {"event": "demo06_01", "clock": "demo", "places": [{"stage": "R_SP107", "room": 0, "layer": 7}], "lines": [
+    {"frame": 20, "text": "In the cell, {player} crouches with bared teeth."},
+    {"frame": 200, "text": "A small figure stands by the wall."},
+    {"frame": 335, "text": "One orange eye shows beneath a tall stone helmet."},
+    {"frame": 474, "text": "The figure leaps close to {player}."},
+    {"after": 3086, "text": "{player} stops snarling."},
+    {"frame": 1104, "text": "{player} snaps at it."},
+    {"frame": 1212, "text": "The figure spreads both arms."},
+    {"frame": 1378, "text": "Between its hands a red light grows, then bursts."},
+    {"frame": 1484, "text": "{player}'s chain breaks."},
+    {"frame": 1791, "text": "The figure scatters, then forms beyond the bars."},
+    {"frame": 1965, "text": "It waves a hand, then leans on a bar."}
+  ]},
+  {"event": "demo06_02", "clock": "demo", "places": [{"stage": "R_SP107", "room": 0, "layer": 10}], "lines": [
+    {"frame": 18, "text": "Out of the cell, {player} looks around a dim passage."},
+    {"frame": 152, "text": "The figure appears."},
+    {"frame": 296, "text": "It sits on {player}'s back."},
+    {"frame": 672, "text": "{player} rears up and howls."}
+  ]},
+  {"event": "demo07_01", "clock": "demo", "places": [{"stage": "R_SP107", "room": 3, "layer": 8}], "lines": [
+    {"frame": 16, "text": "{player} stands in a stone room, the small figure still riding."},
+    {"frame": 132, "text": "Someone in a long hooded cloak faces a window."},
+    {"frame": 244, "text": "{player} growls."},
+    {"frame": 312, "text": "The small figure smiles."},
+    {"frame": 436, "text": "The cloaked person turns around, mouth covered by a scarf."},
+    {"frame": 660, "text": "The small figure grins and leans forward."},
+    {"frame": 1388, "text": "The cloaked person kneels by {player}."},
+    {"after": 3115, "text": "An iron cuff still circles {player}'s leg."},
+    {"frame": 2118, "text": "The cloaked person's head bows."}
+  ]},
+  {"event": "demo07_01b", "clock": "demo", "places": [{"stage": "R_SP107", "room": 3, "layer": 12}], "lines": [
+    {"frame": 44, "text": "In the stone room, the cloaked person faces the window again."},
+    {"frame": 400, "text": "The cloaked person lifts the hood away."},
+    {"frame": 540, "text": "It is a woman with long brown hair, pointed ears and a golden crown."},
+    {"frame": 868, "text": "Midna smiles up at her."},
+    {"frame": 1205, "text": "Midna floats up."},
+    {"frame": 1368, "text": "Midna hangs in the air, back turned."},
+    {"frame": 1592, "text": "Midna drops onto {player}'s back."},
+    {"after": 3133, "text": "{player} looks up at Zelda."}
+  ]},
+  {"event": "demo07_02", "clock": "demo", "places": [{"stage": "R_SP301", "room": 0, "layer": 8}], "lines": [
+    {"frame": 74, "text": "High in a dark hall, stone figures hold three golden triangles."},
+    {"frame": 214, "text": "Below, soldiers guard a throne."},
+    {"frame": 340, "text": "More soldiers face an open doorway, along a blue carpet."},
+    {"frame": 562, "text": "Black smoke rolls in and hides them."},
+    {"frame": 660, "text": "A long-haired woman stands by the throne."},
+    {"frame": 768, "text": "Black creatures crawl out of the smoke."},
+    {"frame": 902, "text": "They knock the soldiers down."},
+    {"frame": 1150, "text": "One creature holds a soldier up by the head."},
+    {"frame": 1260, "text": "Soldiers lie on the steps below the throne."},
+    {"frame": 1380, "text": "Someone in dark robes walks in."},
+    {"frame": 1468, "text": "The robed figure wears a tall, pointed metal helmet. A creature crouches on each side."},
+    {"frame": 1716, "text": "The helmet has bulging eyes and a hanging tongue."},
+    {"frame": 1890, "text": "The figure stops below the throne."},
+    {"frame": 2278, "text": "The woman stands between two soldiers."},
+    {"frame": 2436, "text": "She opens her hand and lets her sword fall."},
+    {"frame": 2594, "text": "It lands on the carpet."},
+    {"frame": 2806, "text": "Above her, the stone figures still hold the triangles."}
+  ]},
+  {"event": "demo07_03", "clock": "demo", "places": [{"stage": "F_SP116", "room": 0, "layer": 8}], "lines": [
+    {"frame": 104, "text": "Smoke and fire rise from a castle."},
+    {"frame": 182, "text": "A crowd watches from a square."},
+    {"frame": 290, "text": "The people fade into floating lights."},
+    {"after": 3134, "text": "The lights go out."},
+    {"frame": 528, "text": "The square is empty. Black flecks drift past the fountain."},
+    {"frame": 654, "text": "Above, the castle still burns."}
+  ]},
+  {"event": "demo08_00", "clock": "demo", "places": [{"stage": "R_SP107", "room": 3, "layer": 10}], "lines": [
+    {"frame": 16, "text": "{player} runs down a dark stairway."},
+    {"frame": 86, "text": "Midna yanks {player} back."},
+    {"frame": 158, "text": "A light nears."},
+    {"frame": 290, "text": "Midna looks up at a high window."}
+  ]},
+  {"event": "demo08_01", "clock": "demo", "places": [{"stage": "R_SP107", "room": 2, "layer": 8}], "lines": [
+    {"frame": 24, "text": "Rain falls on a tall stone tower with a green roof."},
+    {"frame": 240, "text": "Midna floats out of a window."},
+    {"frame": 344, "text": "{player} looks out after Midna."},
+    {"frame": 466, "text": "Midna drifts down to a roof."},
+    {"frame": 602, "text": "{player} follows."},
+    {"frame": 956, "text": "Midna spins and turns into Colin. Then Ilia."},
+    {"after": 3150, "text": "Midna has changed back."},
+    {"frame": 1358, "text": "{player} breaks apart into black squares."},
+    {"frame": 1444, "text": "{player} is gone."}
+  ]},
+  {"event": "demo08_02", "clock": "demo", "places": [{"stage": "F_SP104", "room": 1, "layer": 10}], "lines": [
+    {"frame": 16, "text": "A waterfall pours into a spring."},
+    {"frame": 108, "text": "A rainbow arches above the cliff."},
+    {"frame": 200, "text": "Black squares gather in the sky."},
+    {"frame": 270, "text": "They rain down and form {player}, standing in the water."},
+    {"frame": 700, "text": "A rope bridge leads to a black wall."},
+    {"after": 3152, "text": "{player} is alone in the spring."}
+  ]},
+  {"event": "demo09_00", "clock": "demo", "places": [{"stage": "F_SP104", "room": 1, "layer": 9}], "lines": [
+    {"frame": 40, "text": "The spring goes dark around {player}."},
+    {"frame": 146, "text": "Glowing lines spread over tall stones."},
+    {"frame": 272, "text": "Bright light fills the water."},
+    {"frame": 400, "text": "Patterns shift below the surface."},
+    {"frame": 604, "text": "A ball of light rises out of the spring."},
+    {"frame": 766, "text": "It floats up above the stones."},
+    {"frame": 960, "text": "Curved horns form around it."},
+    {"frame": 1084, "text": "Below them, a huge goat of white light takes shape."},
+    {"frame": 1202, "text": "Rings mark its body."},
+    {"after": 3162, "text": "It towers over {player}, holding the ball between its horns."}
+  ]},
+  {"event": "demo09_01", "clock": "demo", "places": [{"stage": "F_SP108", "room": 0, "layer": 9}], "lines": [
+    {"after": 3165, "text": "Shadow beasts creep to a light."},
+    {"after": 3166, "text": "The woods are dark now under a golden sky."}
+  ]},
+  {"event": "demo09_02", "clock": "demo", "places": [{"stage": "F_SP121", "room": 10, "layer": 12}], "lines": [
+    {"after": 3167, "text": "A vast castle in golden haze."}
+  ]},
+  {"event": "demo09_03", "clock": "demo", "places": [{"stage": "F_SP104", "room": 1, "layer": 11}], "lines": [
+    {"after": 3173, "text": "{player} looks up."},
+    {"after": 3172, "text": "Ordona shines brighter and brighter."},
+    {"frame": 472, "text": "Ordona breaks apart into drifting lights."},
+    {"frame": 640, "text": "The lights fade over the water."},
+    {"frame": 735, "text": "{player} is left alone."}
+  ]},
+  {"event": "demo10", "clock": "demo", "places": [{"stage": "F_SP108", "room": 0, "layer": 10}], "lines": [
+    {"frame": 14, "text": "Midna rides {player}, a shield over Midna's face."},
+    {"frame": 235, "text": "Midna swings a sword about. {player} ducks low."},
+    {"frame": 460, "text": "Midna drops the shield."},
+    {"after": 3183, "text": "Sword and shield crumble into black specks."},
+    {"after": 3184, "text": "Midna leans in."},
+    {"after": 3189, "text": "Midna smiles."}
+  ]},
+  {"event": "demo11", "clock": "demo", "places": [{"stage": "F_SP108", "room": 1, "layer": 11}], "lines": [
+    {"after": 265, "text": "The Vessel, a string of glowing drops, curls up and fades."},
+    {"frame": 262, "text": "The golden dusk lifts, and daylight fills a green forest spring."},
+    {"frame": 474, "text": "Midna floats in, now only a shadow."},
+    {"frame": 846, "text": "Midna twirls and darts off."},
+    {"frame": 945, "text": "Rings spread, and the pool fills with light."},
+    {"frame": 1092, "text": "A glowing ball rises from the water."},
+    {"frame": 1185, "text": "Carved stones light up around it."},
+    {"frame": 1290, "text": "A white figure curls around the ball."},
+    {"frame": 1475, "text": "A huge striped tail sweeps round it."},
+    {"frame": 1620, "text": "It is a great monkey of light, hugging the ball inside its own tail."},
+    {"frame": 2130, "text": "{player} is human again, dressed in a green tunic and cap."},
+    {"frame": 2440, "text": "{player} looks up at the spirit."},
+    {"frame": 2925, "text": "Faron breaks into points of light."},
+    {"frame": 3045, "text": "The lights drift off among the trees."},
+    {"frame": 3285, "text": "{player} lifts a hand and looks at it."},
+    {"frame": 3440, "text": "{player} stands alone in the green water."}
+  ]},
+  {"event": "demo13", "clock": "demo", "places": [{"stage": "R_SP109", "room": 0, "layer": 8}], "lines": [
+    {"frame": 25, "text": "Glowing green, the lost Ordon children huddle around a man."},
+    {"frame": 200, "text": "A man in a metal mask peers outside."},
+    {"after": 3242, "text": "A dark-haired child sits with them."},
+    {"after": 3249, "text": "A girl leans on the long-haired man."},
+    {"after": 3251, "text": "The long-haired man glares."},
+    {"frame": 1244, "text": "The girl slumps onto his lap."},
+    {"frame": 1405, "text": "Barnes pulls his mask down and sinks to the floor."},
+    {"after": 3254, "text": "Barnes scrambles over."},
+    {"after": 3256, "text": "Barnes dashes to a candle with a burning stick."},
+    {"after": 3258, "text": "He lights it, and falls flat."},
+    {"frame": 2262, "text": "Barnes leaps back and lands sitting. He scoots away."},
+    {"after": 3260, "text": "Colin reaches out to Beth."},
+    {"frame": 2676, "text": "Beth lifts her head."},
+    {"frame": 2728, "text": "One by one, the others look up at Colin."},
+    {"frame": 3020, "text": "Talo knits his brow."},
+    {"frame": 3080, "text": "{player}, in wolf form, watches."}
+  ]},
+  {"event": "demo14", "clock": "demo", "places": [{"stage": "F_SP109", "room": 0, "layer": 8}], "lines": [
+    {"after": 265, "text": "The string of glowing drops curls up and rises into a waterfall."},
+    {"frame": 214, "text": "The black specks fade, and daylight returns."},
+    {"frame": 317, "text": "{player} stands there in human form."},
+    {"frame": 385, "text": "A village lies between cliffs."},
+    {"after": 3272, "text": "Midna, a shadow, twirls and leaps away."},
+    {"frame": 672, "text": "The pool blazes with golden light, and the stones around it glow with signs."},
+    {"frame": 868, "text": "A shining ball of light rises from the water."},
+    {"frame": 1132, "text": "White wings unfold around it."},
+    {"frame": 1238, "text": "A huge pale bird rises above the ball."},
+    {"frame": 1356, "text": "It grips the ball and spreads its wings wide."},
+    {"after": 3273, "text": "The bird has a small spotted head."},
+    {"after": 3275, "text": "A mountain glows orange."},
+    {"frame": 1992, "text": "The bird beats its wings slowly and grows transparent."},
+    {"frame": 2316, "text": "It bursts into a cloud of golden sparks."},
+    {"frame": 2464, "text": "{player} stands alone in the pool."}
+  ]},
+  {"event": "demo14_01", "clock": "demo", "places": [{"stage": "F_SP109", "room": 0, "layer": 9}], "lines": [
+    {"frame": 20, "text": "{player} stands at the edge of the spring."},
+    {"frame": 128, "text": "The doors of a house open, and Colin looks out."},
+    {"after": 3277, "text": "Talo shoves past Colin, who falls."},
+    {"frame": 382, "text": "Beth runs out too."},
+    {"frame": 432, "text": "The smallest boy walks past Colin."},
+    {"frame": 510, "text": "They crowd around {player}."},
+    {"frame": 792, "text": "Colin gets up. Renado stands behind him."},
+    {"frame": 884, "text": "They walk over with the dark-haired child. Barnes peers out of the door."},
+    {"after": 3281, "text": "Barnes lifts his mask and waves."},
+    {"after": 3282, "text": "His mask falls shut. Luda smiles."},
+    {"frame": 1553, "text": "Barnes turns and walks off."},
+    {"after": 3283, "text": "Colin looks up at Renado."},
+    {"after": 3292, "text": "They stand together by the spring."},
+    {"frame": 2862, "text": "Talo, Beth and Colin turn around and look up."}
+  ]},
+  {"event": "demo15", "clock": "demo", "places": [{"stage": "F_SP109", "room": 0, "layer": 10}], "lines": [
+    {"frame": 14, "text": "Tall cliffs rise around the village and its spring."},
+    {"frame": 158, "text": "Talo and Beth talk in the street."},
+    {"frame": 328, "text": "They look up the road."},
+    {"frame": 400, "text": "A huge horned rider charges in on an armored boar."},
+    {"frame": 532, "text": "Talo and Beth stare."},
+    {"frame": 630, "text": "Talo turns and runs. Beth stays."},
+    {"frame": 708, "text": "Colin crouches by a door with the smallest boy."},
+    {"frame": 850, "text": "Talo runs on. Beth does not move."},
+    {"frame": 960, "text": "The horned rider bears down on her, two more behind him."},
+    {"frame": 1095, "text": "Colin runs to her, right in front of the boars."},
+    {"frame": 1236, "text": "He pushes her out of the way."},
+    {"frame": 1311, "text": "Barnes opens a door and looks out."},
+    {"frame": 1420, "text": "Colin hangs limp from the horned rider's hand."},
+    {"frame": 1545, "text": "The rider lifts his visor. His face is green, his eyes orange."},
+    {"frame": 1680, "text": "Barnes pulls down his mask."},
+    {"frame": 1829, "text": "{player} gallops into the village on the horse."},
+    {"frame": 1969, "text": "He grits his teeth."},
+    {"frame": 2040, "text": "The horned rider lifts Colin high over his head."},
+    {"frame": 2146, "text": "The boar rears and turns."},
+    {"frame": 2206, "text": "The riders gallop off."},
+    {"frame": 2262, "text": "{player} bends low and rides after them."}
+  ]},
+  {"event": "demo16", "clock": "demo", "places": [{"stage": "F_SP109", "room": 0, "layer": 11}], "lines": [
+    {"frame": 30, "text": "At sunset, {player} looks down and blinks."},
+    {"frame": 313, "text": "Colin lies in his arms."},
+    {"frame": 372, "text": "Talo bends over them."},
+    {"frame": 440, "text": "Beth looks down too."},
+    {"frame": 534, "text": "Luda, Renado and the smallest boy stand close."},
+    {"frame": 713, "text": "Colin smiles a little."},
+    {"frame": 884, "text": "Beth and Talo look down at him."},
+    {"frame": 985, "text": "Beth closes her eyes and bows her head."},
+    {"frame": 1388, "text": "Colin raises an open hand."},
+    {"frame": 1484, "text": "He makes a fist."},
+    {"frame": 1526, "text": "He holds it under his chin."},
+    {"frame": 2115, "text": "{player} nods."},
+    {"frame": 2176, "text": "Colin smiles, then closes his eyes."},
+    {"frame": 2297, "text": "Beth and Talo rush to him."},
+    {"frame": 2388, "text": "Talo lays an ear on his chest."},
+    {"frame": 2470, "text": "Renado steps in."},
+    {"frame": 2525, "text": "He holds Colin in his arms."},
+    {"frame": 2590, "text": "{player} stands and faces him."},
+    {"frame": 2690, "text": "Renado carries Colin off. Beth walks at his side."},
+    {"frame": 2810, "text": "Luda follows. Talo looks back at {player}, then goes too."},
+    {"frame": 2975, "text": "Alone, {player} lowers his head."},
+    {"frame": 3060, "text": "He raises it again."},
+    {"frame": 3130, "text": "He stands at the edge of the village, in the low red light."}
+  ]},
+  {"event": "demo17", "clock": "demo", "places": [{"stage": "F_SP109", "room": 0, "layer": 12}], "lines": [
+    {"frame": 46, "text": "A waterfall spills into the village spring."},
+    {"frame": 140, "text": "Black specks form {player} in the water."},
+    {"frame": 463, "text": "He turns his head."},
+    {"frame": 505, "text": "Renado and the children stand near a house."},
+    {"frame": 676, "text": "Colin walks to him alone, stumbles and falls."},
+    {"frame": 772, "text": "{player} takes his shoulder."},
+    {"frame": 908, "text": "Colin looks up at him."},
+    {"frame": 1436, "text": "Colin bows his head. He pushes himself up onto his feet."},
+    {"frame": 1778, "text": "{player} smiles a little."},
+    {"frame": 1906, "text": "A memory of Colin in a wood."},
+    {"frame": 2786, "text": "Renado bows his head."},
+    {"frame": 2838, "text": "Luda bows."},
+    {"frame": 2924, "text": "Talo and Beth bend low."},
+    {"frame": 2980, "text": "The smallest boy watches from farther back."},
+    {"frame": 3074, "text": "{player} looks at them."}
+  ]},
+  {"event": "demo18", "clock": "demo", "places": [{"stage": "F_SP115", "room": 1, "layer": 8}], "lines": [
+    {"frame": 10, "text": "Glowing orbs on a chain come down."},
+    {"frame": 158, "text": "The chain sinks into the pool."},
+    {"frame": 232, "text": "The gold light fades to blue green."},
+    {"frame": 314, "text": "Midna, a dark shadow, drops in."},
+    {"frame": 664, "text": "Dark water swirls into the pool."},
+    {"frame": 735, "text": "The pool fills with light. Green patterns glow on the roots."},
+    {"frame": 866, "text": "{player}, human again, stands on a rock before it."},
+    {"frame": 975, "text": "A patterned orb of light rises."},
+    {"frame": 1042, "text": "A huge serpent of light holds it in its jaws."},
+    {"frame": 1145, "text": "It dives under."},
+    {"frame": 1207, "text": "It swims just below the surface."},
+    {"frame": 1476, "text": "It bursts up in front of {player}."},
+    {"frame": 1578, "text": "It lowers its head, the orb in its jaws."},
+    {"frame": 1992, "text": "{player} closes his eyes."},
+    {"frame": 2050, "text": "In the dark, {player} floats in his old village clothes."},
+    {"frame": 2899, "text": "Three lights fly together."},
+    {"frame": 3428, "text": "Ilia holds a curved dagger."},
+    {"frame": 3486, "text": "Her eyes are blank white."},
+    {"frame": 3550, "text": "She lunges, dagger raised."},
+    {"frame": 3614, "text": "A flash, and the dagger falls."},
+    {"frame": 3766, "text": "A sword stands stuck in the ground."},
+    {"frame": 3842, "text": "{player} stands by it, eyes white too, and walks off."},
+    {"frame": 3984, "text": "{player}, in green, runs to three golden triangles on a hill."},
+    {"frame": 4124, "text": "Dark figures rise."},
+    {"frame": 4606, "text": "A great carved stone hides the light."},
+    {"frame": 4682, "text": "The red-eyed figures, shaped like {player}, reach out."},
+    {"frame": 4790, "text": "{player} turns to dust."},
+    {"frame": 4880, "text": "One figure becomes {player}, with blank white eyes."},
+    {"frame": 4990, "text": "He smiles between the other two."},
+    {"frame": 5192, "text": "Great orbs of light come down."},
+    {"frame": 5706, "text": "The stone sinks away behind them."},
+    {"frame": 5814, "text": "The one with white eyes screams."},
+    {"frame": 5925, "text": "Now the hill is empty."},
+    {"frame": 6980, "text": "Many Ilias fall head first through the dark."},
+    {"frame": 7100, "text": "{player} grins in the cave."},
+    {"frame": 7206, "text": "His eyes open wide."},
+    {"frame": 7326, "text": "He kneels by the pool."}
+  ]},
+  {"event": "demo19_01", "clock": "demo", "places": [{"stage": "R_SP116", "room": 5, "layer": 8}], "lines": [
+    {"after": 3401, "text": "A hunched old man in thick round glasses peers up at {player}."},
+    {"frame": 238, "text": "He turns and shuffles out through the door."},
+    {"frame": 412, "text": "Ilia runs after him, but the door is shut."},
+    {"frame": 507, "text": "She turns back, her head bowed."},
+    {"frame": 632, "text": "She looks up, then closes her eyes and turns away."},
+    {"frame": 740, "text": "She walks off slowly."},
+    {"frame": 829, "text": "A white cat stands by a woman's skirt."},
+    {"frame": 915, "text": "She is big and red-haired."},
+    {"frame": 1049, "text": "Ilia sits down by a table where a Zora child lies."},
+    {"frame": 1158, "text": "The cat is on the table. Ilia bends over the child."},
+    {"frame": 1268, "text": "The child's eyes are closed."},
+    {"frame": 1338, "text": "The woman smiles down at them."},
+    {"frame": 1669, "text": "Ilia stands."},
+    {"after": 3406, "text": "Five helmeted soldiers with spears stand in a row."},
+    {"frame": 1978, "text": "They raise their spears and wave them."},
+    {"after": 3408, "text": "The soldiers lower their spears."},
+    {"frame": 2492, "text": "Now only one soldier is left."},
+    {"frame": 2602, "text": "He turns and hurries off."},
+    {"frame": 2655, "text": "The woman frowns."},
+    {"after": 3412, "text": "The woman looks at {player}, her hands on her hips."},
+    {"frame": 3036, "text": "Ilia lowers her eyes."},
+    {"after": 3413, "text": "Ilia looks up at the woman, then walks off behind her."},
+    {"frame": 3392, "text": "The woman walks up to {player}."},
+    {"frame": 3932, "text": "She smiles at {player}."},
+    {"frame": 4226, "text": "The white cat sits beside her."}
+  ]},
+  {"event": "demo19_02", "clock": "demo", "places": [{"stage": "F_SP122", "room": 8, "layer": 8}], "lines": [
+    {"frame": 16, "text": "Golden haze hangs over a long stone bridge."},
+    {"frame": 254, "text": "The red-haired woman, Ilia and {player} look on."},
+    {"frame": 515, "text": "The horned rider sits there on a huge armored boar."},
+    {"frame": 950, "text": "A covered wagon and two horses wait up the hill."},
+    {"frame": 1066, "text": "{player} rides down a road beside the wagon."},
+    {"after": 3423, "text": "Ilia looks out of the wagon."},
+    {"after": 3426, "text": "The woman looks back and smiles."},
+    {"frame": 2205, "text": "{player} smiles a little."}
+  ]},
+  {"event": "demo20_01", "clock": "demo", "places": [{"stage": "F_SP115", "room": 1, "layer": 9}], "lines": [
+    {"frame": 14, "text": "A cave with a still pool."},
+    {"frame": 92, "text": "{player} takes shape on a rock."},
+    {"frame": 258, "text": "He turns. The robed figure in the tall metal helmet is there."},
+    {"frame": 448, "text": "The pool fills with light."},
+    {"frame": 543, "text": "Lanayru rises, a shining orb in its jaws."},
+    {"frame": 782, "text": "A flash, and the serpent falls back."},
+    {"frame": 880, "text": "It fades, and only the orb is left."},
+    {"frame": 966, "text": "The figure holds out an arm."},
+    {"frame": 1031, "text": "The orb drops into the pool, and the light goes out."},
+    {"frame": 1147, "text": "Black specks drift in a golden haze."},
+    {"frame": 1336, "text": "{player} lies on the ground."},
+    {"frame": 1430, "text": "Now he is a wolf. Midna sits beside him."},
+    {"frame": 1613, "text": "Midna rises into the air over the pool."},
+    {"frame": 1728, "text": "Zant turns to her."},
+    {"frame": 1821, "text": "The Fused Shadows circle her."},
+    {"after": 3475, "text": "They vanish."},
+    {"frame": 2236, "text": "Midna is thrown across the cave."},
+    {"frame": 2553, "text": "A red orb hangs over Zant."},
+    {"frame": 2615, "text": "{player} leaps at him."},
+    {"frame": 2673, "text": "The orb flings him back."},
+    {"frame": 2799, "text": "Midna crouches by the wolf."},
+    {"frame": 2932, "text": "Her hand is on his muzzle."},
+    {"frame": 3032, "text": "A dark shard with glowing orange lines sinks into the wolf's brow."},
+    {"frame": 3213, "text": "Midna is pulled to Zant's side."},
+    {"frame": 3642, "text": "The tongue of his helmet slides back. His mouth shows."},
+    {"frame": 4000, "text": "Midna turns from him and slips away."},
+    {"frame": 4284, "text": "Midna, back beside the wolf, rises into the air."},
+    {"frame": 4444, "text": "Zant stretches out his arm."},
+    {"frame": 4508, "text": "Midna hangs over the pool. Light fills it."},
+    {"frame": 4600, "text": "Lanayru rises before her."},
+    {"frame": 4703, "text": "The light turns white around her."},
+    {"frame": 4803, "text": "Bright rays fill the cave."},
+    {"frame": 4990, "text": "A ball of light swallows her."},
+    {"frame": 5081, "text": "It is gone. Zant stands alone by the pool."},
+    {"frame": 5322, "text": "He turns his back on the water."}
+  ]},
+  {"event": "demo20_02", "clock": "demo", "places": [{"stage": "F_SP121", "room": 10, "layer": 11}], "lines": [
+    {"frame": 22, "text": "The castle stands black against the night."},
+    {"frame": 112, "text": "A ball of light shines by a bridge."},
+    {"frame": 248, "text": "{player}, in wolf form, drops out of it with Midna on his back."},
+    {"frame": 504, "text": "He lifts his head."},
+    {"frame": 650, "text": "He hangs his head, then lifts it."},
+    {"frame": 792, "text": "Midna lies limp."},
+    {"after": 3488, "text": "Her skin is pale."}
+  ]},
+  {"event": "demo21", "clock": "demo", "places": [{"stage": "R_SP107", "room": 3, "layer": 9}], "lines": [
+    {"frame": 20, "text": "A dark stone room at night. A red chair stands by barred windows."},
+    {"frame": 160, "text": "{player}, in wolf form, walks in with Midna."},
+    {"frame": 285, "text": "Midna lies on the floor, a black shadow in pale light."},
+    {"frame": 412, "text": "A pale hand reaches down and touches her face."},
+    {"frame": 515, "text": "It is Princess Zelda, in a gray hooded cloak, a purple cloth over her mouth."},
+    {"after": 3502, "text": "Zelda takes Midna's hand in both of hers."},
+    {"frame": 918, "text": "She bows her head over it."},
+    {"frame": 1232, "text": "She reaches out to the wolf. Three golden triangles glow on her hand."},
+    {"frame": 1381, "text": "She touches his head."},
+    {"after": 3512, "text": "She holds up the hand with the triangles."},
+    {"frame": 2583, "text": "Zelda kneels beside Midna."},
+    {"frame": 2990, "text": "Zelda's hands glow white around Midna's."},
+    {"frame": 3115, "text": "Golden sparks rise around Midna."},
+    {"frame": 3275, "text": "Midna floats up off the floor."},
+    {"frame": 3477, "text": "Zelda opens her eyes."},
+    {"frame": 3595, "text": "A golden glow spreads over Midna."},
+    {"frame": 3685, "text": "She shuts her eyes."},
+    {"frame": 3747, "text": "Midna's hand slides out of Zelda's."},
+    {"frame": 3850, "text": "Zelda's hands fade away."},
+    {"frame": 3928, "text": "They are gone."},
+    {"frame": 3985, "text": "Midna drifts down beside the wolf."},
+    {"frame": 4078, "text": "She is no longer a shadow."},
+    {"frame": 4228, "text": "The floor in front of them is empty."},
+    {"frame": 4425, "text": "Midna lowers her head."},
+    {"frame": 4565, "text": "Midna leaps onto the wolf's back."},
+    {"frame": 4859, "text": "Through the barred windows, the red chair stands empty."}
+  ]},
+  {"event": "demo21_02", "clock": "demo", "places": [{"stage": "F_SP122", "room": 8, "layer": 9}], "lines": [
+    {"frame": 14, "text": "Hyrule Castle rises behind a high wall."},
+    {"frame": 104, "text": "Black specks turn into {player}, the wolf. He runs off."},
+    {"frame": 412, "text": "Golden light forms around the castle."},
+    {"frame": 545, "text": "A giant golden diamond closes around the castle."},
+    {"frame": 700, "text": "Lines like a maze cover its sides."},
+    {"frame": 885, "text": "The wolf runs on across the field, with Midna on his back."},
+    {"frame": 1012, "text": "Out here she is a black shadow again."},
+    {"frame": 1130, "text": "She holds a hand up to her face."},
+    {"frame": 1258, "text": "She bends low over his back."},
+    {"frame": 1340, "text": "They run out of sight past the trees."}
+  ]},
+  {"event": "demo22_01", "clock": "demo", "places": [{"stage": "F_SP117", "room": 1, "layer": 0}], "lines": [
+    {"frame": 25, "text": "A sword with a purple hilt stands upright among misty ruins. Its blade glows whiter and whiter."},
+    {"frame": 243, "text": "{player}, in wolf form, shrinks back. The sword shoots out rays of light."},
+    {"frame": 392, "text": "{player}'s jaws open wide."},
+    {"frame": 447, "text": "Rays burst from {player}'s body too, and it turns black."},
+    {"frame": 562, "text": "Everything goes white."},
+    {"frame": 657, "text": "Out of a dark cloud comes a black crystal with orange markings, floating in the air."},
+    {"frame": 892, "text": "Light shoots up at the foot of the sword."},
+    {"frame": 967, "text": "{player}, in human form, pulls out the sword."},
+    {"frame": 1126, "text": "{player} holds it up high. The mist begins to clear."},
+    {"frame": 1347, "text": "Midna lowers her hands from her face."},
+    {"frame": 1539, "text": "Light flashes on the tip of the blade."},
+    {"frame": 1658, "text": "{player} holds the purple, winged hilt and gazes up at the sword."},
+    {"frame": 1865, "text": "{player} swings the sword in wide arcs, then lowers it."},
+    {"frame": 2043, "text": "Midna floats close by."},
+    {"after": 3533, "text": "The crystal hovers above her hand."},
+    {"after": 3537, "text": "The crystal is gone."},
+    {"after": 3539, "text": "Midna leans on {player}."},
+    {"frame": 3240, "text": "Midna lets go and floats back."},
+    {"frame": 3342, "text": "She dives down and is gone."},
+    {"frame": 3438, "text": "{player} puts the sword away and faces a ruined archway."}
+  ]},
+  {"event": "demo22_02", "clock": "demo", "places": [{"stage": "F_SP117", "room": 1, "layer": 9}], "lines": [
+    {"frame": 5, "text": "{player} stands with bowed head."},
+    {"frame": 68, "text": "Midna floats up."},
+    {"after": 3533, "text": "A black crystal hovers above her hand."},
+    {"after": 3537, "text": "The crystal is gone."},
+    {"after": 3539, "text": "Midna leans on {player}."},
+    {"frame": 1260, "text": "Midna lets go and floats back."},
+    {"frame": 1362, "text": "She dives down and is gone."},
+    {"frame": 1458, "text": "{player} turns to face a ruined archway."}
+  ]},
+  {"event": "demo23_01", "clock": "demo", "places": [{"stage": "F_SP124", "room": 0, "layer": 8}], "lines": [
+    {"after": 1119, "text": "{player} stands on a dune, tiny before a wide desert of sand and rock."},
+    {"frame": 426, "text": "Midna floats beside {player}, arms crossed."}
+  ]},
+  {"event": "demo23_02", "clock": "demo", "places": [{"stage": "D_MN08", "room": 0, "layer": 8}], "lines": [
+    {"after": 3559, "text": "Red signs glow on a stone tower."}
+  ]},
+  {"event": "demo23_03", "clock": "demo", "places": [{"stage": "F_SP124", "room": 0, "layer": 9}], "lines": [
+    {"after": 3562, "text": "Midna bares her teeth."}
+  ]},
+  {"event": "demo23_04", "clock": "demo", "places": [{"stage": "D_MN08", "room": 9, "layer": 8}], "lines": [
+    {"frame": 55, "text": "Shadow beasts crawl across a stone floor, round masks over their faces."},
+    {"frame": 232, "text": "Zant comes down a dark hall, beasts on both sides."},
+    {"frame": 378, "text": "His metal helmet hides his face."}
+  ]},
+  {"event": "demo23_06", "clock": "demo", "places": [{"stage": "F_SP124", "room": 0, "layer": 10}], "lines": [
+    {"after": 3570, "text": "Midna's hand rests on {player}'s cheek."},
+    {"frame": 574, "text": "She dives down and is gone."},
+    {"frame": 632, "text": "Tall pillars rise beyond the dunes."}
+  ]},
+  {"event": "demo24_01", "clock": "demo", "places": [{"stage": "F_SP125", "room": 4, "layer": 11}], "lines": [
+    {"frame": 14, "text": "{player} faces the broken Mirror of Twilight."},
+    {"frame": 104, "text": "The missing pieces circle through the air."},
+    {"frame": 240, "text": "One by one, they fit into place."},
+    {"frame": 314, "text": "The whole mirror starts to shine."},
+    {"frame": 380, "text": "High up hangs a huge black stone, bound in chains."},
+    {"frame": 485, "text": "The chains glow white and turn to dust."},
+    {"frame": 560, "text": "The stone drops and lands upright in the sand."},
+    {"frame": 649, "text": "The mirror blazes. Rings of white signs pour out of it."},
+    {"frame": 760, "text": "Then only a beam of light is left."},
+    {"frame": 838, "text": "It draws a great wheel of white lines on the stone."},
+    {"after": 3583, "text": "The wheel is now a deep tunnel."},
+    {"after": 3585, "text": "She sees the sages."},
+    {"after": 3588, "text": "All the sages have bowed their heads to Midna."},
+    {"frame": 1910, "text": "Midna lowers her head."}
+  ]},
+  {"event": "demo24_02", "clock": "demo", "places": [{"stage": "D_MN08", "room": 11, "layer": 9}], "lines": [
+    {"frame": 98, "text": "The past. A robed figure backs away from Zant on a terrace."},
+    {"frame": 220, "text": "It holds out one hand. Zant keeps coming."},
+    {"frame": 312, "text": "Zant bends back and swings his arms."},
+    {"frame": 395, "text": "One sleeve grows huge and strikes with a green flash."},
+    {"frame": 500, "text": "Midna lies on the floor, small, in the body she has now."},
+    {"frame": 632, "text": "Slowly, she gets up and looks at her hands."}
+  ]},
+  {"event": "demo24_03", "clock": "demo", "places": [{"stage": "F_SP108", "room": 0, "layer": 7}], "lines": [
+    {"frame": 107, "text": "In the woods, a shadow beast grabs {player}."},
+    {"frame": 200, "text": "Now a wolf, {player} is dragged."},
+    {"frame": 345, "text": "Midna watches from beside a tree."},
+    {"frame": 445, "text": "She begins to smile."}
+  ]},
+  {"event": "demo24_04", "clock": "demo", "places": [{"stage": "F_SP125", "room": 4, "layer": 12}], "lines": [
+    {"frame": 22, "text": "In the Mirror Chamber, {player} faces Midna."},
+    {"after": 3596, "text": "Midna looks down."},
+    {"frame": 555, "text": "They face each other."},
+    {"after": 3598, "text": "Midna holds out one hand, then closes it."},
+    {"frame": 812, "text": "Then she dives into {player}'s shadow."},
+    {"frame": 890, "text": "Behind {player}, the sages have appeared."},
+    {"frame": 998, "text": "All five stand in a row."},
+    {"frame": 1062, "text": "They bow, and slowly fade away."},
+    {"frame": 1165, "text": "{player} walks off across the sand."}
+  ]},
+  {"event": "demo24_05", "clock": "demo", "places": [{"stage": "D_MN08", "room": 0, "layer": 9}], "lines": [
+    {"frame": 26, "text": "Midna stands alone below dark, floating towers."},
+    {"frame": 130, "text": "She drops onto her hands and knees."},
+    {"frame": 258, "text": "Then she raises her head and stands up."},
+    {"frame": 380, "text": "Before her, a stone helmet takes shape in the air."},
+    {"frame": 490, "text": "It rises above her. It is the helmet she always wears."},
+    {"frame": 677, "text": "Midna looks up at it with bared teeth."},
+    {"frame": 775, "text": "Her mouth spreads into a wide grin."}
+  ]},
+  {"event": "demo25_01", "clock": "demo", "places": [{"stage": "D_MN08A", "room": 10, "layer": 9}], "lines": [
+    {"frame": 22, "text": "Midna hovers before a tall doorway."},
+    {"frame": 118, "text": "The Fused Shadows circle around Midna."},
+    {"frame": 245, "text": "They sink into her."},
+    {"frame": 290, "text": "Everything turns white."},
+    {"frame": 385, "text": "Midna stares at her hands."},
+    {"frame": 472, "text": "She holds one to her mouth."},
+    {"frame": 684, "text": "Zant sits on the throne, his arms and head hanging down."},
+    {"after": 3652, "text": "Now he has lifted his head."},
+    {"after": 3653, "text": "His eyes glow orange."},
+    {"frame": 1572, "text": "Zant bends forward. Then he raises his head, his mouth wide open."},
+    {"frame": 1708, "text": "Midna's hair turns red and shoots up."},
+    {"frame": 1776, "text": "Like spears, the red strands pierce Zant's chest."},
+    {"frame": 1907, "text": "He bursts to pieces."},
+    {"frame": 1975, "text": "Midna's hair draws back in under her helmet."},
+    {"frame": 2285, "text": "The throne is empty."},
+    {"frame": 2400, "text": "Midna and {player} stand at the foot of the steps."},
+    {"after": 3658, "text": "{player} looks straight at her."},
+    {"after": 3660, "text": "Her fingers have curled in."},
+    {"frame": 3007, "text": "A black patch spreads over the floor. Green light rises from it."}
+  ]},
+  {"event": "demo26", "clock": "demo", "places": [{"stage": "F_SP116", "room": 1, "layer": 9}], "lines": [
+    {"frame": 28, "text": "Hyrule Castle stands inside a pyramid of golden light."},
+    {"frame": 205, "text": "Midna flies up to the open gates and turns around."},
+    {"frame": 342, "text": "The Fused Shadows appear and close in on her."},
+    {"frame": 462, "text": "They lock over her head and body like armor."},
+    {"frame": 560, "text": "Golden light washes over the gates."},
+    {"frame": 702, "text": "Midna shoots off, circling up toward the roof."},
+    {"frame": 995, "text": "The golden pyramid shines brighter."},
+    {"frame": 1192, "text": "A huge glowing hand reaches over the edge of the roof."},
+    {"frame": 1318, "text": "A giant climbs up after it, wearing Midna's stone armor."},
+    {"frame": 1440, "text": "It has many long arms, and its black body is covered in shining lines."},
+    {"frame": 1584, "text": "It leaps onto the golden pyramid."},
+    {"frame": 1770, "text": "A long spear of light appears in one hand."},
+    {"frame": 1875, "text": "The giant draws back its arm."},
+    {"frame": 1948, "text": "It drives the spear down into the pyramid."},
+    {"frame": 2100, "text": "Beams of light burst out of the pyramid."},
+    {"frame": 2205, "text": "The castle vanishes in the glare. Everything turns white."},
+    {"frame": 2500, "text": "Midna lies still, her eye almost closed."},
+    {"frame": 2616, "text": "Slowly, it opens."},
+    {"frame": 2692, "text": "{player} is holding her in both arms. Rain is falling."},
+    {"frame": 2806, "text": "They both look up."},
+    {"frame": 2925, "text": "The golden pyramid is gone. The towers stand free under a gray sky."}
+  ]},
+  {"event": "demo27_01", "clock": "demo", "places": [{"stage": "D_MN09A", "room": 50, "layer": 8}], "lines": [
+    {"frame": 14, "text": "{player} and Midna stand in a vast, ruined throne room."},
+    {"frame": 124, "text": "A giant stone head lies broken on the floor. They stop beside it."},
+    {"frame": 315, "text": "High above the throne, statues hold up three golden triangles."},
+    {"frame": 462, "text": "Zelda hangs in the gap between them, eyes closed."},
+    {"frame": 580, "text": "Midna stretches an arm in front of {player}."},
+    {"after": 3671, "text": "On the throne sits a man in black armor."},
+    {"frame": 932, "text": "Ganondorf leans forward. A glowing white sword lies across his lap."},
+    {"frame": 1071, "text": "He stands up. A white scar shines on his chest."},
+    {"after": 3673, "text": "Midna grins."},
+    {"after": 3676, "text": "He makes a fist."},
+    {"after": 3677, "text": "The white sword hangs at his hip as he moves beside the throne."},
+    {"frame": 2352, "text": "He turns away."},
+    {"after": 3678, "text": "Zelda hangs above him, head bowed."},
+    {"frame": 2499, "text": "Ganondorf turns back."},
+    {"after": 3679, "text": "Three golden triangles light up on his raised hand."},
+    {"after": 3682, "text": "She throws her arms wide."},
+    {"frame": 3305, "text": "He smiles."},
+    {"frame": 3487, "text": "Black specks drift around him."},
+    {"frame": 3815, "text": "He reaches up toward Zelda."},
+    {"frame": 3907, "text": "Midna flies up. {player} reaches out after her."},
+    {"frame": 4013, "text": "She stops beside Zelda and spreads her arms."},
+    {"frame": 4127, "text": "Ganondorf breaks apart into black specks."},
+    {"frame": 4235, "text": "The specks gather into a ball, then shoot past Midna, toward Zelda."},
+    {"frame": 4512, "text": "Midna reaches for Zelda."},
+    {"frame": 4597, "text": "She lays a hand on Zelda's shoulder."},
+    {"frame": 4757, "text": "She bows her head."},
+    {"frame": 4839, "text": "Dark lines run across Zelda's face."},
+    {"frame": 4915, "text": "Midna is flung across the hall."},
+    {"frame": 4978, "text": "She lies still. {player} runs to her."},
+    {"frame": 5059, "text": "Behind {player}, a wall of orange light rises."},
+    {"frame": 5172, "text": "{player} turns. Zelda stands there."},
+    {"frame": 5250, "text": "Dark lines mark her skin."},
+    {"after": 3688, "text": "She holds a sword."},
+    {"after": 3689, "text": "She floats up."}
+  ]},
+  {"event": "demo27_02", "clock": "demo", "places": [{"stage": "D_MN09A", "room": 50, "layer": 10}], "lines": [
+    {"frame": 26, "text": "A wall of light fades from the doorway."},
+    {"frame": 124, "text": "Beyond it, Midna gets to her feet."},
+    {"frame": 209, "text": "She rises into the air. The Fused Shadows circle her."},
+    {"frame": 322, "text": "Zelda presses a hand to her chest."},
+    {"frame": 405, "text": "She looks up and lifts an arm."},
+    {"frame": 469, "text": "Midna is the giant again, with glowing arms."},
+    {"frame": 562, "text": "Its hands pin Zelda to the throne. Black specks burst out of her."},
+    {"frame": 688, "text": "The hands let go and vanish."},
+    {"frame": 775, "text": "Zelda sits still, eyes closed. The dark lines are gone."},
+    {"frame": 893, "text": "Black specks drift past {player}."},
+    {"frame": 959, "text": "{player} turns."},
+    {"frame": 1014, "text": "Black smoke boils up from the floor by the doorway."},
+    {"frame": 1127, "text": "Midna, small again, flies to {player}."},
+    {"frame": 1219, "text": "They look at each other."},
+    {"frame": 1299, "text": "In the doorway crouches a huge black beast."}
+  ]},
+  {"event": "demo28_01", "clock": "demo", "places": [{"stage": "D_MN09A", "room": 50, "layer": 9}], "lines": [
+    {"frame": 19, "text": "A huge beast with a red mane lies on the floor. Smoke rises from its body."},
+    {"frame": 300, "text": "{player} and Midna stand beside it."},
+    {"frame": 464, "text": "A light begins to glow in Midna's chest."},
+    {"frame": 580, "text": "Sparks drift out of it and fly away."},
+    {"frame": 676, "text": "They stream into Zelda, on the throne. She begins to shine."},
+    {"frame": 846, "text": "Slowly, Zelda opens her eyes."},
+    {"after": 3702, "text": "Zelda looks at her."},
+    {"frame": 1490, "text": "Midna bows her head, eyes closed."},
+    {"frame": 1625, "text": "Zelda looks up at {player}."},
+    {"frame": 1788, "text": "Where the beast lay, yellow fire bursts up from the floor."},
+    {"frame": 1920, "text": "It grows, and a face of flame forms in it."},
+    {"frame": 2101, "text": "Midna closes her eye."},
+    {"frame": 2154, "text": "The Fused Shadows circle the three of them."},
+    {"frame": 2293, "text": "They gather around Midna."},
+    {"frame": 2504, "text": "{player} reaches out to her."},
+    {"frame": 2604, "text": "{player} breaks apart into black specks. They fly up and away."},
+    {"frame": 2808, "text": "Midna stays behind."},
+    {"frame": 2930, "text": "The Fused Shadows close over her."},
+    {"frame": 3008, "text": "She grows into the giant, with its many shining arms."},
+    {"frame": 3128, "text": "The face of flame opens its mouth."},
+    {"frame": 3270, "text": "The giant rises under the domed ceiling, arms hanging down."},
+    {"frame": 3543, "text": "A spear of light appears in its hands."},
+    {"frame": 3615, "text": "It drives the spear down. Everything turns white."}
+  ]},
+  {"event": "demo28_02", "clock": "demo", "places": [{"stage": "D_MN09C", "room": 0, "layer": 8}], "lines": [
+    {"frame": 14, "text": "Under a yellow sky stands the black shape of Hyrule Castle."},
+    {"frame": 137, "text": "Black specks gather into Zelda and {player}."},
+    {"frame": 293, "text": "They stand on a wide field of grass."},
+    {"frame": 447, "text": "They look toward the castle."},
+    {"frame": 607, "text": "The castle blows apart in black smoke."},
+    {"frame": 706, "text": "{player} and Zelda stare at it."},
+    {"frame": 771, "text": "A rider on a black horse waits in front of the smoke."},
+    {"frame": 958, "text": "The horse rears, its eyes glowing red."},
+    {"frame": 1118, "text": "Ganondorf holds up Midna's stone helmet."},
+    {"frame": 1242, "text": "{player}'s eyes go wide."},
+    {"frame": 1353, "text": "He crushes it in his fist."},
+    {"frame": 1408, "text": "He draws a glowing sword."},
+    {"frame": 1502, "text": "The horse charges. Pale ghostly riders rise behind him."},
+    {"frame": 1618, "text": "They gallop over the broken helmet."},
+    {"frame": 1716, "text": "{player} watches them come."},
+    {"frame": 1894, "text": "Zelda closes her eyes."},
+    {"after": 3706, "text": "In a flash, {player} and Zelda are gone."}
+  ]},
+  {"event": "demo28_03", "clock": "demo", "places": [{"stage": "R_SP300", "room": 0, "layer": 8}], "lines": [
+    {"frame": 14, "text": "A white plain under a black sky."},
+    {"frame": 84, "text": "The light spirits appear: a goat, a monkey, a bird, a snake."},
+    {"frame": 268, "text": "They leave four balls of light."},
+    {"frame": 375, "text": "The lights circle Zelda."},
+    {"frame": 458, "text": "She opens her arms. The light bursts."},
+    {"frame": 545, "text": "Three golden arrows float before her."},
+    {"frame": 702, "text": "Zelda lifts her head."},
+    {"after": 3707, "text": "{player} faces her."},
+    {"after": 3709, "text": "Zelda lays a hand on her chest and bows low."},
+    {"frame": 1205, "text": "{player} holds out a hand."},
+    {"frame": 1290, "text": "She stands up straight."},
+    {"frame": 1366, "text": "She takes the hand, and all turns white."}
+  ]},
+  {"event": "demo29", "clock": "demo", "places": [{"stage": "D_MN09C", "room": 0, "layer": 10}], "lines": [
+    {"frame": 16, "text": "Ganondorf kneels on the grass, his head down."},
+    {"frame": 135, "text": "He gets to his feet."},
+    {"frame": 204, "text": "A sword is stuck through his chest."},
+    {"frame": 760, "text": "Three triangles glow on the back of his hand, then fade."},
+    {"frame": 900, "text": "His arm drops."},
+    {"frame": 972, "text": "He stands tall against the yellow sky."},
+    {"frame": 1244, "text": "Zant appears in green light."},
+    {"frame": 1346, "text": "His head jerks aside."},
+    {"frame": 1398, "text": "Ganondorf's eyes turn white."},
+    {"frame": 1522, "text": "He stands without moving, the sword still in him."},
+    {"frame": 1749, "text": "{player} and Zelda stand facing him."},
+    {"frame": 1969, "text": "Zelda bows her head."},
+    {"frame": 2134, "text": "All goes dark."}
+  ]},
+  {"event": "demo30_01", "clock": "demo", "places": [{"stage": "D_MN09C", "room": 0, "layer": 9}], "lines": [
+    {"frame": 14, "text": "{player} stands on the field."},
+    {"frame": 84, "text": "Balls of golden light appear behind {player}."},
+    {"frame": 180, "text": "{player} turns to look."},
+    {"frame": 240, "text": "The light spirits take shape: the goat, the monkey, the bird, the snake."},
+    {"frame": 470, "text": "A tiny figure stands in front of them."},
+    {"frame": 732, "text": "The spirits fade away."},
+    {"frame": 856, "text": "The tiny figure has the horns of Midna's helmet."},
+    {"frame": 942, "text": "{player} gazes ahead."},
+    {"frame": 1076, "text": "Zelda stands beside {player}."},
+    {"frame": 1175, "text": "{player} walks away, then breaks into a run."},
+    {"frame": 1345, "text": "{player} races up the hill."},
+    {"frame": 1515, "text": "A small dark shape sits on the ground ahead."},
+    {"frame": 1625, "text": "{player} stops and stares."},
+    {"frame": 1786, "text": "It is someone in a black cloak, who slowly stands up."},
+    {"frame": 1936, "text": "She turns around."},
+    {"frame": 1990, "text": "She has a gray face and orange hair."},
+    {"frame": 2086, "text": "{player} stares at her."},
+    {"frame": 2180, "text": "She is tall, and pale patterns cover her cloak."},
+    {"frame": 2380, "text": "Green markings shine on her arm."},
+    {"frame": 2484, "text": "It is Midna."},
+    {"frame": 3060, "text": "{player} begins to smile."}
+  ]},
+  {"event": "demo30_02", "clock": "demo", "places": [{"stage": "F_SP125", "room": 4, "layer": 13}], "lines": [
+    {"frame": 20, "text": "Two tall pillars with winged tops, and a round building with rows of arches."},
+    {"frame": 215, "text": "Inside, evening light falls on a curved row of arches."},
+    {"frame": 455, "text": "On a platform, {player} and Zelda stand by the Mirror of Twilight."},
+    {"after": 3737, "text": "Behind Midna, glowing rings form a tunnel in a black rock."},
+    {"frame": 1610, "text": "Midna turns and walks away."},
+    {"frame": 1810, "text": "Midna turns back. Steps of light form."},
+    {"after": 3741, "text": "{player} looks at Midna."},
+    {"after": 3742, "text": "A shining tear floats away from her face."},
+    {"frame": 2312, "text": "Her hand reaches up to it."},
+    {"after": 3743, "text": "She sends it off."},
+    {"frame": 2700, "text": "The tear drifts into the middle of the mirror."},
+    {"frame": 2835, "text": "Glowing cracks spread."},
+    {"frame": 2905, "text": "{player} and Zelda turn. Bright cracks cover the whole mirror."},
+    {"frame": 3066, "text": "{player} turns around."},
+    {"frame": 3121, "text": "Midna climbs the steps of light."},
+    {"frame": 3206, "text": "At the top, she turns to face them."},
+    {"frame": 3349, "text": "She stands high above the arena, her cloak blowing."},
+    {"frame": 3489, "text": "{player} gazes up."},
+    {"frame": 3559, "text": "Midna looks down."},
+    {"frame": 3652, "text": "From her feet up, she breaks apart into white light."},
+    {"frame": 3768, "text": "She is gone."},
+    {"frame": 3829, "text": "The mirror blazes white."},
+    {"frame": 3889, "text": "It shatters."},
+    {"frame": 3950, "text": "Only the empty frame is left."},
+    {"frame": 4040, "text": "The rings are gone from the black rock. {player} and Zelda stand before it."},
+    {"frame": 4290, "text": "Above the arena, the pillars rise into a violet sky."}
+  ]},
+  {"event": "demo31_01", "clock": "demo", "places": [{"stage": "F_SP109", "room": 0, "layer": 7}], "lines": [
+    {"after": 4912, "text": "In Kakariko Village, Ilia, the children and Renado have gathered by a covered wagon."}
+  ]},
+  {"event": "demo31_02", "clock": "demo", "places": [{"stage": "R_SP110", "room": 0, "layer": 8}], "lines": [
+    {"after": 4914, "text": "In a torchlit hall of rock, the Gorons have gathered round a low platform."}
+  ]},
+  {"event": "demo31_03", "clock": "demo", "places": [{"stage": "F_SP121", "room": 6, "layer": 9}], "lines": [
+    {"after": 4926, "text": "The covered wagon has rolled away over a green plain, two small figures walking behind."}
+  ]},
+  {"event": "demo31_04", "clock": "demo", "places": [{"stage": "R_SP116", "room": 5, "layer": 9}], "lines": [
+    {"after": 4916, "text": "Soldiers have drunk and cheered. Telma leans on her bar, beside a fluffy white cat."}
+  ]},
+  {"event": "demo31_05", "clock": "demo", "places": [{"stage": "F_SP116", "room": 0, "layer": 10}], "lines": [
+    {"after": 4918, "text": "In the bright square of Castle Town, a crowd stands at the steps behind a white fountain."}
+  ]},
+  {"event": "demo31_06", "clock": "demo", "places": [{"stage": "F_SP121", "room": 6, "layer": 10}], "lines": [
+    {"after": 4920, "text": "Colin, a sword and shield on his back, walks toward the children by the covered wagon."}
+  ]},
+  {"event": "demo31_07", "clock": "demo", "places": [{"stage": "F_SP113", "room": 1, "layer": 10}], "lines": [
+    {"after": 4922, "text": "Zoras have swum by. A pale, glowing woman watches a small Zora."}
+  ]},
+  {"event": "demo31_08", "clock": "demo", "places": [{"stage": "F_SP115", "room": 0, "layer": 10}], "lines": [
+    {"after": 4924, "text": "Two people glide low over dark Lake Hylia, each hanging from a bird."}
+  ]},
+  {"event": "demo31_09", "clock": "demo", "places": [{"stage": "F_SP127", "room": 0, "layer": 8}], "lines": [
+    {"after": 4928, "text": "Three people sit by a pond. Waterfalls and a rainbow shine behind them."}
+  ]},
+  {"event": "demo31_10", "clock": "demo", "places": [{"stage": "F_SP114", "room": 1, "layer": 8}], "lines": [
+    {"after": 4930, "text": "A small pink heart floats up over a mansion deep in snow."}
+  ]},
+  {"event": "demo31_11", "clock": "demo", "places": [{"stage": "F_SP117", "room": 1, "layer": 8}], "lines": [
+    {"after": 4932, "text": "Three people have stopped with their bundles in an old stone hall, beside a tall statue."}
+  ]},
+  {"event": "demo31_12", "clock": "demo", "places": [{"stage": "F_SP108", "room": 4, "layer": 12}], "lines": [
+    {"after": 4934, "text": "Ilia and Beth sit in the back of the covered wagon, on a path through the forest."}
+  ]},
+  {"event": "demo31_13", "clock": "demo", "places": [{"stage": "F_SP103", "room": 0, "layer": 10}], "lines": [
+    {"after": 4936, "text": "A blond woman sits by a stream, a baby asleep in a basket beside her."}
+  ]},
+  {"event": "demo31_14", "clock": "demo", "places": [{"stage": "F_SP103", "room": 0, "layer": 11}], "lines": [
+    {"frame": 240, "text": "Villagers crowd around the wagon. Rusl and Colin walk toward the blond woman."},
+    {"frame": 380, "text": "Ordon Village, its houses beside the water in a green valley."}
+  ]},
+  {"event": "demo31_15", "clock": "demo", "places": [{"stage": "D_MN09C", "room": 0, "layer": 11}], "lines": [
+    {"after": 4902, "text": "Midna's broken stone helmet lies on bare ground, under dark clouds."}
+  ]},
+  {"event": "demo31_16", "clock": "demo", "places": [{"stage": "F_SP102", "room": 0, "layer": 11}], "lines": [
+    {"after": 4910, "text": "Riders on huge boars have crossed a green plain. One still waits by a gate."}
+  ]},
+  {"event": "demo31_17", "clock": "demo", "places": [{"stage": "F_SP124", "room": 0, "layer": 11}], "lines": [
+    {"frame": 20, "text": "A low sun over desert dunes."},
+    {"after": 4938, "text": "Far across the sand, tall pillars rise against an orange sky."}
+  ]},
+  {"event": "demo31_18", "clock": "demo", "places": [{"stage": "F_SP110", "room": 0, "layer": 8}], "lines": [
+    {"after": 4904, "text": "Behind towers of red rock, Death Mountain glows through thick steam."}
+  ]},
+  {"event": "demo31_19", "clock": "demo", "places": [{"stage": "F_SP122", "room": 8, "layer": 10}], "lines": [
+    {"after": 4906, "text": "A drawbridge on heavy chains leads to a dark castle gate."}
+  ]},
+  {"event": "demo31_20", "clock": "demo", "places": [{"stage": "F_SP126", "room": 0, "layer": 8}], "lines": [
+    {"after": 4908, "text": "By a sunlit river, a cave opens in the pale rock."}
+  ]},
+  {"event": "demo31_21", "clock": "demo", "places": [{"stage": "F_SP109", "room": 0, "layer": 6}], "lines": [
+    {"after": 4940, "text": "Pale water pours down into a glowing pool in a dark cave."}
+  ]},
+  {"event": "demo31_22", "clock": "demo", "places": [{"stage": "F_SP115", "room": 1, "layer": 11}], "lines": [
+    {"after": 4942, "text": "Thick roots twist through a dark green cave."},
+    {"frame": 500, "text": "Still water lies below a ledge and a black opening."}
+  ]},
+  {"event": "demo31_23", "clock": "demo", "places": [{"stage": "F_SP108", "room": 1, "layer": 6}], "lines": [
+    {"after": 4944, "text": "A low, wide waterfall spills into a green forest pool."},
+    {"frame": 510, "text": "White flowers grow in front. Sunbeams slant through the trees."}
+  ]},
+  {"event": "demo31_24", "clock": "demo", "places": [{"stage": "F_SP104", "room": 1, "layer": 7}], "lines": [
+    {"after": 4946, "text": "Beyond dark trees, sunlight falls on a clear turquoise pool."},
+    {"frame": 520, "text": "Mossy stones stand around it."}
+  ]},
+  {"event": "demo31_25", "clock": "demo", "places": [{"stage": "F_SP117", "room": 2, "layer": 10}], "lines": [
+    {"after": 4948, "text": "In a great empty stone hall, sunbeams slant through tall arched windows."},
+    {"frame": 525, "text": "They fall across a wide staircase and a tiled floor."}
+  ]},
+  {"event": "demo31_26", "clock": "demo", "places": [{"stage": "F_SP117", "room": 1, "layer": 11}], "lines": [
+    {"after": 4950, "text": "In a misty forest clearing, the Master Sword stands upright in its stone pedestal."}
+  ]},
+  {"event": "demo31_27", "clock": "demo", "places": [{"stage": "F_SP103", "room": 1, "layer": 12}], "lines": [
+    {"frame": 440, "text": "A man in a white shirt has stood below {player}'s tree house, one hand raised."},
+    {"frame": 590, "text": "Ilia stands barefoot, hands together, looking down the path."}
+  ]},
+  {"event": "demo31_28", "clock": "demo", "places": [{"stage": "F_SP108", "room": 0, "layer": 4}], "lines": [
+    {"after": 4954, "text": "{player} has ridden {horse} away down a forest path."}
+  ]},
+  {"event": "demo31_29", "clock": "demo", "places": [{"stage": "R_SP301", "room": 0, "layer": 9}], "lines": [
+    {"after": 4957, "text": "Three gold triangles."}
+  ]},
+  {"event": "demo32_02", "clock": "demo", "places": [{"stage": "F_SP125", "room": 4, "layer": 8}], "lines": [
+    {"frame": 15, "text": "{player} looks around a huge open arena."},
+    {"frame": 130, "text": "Midna appears beside {player}."},
+    {"frame": 215, "text": "She flies out over the sand."},
+    {"frame": 335, "text": "She stops in the air."},
+    {"frame": 455, "text": "Huge chains hang down to the sand. Nothing else stands there."},
+    {"frame": 630, "text": "Midna clenches her teeth."},
+    {"frame": 775, "text": "She lies bent over on the sand. {player} stands beside her."},
+    {"frame": 978, "text": "{player} looks up."},
+    {"frame": 1040, "text": "High above the pillars, glowing figures float."},
+    {"frame": 1207, "text": "Midna looks up, one hand raised."},
+    {"after": 3604, "text": "One raises a hand."},
+    {"after": 3605, "text": "The sage spreads both arms."},
+    {"frame": 2025, "text": "The face is a floating mask."},
+    {"frame": 2170, "text": "Another sage turns around and spreads both arms."}
+  ]},
+  {"event": "demo32_03", "clock": "demo", "places": [{"stage": "F_SP102", "room": 0, "layer": 9}], "lines": [
+    {"after": 3608, "text": "Fire spreads over a dark field. A horse rears."},
+    {"after": 3609, "text": "An armored man sits on the red-eyed horse."}
+  ]},
+  {"event": "demo32_04", "clock": "demo", "places": [{"stage": "F_SP125", "room": 4, "layer": 9}], "lines": [
+    {"after": 3611, "text": "Ganondorf, a big man with a red beard, stands chained to a black rock, his head bowed."},
+    {"frame": 545, "text": "The glowing sages stand before him. A shining sword rises among them."},
+    {"frame": 842, "text": "The sword is stuck through Ganondorf's body. He hangs limp in the chains."},
+    {"after": 3612, "text": "His fingers move."},
+    {"frame": 1290, "text": "He throws his head back and pulls at the chains."},
+    {"frame": 1430, "text": "Three glowing triangles appear on the back of his hand."},
+    {"frame": 1612, "text": "The shackle bursts."},
+    {"after": 3613, "text": "He pulls at the other chain."},
+    {"frame": 1966, "text": "It snaps."},
+    {"frame": 2002, "text": "Ganondorf strikes one of the sages, who bursts into light."},
+    {"frame": 2215, "text": "Ganondorf pulls the sword out of his chest."},
+    {"frame": 2560, "text": "The Mirror of Twilight stands on a stone platform."},
+    {"frame": 2694, "text": "The sages raise their arms."},
+    {"frame": 2818, "text": "The mirror begins to glow."},
+    {"frame": 2924, "text": "A beam of light bursts from it."},
+    {"frame": 3012, "text": "Above Ganondorf, a dark hole opens in the black rock, ringed with glowing patterns."},
+    {"frame": 3225, "text": "The hole stretches into a tunnel. The sword flies out of Ganondorf's hand."},
+    {"frame": 3380, "text": "He turns into black specks and is gone."},
+    {"frame": 3515, "text": "The tunnel closes. The mirror's light goes out."},
+    {"frame": 3642, "text": "Three sages crouch with lowered heads."},
+    {"frame": 3760, "text": "One sage's mask lies on the ground."}
+  ]},
+  {"event": "demo32_05", "clock": "demo", "places": [{"stage": "F_SP125", "room": 4, "layer": 10}], "lines": [
+    {"frame": 92, "text": "The sages float in an orange sky."},
+    {"after": 3623, "text": "Midna leans on {player}'s shoulder."},
+    {"frame": 1097, "text": "She dives down and is gone."},
+    {"frame": 1154, "text": "{player} stands alone on the sandy floor."}
+  ]},
+  {"event": "demo33_01", "clock": "demo", "places": [{"stage": "D_MN08A", "room": 10, "layer": 8}], "lines": [
+    {"frame": 18, "text": "A great dark hall. Steps lead up to a throne lit blue."},
+    {"frame": 124, "text": "{player} walks toward the steps, with Midna alongside."},
+    {"frame": 306, "text": "Zant sits on the throne, his face behind his helmet."},
+    {"after": 3632, "text": "Midna leans forward, hands on her hips, and smiles."},
+    {"frame": 640, "text": "The jaw of Zant's helmet slides open."},
+    {"after": 3633, "text": "He rises."},
+    {"after": 3634, "text": "His helmet folds away."},
+    {"after": 3636, "text": "He whirls around, throwing his arms about."},
+    {"frame": 1686, "text": "Midna and {player} watch him."},
+    {"frame": 1755, "text": "He crouches, leaps out of sight, then drops back down."},
+    {"after": 3637, "text": "He leaps right up to them."},
+    {"after": 3638, "text": "He hovers above the floor, arms crossed."},
+    {"frame": 2145, "text": "He points a huge sleeve at them."},
+    {"frame": 2212, "text": "Then he falls over backward."},
+    {"after": 3640, "text": "Zant lies flat on his back, waving his arms."}
+  ]},
+  {"event": "demo33_02", "clock": "demo", "places": [{"stage": "D_MN08", "room": 11, "layer": 8}], "lines": [
+    {"frame": 30, "text": "The past. A terrace under purple clouds."},
+    {"frame": 122, "text": "Zant lurches along, bent over, his long sleeves dangling."},
+    {"frame": 257, "text": "He drops to his knees and claws at the floor."},
+    {"frame": 412, "text": "He crouches there, a small dark shape against the bright sky."},
+    {"frame": 536, "text": "Over and over, he throws his head down."},
+    {"frame": 758, "text": "At last he looks up. His eyes glow."},
+    {"frame": 963, "text": "He gets to his feet, still staring upward."},
+    {"frame": 1076, "text": "Above the terrace hangs an enormous ball of dark fire."},
+    {"frame": 1310, "text": "It sinks down onto Zant, and he breaks up into sparks."},
+    {"frame": 1476, "text": "In the dark, a face appears, all of flame, with white eyes."},
+    {"frame": 2133, "text": "Zant stands alone on the terrace once more."}
+  ]},
+  {"event": "demo34", "clock": "demo", "places": [{"stage": "F_SP113", "room": 0, "layer": 8}], "lines": [
+    {"frame": 14, "text": "A portal glows high over a gap in the icy roof."},
+    {"frame": 120, "text": "A great rock has formed inside it."},
+    {"frame": 222, "text": "The rock falls."},
+    {"frame": 306, "text": "It smashes into the ice."}
+  ]},
+  {"event": "demo34_01", "clock": "demo", "places": [{"stage": "F_SP113", "room": 1, "layer": 8}], "lines": [
+    {"frame": 12, "text": "A frozen waterfall hangs from a cave."},
+    {"frame": 86, "text": "Water bursts out."},
+    {"frame": 172, "text": "It pours down over the ice, and pieces break away."},
+    {"frame": 290, "text": "Spray hides the foot of the cliff."},
+    {"frame": 404, "text": "The waterfall is flowing again, down between the cliffs."}
+  ]},
+  {"event": "demo34_02", "clock": "demo", "places": [{"stage": "F_SP113", "room": 0, "layer": 9}], "lines": [
+    {"frame": 14, "text": "Water streams out of a round pool and through a doorway."},
+    {"frame": 180, "text": "{player}, in wolf form, stands on the bank with Midna."}
+  ]},
+  {"event": "demo35_01", "clock": "demo", "places": [{"stage": "R_SP109", "room": 2, "layer": 13}], "lines": [
+    {"frame": 14, "text": "Stairs lead up in a dim house."},
+    {"frame": 97, "text": "Upstairs, {player} and Colin wait."},
+    {"frame": 183, "text": "Renado comes out."},
+    {"after": 3441, "text": "Colin looks up."},
+    {"frame": 640, "text": "{player} lowers his eyes."},
+    {"frame": 985, "text": "Renado kneels down to Colin."},
+    {"frame": 1120, "text": "He holds Colin's arm."},
+    {"frame": 1217, "text": "In the next room, Ilia sits by a bed. Luda leans over someone lying in it."}
+  ]},
+  {"event": "demo35_02", "clock": "demo", "places": [{"stage": "F_SP109", "room": 0, "layer": 13}], "lines": [
+    {"frame": 14, "text": "At night, {player}, Colin and the red-haired woman are on a porch."},
+    {"frame": 214, "text": "Colin looks up at {player}."},
+    {"frame": 454, "text": "Renado is with them."},
+    {"frame": 740, "text": "Colin runs off."},
+    {"frame": 825, "text": "Renado bows and walks away."},
+    {"frame": 932, "text": "The woman smiles."},
+    {"frame": 1377, "text": "She walks up and holds out her hand."},
+    {"frame": 1555, "text": "They shake hands."},
+    {"frame": 1857, "text": "Renado walks away down the dark road."},
+    {"frame": 2001, "text": "Telma leans close to {player}."},
+    {"frame": 2235, "text": "She walks past him."},
+    {"frame": 2389, "text": "She winks and walks on."},
+    {"frame": 2545, "text": "She joins Renado, and they walk away together."},
+    {"frame": 2667, "text": "{player}, alone on the porch, walks to the door."},
+    {"frame": 2860, "text": "He turns round."},
+    {"frame": 3025, "text": "His eyes widen."},
+    {"frame": 3078, "text": "Queen Rutela, pale and glowing, is there in the dark."},
+    {"frame": 3240, "text": "She turns and glides away."}
+  ]},
+  {"event": "demo36_01", "clock": "demo", "places": [{"stage": "F_SP109", "room": 0, "layer": 0}], "lines": [
+    {"frame": 12, "text": "The village street lies empty."},
+    {"frame": 142, "text": "{player} turns around."},
+    {"frame": 200, "text": "The horse bolts in, with two green creatures on its back."},
+    {"frame": 324, "text": "They are thrown off and lie still."},
+    {"frame": 404, "text": "The horse runs wild through the village."},
+    {"frame": 496, "text": "{player} walks out into the street."},
+    {"frame": 578, "text": "He dives out of its way."},
+    {"frame": 636, "text": "He looks up from the ground."},
+    {"frame": 752, "text": "He runs at the horse and leaps."},
+    {"frame": 828, "text": "He clings to the saddle as it gallops off."}
+  ]},
+  {"event": "demo36_02", "clock": "demo", "places": [{"stage": "F_SP109", "room": 0, "layer": 0}], "lines": [
+    {"frame": 10, "text": "{player} sits on the horse."},
+    {"frame": 84, "text": "It rears up high."},
+    {"frame": 144, "text": "It comes down and stands calmly."}
+  ]},
+  {"event": "demo37_01", "clock": "demo", "places": [{"stage": "F_SP104", "room": 1, "layer": 12}], "lines": [
+    {"frame": 133, "text": "Ilia looks down and closes her eyes."},
+    {"after": 3062, "text": "The room around her fades to white."},
+    {"frame": 893, "text": "She opens her eyes and looks up."},
+    {"frame": 1051, "text": "{player}'s face appears, outdoors."},
+    {"frame": 1132, "text": "{player} and Ilia face each other in the shallow water of a spring."},
+    {"frame": 1257, "text": "{horse} rears up behind them."},
+    {"frame": 1412, "text": "{player} smiles."},
+    {"frame": 1469, "text": "Ilia looks up at {player}, smiling."},
+    {"frame": 1689, "text": "Above them are green leaves and a blue sky."}
+  ]},
+  {"event": "demo37_02", "clock": "demo", "places": [{"stage": "R_SP109", "room": 0, "layer": 9}], "lines": [
+    {"frame": 15, "text": "Four children peek in at a window."},
+    {"frame": 95, "text": "{player} stands with Renado and a Goron. Ilia faces them by a fire."},
+    {"frame": 265, "text": "Renado and the Goron walk away."},
+    {"frame": 369, "text": "One child stays at the window."},
+    {"frame": 438, "text": "An arm pulls the child away."},
+    {"frame": 725, "text": "Ilia puts something into {player}'s hands."},
+    {"after": 3068, "text": "Ilia smiles at {player}."},
+    {"frame": 1105, "text": "{player} smiles too."}
+  ]},
+  {"event": "demo38_01", "clock": "demo", "places": [{"stage": "F_SP102", "room": 0, "layer": 10}], "lines": [
+    {"frame": 300, "text": "Under a low sun, a rider in green gallops across a long stone bridge."},
+    {"frame": 1700, "text": "The rider is gone. On a dark hill, a wolf howls beside a towering wall of golden haze."}
+  ]},
+  {"event": "demo90", "clock": "demo", "places": [{"stage": "F_SP102", "room": 0, "layer": 8}], "lines": [
+    {"frame": 30, "text": "A high stone bridge crosses a red sky."},
+    {"frame": 118, "text": "On it, {player} sits on the horse."},
+    {"frame": 200, "text": "The horse rears."},
+    {"frame": 262, "text": "{player} raises his sword high."},
+    {"frame": 346, "text": "Behind him glows a wall of golden haze."}
+  ]},
+  {"event": "demo98_00", "clock": "demo", "places": [{"stage": "S_MV000", "room": 0, "layer": 0}], "lines": [
+    {"frame": 50, "text": "A great castle stands against a burning yellow sky. Black specks float in the air."},
+    {"frame": 214, "text": "A tall figure in a pointed metal helmet strides in between two crouching black beasts."},
+    {"frame": 395, "text": "A hooded figure in black looks out of a barred window."},
+    {"frame": 512, "text": "The helmeted figure comes closer."},
+    {"frame": 600, "text": "The helmet has bulging eyes."},
+    {"frame": 680, "text": "Sunlight slants through trees onto a waterfall."},
+    {"frame": 775, "text": "A young man leads a horse loaded with firewood to a rope bridge."},
+    {"frame": 908, "text": "A child looks back."},
+    {"frame": 960, "text": "The young man smiles."},
+    {"frame": 1010, "text": "A girl strokes the horse and turns her head."},
+    {"frame": 1100, "text": "Three dark creatures crouch in a forest clearing."},
+    {"frame": 1200, "text": "A wave of golden light sweeps the woods, and the green turns to dusk."},
+    {"frame": 1412, "text": "The young man stands before a black wall covered with glowing signs."},
+    {"frame": 1550, "text": "On all fours, he cries out and becomes a wolf."},
+    {"frame": 1655, "text": "A dark hand drags it away."},
+    {"frame": 1722, "text": "In a cell, it snarls."},
+    {"frame": 1784, "text": "A small creature in a stone helmet grins."},
+    {"frame": 1868, "text": "It rides on the wolf's back, over ruined walls and against black creatures."},
+    {"frame": 2042, "text": "The wolf runs past green flames that turn into ghostly people."},
+    {"frame": 2168, "text": "A blue light bursts and pours into the wolf."},
+    {"frame": 2258, "text": "A golden ball of light rises above a pool."},
+    {"frame": 2345, "text": "The young man looks down at his green tunic and cap."},
+    {"frame": 2458, "text": "A rocky canyon. He jumps onto a platform above a lake of lava."},
+    {"frame": 2592, "text": "He fights riders, monsters and flying beasts."},
+    {"frame": 2698, "text": "He rides his horse through a green forest."},
+    {"frame": 2795, "text": "He paddles a canoe."},
+    {"frame": 2872, "text": "He walks through a crowded market."},
+    {"frame": 2955, "text": "In glowing boots, he walks along a wall."},
+    {"frame": 3048, "text": "A jewel in a huge forehead blazes."},
+    {"frame": 3138, "text": "He duels a knight in black armor."},
+    {"frame": 3206, "text": "He wrestles a giant made of rock."},
+    {"frame": 3274, "text": "A burning giant strains at its chains."},
+    {"frame": 3352, "text": "On horseback, he shoots at flying beasts and races boar riders."},
+    {"frame": 3488, "text": "A woman in a crown stands among four spheres of light."},
+    {"frame": 3600, "text": "In a misty ruin he raises his sword. The small creature floats beside him."}
+  ]},
+  {"event": "door", "clock": "demo", "places": [{"stage": "F_SP117", "room": 1, "layer": 0}], "lines": [
+    {"frame": 8, "text": "{player} stands before tall stone doors."},
+    {"frame": 110, "text": "The doors carry a winged crest."},
+    {"frame": 214, "text": "{player} pushes at them."}
+  ]},
+  {"event": "door_i", "clock": "demo", "places": [{"stage": "F_SP117", "room": 1, "layer": 2}], "lines": [
+    {"frame": 30, "text": "{player} stands on grass before a ruined wall."}
+  ]},
+  {"event": "door_t", "clock": "demo", "places": [{"stage": "F_SP117", "room": 2, "layer": 2}], "lines": [
+    {"frame": 30, "text": "{player} stands in a great hall of bright stone."}
+  ]},
+  {"event": "fire_insect", "clock": "demo", "places": [{"stage": "R_SP109", "room": 5, "layer": 14}], "lines": [
+    {"frame": 5, "text": "By the fire, a ladder leads up."}
+  ]},
+  {"event": "fog_look", "clock": "demo", "places": [{"stage": "F_SP108", "room": 5, "layer": 14}], "lines": [
+    {"frame": 62, "text": "A plank by a lake of purple fog."}
+  ]},
+  {"event": "goron", "clock": "demo", "places": [{"stage": "R_SP110", "room": 0, "layer": 0}], "lines": [
+    {"frame": 12, "text": "Big Gorons stand around a low, brightly lit ring."},
+    {"frame": 120, "text": "Three are on the left, three on the right."},
+    {"frame": 218, "text": "Two more stand behind the ring, between torches."},
+    {"frame": 352, "text": "{player} faces them."},
+    {"frame": 424, "text": "Swirling patterns cover their skin."},
+    {"frame": 842, "text": "No one moves."}
+  ]},
+  {"event": "guee", "clock": "demo", "places": [{"stage": "F_SP115", "room": 0, "layer": 0}, {"stage": "F_SP115", "room": 0, "layer": 1}, {"stage": "F_SP115", "room": 0, "layer": 2}, {"stage": "F_SP115", "room": 0, "layer": 3}], "lines": [
+    {"frame": 8, "text": "Rupees fall toward the lake."},
+    {"frame": 70, "text": "They float on the water."},
+    {"frame": 134, "text": "A tower stands near them."}
+  ]},
+  {"event": "h_bridge", "clock": "demo", "places": [{"stage": "F_SP121", "room": 13, "layer": 14}], "lines": [
+    {"frame": 48, "text": "A stone gate tower."},
+    {"after": 1142, "text": "Fire burns on a long stone bridge."},
+    {"frame": 446, "text": "Under it, a lake bed, nearly dry, with one small pool."}
+  ]},
+  {"event": "h_lake_info", "clock": "demo", "places": [{"stage": "F_SP115", "room": 0, "layer": 14}], "lines": [
+    {"frame": 6, "text": "Overhead is a great bridge."},
+    {"frame": 62, "text": "A flying beast glides by."},
+    {"after": 1116, "text": "A hut with a tall patchwork roof stands by the shrunken lake."},
+    {"frame": 350, "text": "{player}, in wolf form, falls headfirst from the bridge."}
+  ]},
+  {"event": "hc_1st", "clock": "demo", "places": [{"stage": "F_SP121", "room": 10, "layer": 14}], "lines": [
+    {"frame": 8, "text": "{player}, a wolf, stands between rocks."},
+    {"frame": 135, "text": "In golden haze stands a castle with towers."}
+  ]},
+  {"event": "info", "clock": "demo", "places": [{"stage": "F_SP117", "room": 3, "layer": 0}], "lines": [
+    {"frame": 12, "text": "{player} walks through a dark tunnel toward tall trees. Two torches stand at the opening."},
+    {"after": 1123, "text": "Beams of light fall between huge trees. A passage glows pale green."}
+  ]},
+  {"event": "info_tw", "clock": "demo", "places": [{"stage": "F_SP116", "room": 0, "layer": 14}, {"stage": "F_SP116", "room": 0, "layer": 13}], "lines": [
+    {"frame": 14, "text": "A castle with many spires stands black against a glowing sky."},
+    {"frame": 268, "text": "Small green lights drift around a fountain in the square."},
+    {"frame": 388, "text": "They fill the streets."},
+    {"frame": 446, "text": "The fountain bears a winged crest."}
+  ]},
+  {"event": "iria_nioi", "clock": "demo", "places": [{"stage": "F_SP121", "room": 9, "layer": 14}], "lines": [
+    {"frame": 12, "text": "A hand holds a pouch."},
+    {"after": 4010, "text": "Ilia."}
+  ]},
+  {"event": "iria_pouch01", "clock": "demo", "places": [{"stage": "F_SP121", "room": 9, "layer": 14}], "lines": [
+    {"frame": 25, "text": "Pink scent rises from a small pouch."}
+  ]},
+  {"event": "kakariko", "clock": "demo", "places": [{"stage": "F_SP109", "room": 0, "layer": 14}], "lines": [
+    {"frame": 12, "text": "A road runs between high cliffs."},
+    {"frame": 88, "text": "Shadow beasts prowl past the houses."}
+  ]},
+  {"event": "kazaguru", "clock": "demo", "places": [{"stage": "F_SP115", "room": 0, "layer": 0}, {"stage": "F_SP115", "room": 0, "layer": 1}, {"stage": "F_SP115", "room": 0, "layer": 2}, {"stage": "F_SP115", "room": 0, "layer": 3}], "lines": [
+    {"frame": 8, "text": "A house on a cliff, with a pinwheel on its roof."},
+    {"frame": 106, "text": "Far below in the lake, colored steps hold treasure chests."}
+  ]},
+  {"event": "kekkai_01", "clock": "demo", "places": [{"stage": "F_SP108", "room": 0, "layer": 14}], "lines": [
+    {"frame": 6, "text": "A clearing. A gap glows at its end."}
+  ]},
+  {"event": "l13_1st", "clock": "demo", "places": [{"stage": "F_SP115", "room": 0, "layer": 13}], "lines": [
+    {"frame": 10, "text": "Steep cliffs stand under a great stone bridge."},
+    {"frame": 104, "text": "The hut now floats."},
+    {"after": 1116, "text": "A carved stone gateway leads into a cave."},
+    {"frame": 350, "text": "{player}, a wolf, gets up in the water. Midna waits."}
+  ]},
+  {"event": "light_look", "clock": "demo", "places": [{"stage": "F_SP108", "room": 1, "layer": 14}], "lines": [
+    {"frame": 34, "text": "Golden sparks rise among the trees."}
+  ]},
+  {"event": "light_soul", "clock": "demo", "places": [{"stage": "F_SP109", "room": 0, "layer": 14}], "lines": [
+    {"frame": 8, "text": "A spring. Light falls on the rocks."}
+  ]},
+  {"event": "lv4", "clock": "demo", "places": [{"stage": "F_SP118", "room": 3, "layer": 0}], "lines": [
+    {"frame": 20, "text": "{player} sits on a boar."},
+    {"frame": 80, "text": "Broad steps lead up to a huge round building."}
+  ]},
+  {"event": "machina01", "clock": "demo", "places": [{"stage": "F_SP104", "room": 1, "layer": 4}], "lines": [
+    {"after": 3074, "text": "{player}, a wolf, stands in the spring."}
+  ]},
+  {"event": "mid_suisya", "clock": "demo", "places": [{"stage": "F_SP103", "room": 0, "layer": 1}], "lines": [
+    {"frame": 12, "text": "Night. {player}, a wolf, and two men are by a house."},
+    {"after": 4003, "text": "A big water wheel by the stream."}
+  ]},
+  {"event": "mirror", "clock": "demo", "places": [{"stage": "F_SP125", "room": 4, "layer": 0}], "lines": [
+    {"frame": 8, "text": "{player} walks into a round, open arena."},
+    {"frame": 100, "text": "A spiral rail winds round a huge statue. Chains hang about it."}
+  ]},
+  {"event": "pou", "clock": "demo", "places": [{"stage": "R_SP160", "room": 5, "layer": 1}], "lines": [
+    {"frame": 8, "text": "{player} leaves a passage."},
+    {"frame": 66, "text": "A golden man sits on a heap of gold."}
+  ]},
+  {"event": "pou2", "clock": "demo", "places": [{"stage": "R_SP160", "room": 5, "layer": 1}], "lines": [
+    {"frame": 4, "text": "A lantern floats."}
+  ]},
+  {"event": "r00_start", "clock": "demo", "places": [{"stage": "D_MN09B", "room": 0, "layer": 0}], "lines": [
+    {"frame": 4, "text": "Zelda rides behind {player} with a bow."}
+  ]},
+  {"event": "riz_look", "clock": "demo", "places": [{"stage": "F_SP126", "room": 0, "layer": 14}], "lines": [
+    {"after": 1141, "text": "A hut on stilts stands by the water."},
+    {"frame": 226, "text": "A green light glows by its steps."}
+  ]},
+  {"event": "sarumiage", "clock": "demo", "places": [{"stage": "F_SP103", "room": 0, "layer": 0}], "lines": [
+    {"frame": 22, "text": "A monkey on a rock in the water."}
+  ]},
+  {"event": "sekizo108", "clock": "demo", "places": [{"stage": "F_SP108", "room": 8, "layer": 5}], "lines": [
+    {"frame": 19, "text": "A carved stone statue."},
+    {"frame": 74, "text": "By a big tree, light glows in a carved doorway."}
+  ]},
+  {"event": "shield_fall", "clock": "demo", "places": [{"stage": "R_SP01", "room": 2, "layer": 1}, {"stage": "R_SP01", "room": 2, "layer": 0}], "lines": [
+    {"frame": 3, "text": "A shield falls off the wall."}
+  ]},
+  {"event": "sm_block", "clock": "demo", "places": [{"stage": "F_SP117", "room": 1, "layer": 2}], "lines": [
+    {"frame": 4, "text": "A stone block sits on a high wall."},
+    {"frame": 90, "text": "It bears a winged crest with three triangles."},
+    {"frame": 176, "text": "Beyond, a ruined courtyard."},
+    {"frame": 246, "text": "A tall dark statue stands before a doorway."}
+  ]},
+  {"event": "smb_2", "clock": "demo", "places": [{"stage": "F_SP117", "room": 1, "layer": 2}], "lines": [
+    {"frame": 44, "text": "A stone block sinks into the ground."},
+    {"frame": 130, "text": "Behind it, a statue before an arched doorway."}
+  ]},
+  {"event": "start_ff03", "clock": "demo", "places": [{"stage": "F_SP108", "room": 0, "layer": 10}], "lines": [
+    {"frame": 14, "text": "Golden haze glows behind trees."},
+    {"after": 1115, "text": "Water spills down steps into a spring."},
+    {"frame": 250, "text": "Around it stand carved stones."}
+  ]},
+  {"event": "sw_demo32_01", "clock": "demo", "places": [{"stage": "F_SP125", "room": 4, "layer": 0}], "lines": [
+    {"frame": 10, "text": "In a round arena, a tall statue sinks into the ground."},
+    {"frame": 130, "text": "Outside, spires with winged tops hold chains."},
+    {"frame": 302, "text": "A huge black rock, bound in chains, rises from the sand."},
+    {"frame": 575, "text": "Beside it, a stone platform rises from the sand."},
+    {"frame": 702, "text": "The rock hangs in its chains over the arena."}
+  ]},
+  {"event": "takimise", "clock": "demo", "places": [{"stage": "F_SP113", "room": 1, "layer": 13}, {"stage": "F_SP113", "room": 1, "layer": 0}, {"stage": "F_SP113", "room": 1, "layer": 2}], "lines": [
+    {"frame": 8, "text": "The ice is gone. {player} stands in the river."},
+    {"frame": 104, "text": "The water runs over the edge of a cliff."},
+    {"frame": 230, "text": "Waterfalls pour down the rocks."},
+    {"frame": 300, "text": "They end in a wide pool."}
+  ]},
+  {"event": "terma", "clock": "demo", "places": [{"stage": "R_SP116", "room": 5, "layer": 2}], "lines": [
+    {"frame": 32, "text": "Ropes and beams run below the ceiling."}
+  ]},
+  {"event": "toal_enter01", "clock": "demo", "places": [{"stage": "F_SP103", "room": 0, "layer": 1}], "lines": [
+    {"frame": 32, "text": "Night. {player} bounds into the village, past a house."},
+    {"frame": 140, "text": "On a tall rock beside a tower stands a man."}
+  ]},
+  {"event": "y_mushi", "clock": "demo", "places": [{"stage": "F_SP126", "room": 0, "layer": 14}], "lines": [
+    {"frame": 8, "text": "Below the planks, a green light."}
+  ]},
+  {"event": "yami_mog", "clock": "demo", "places": [{"stage": "F_SP108", "room": 5, "layer": 14}], "lines": [
+    {"frame": 30, "text": "Lights leap from the ground."}
+  ]},
+  {"event": "yk_0804", "clock": "demo", "places": [{"stage": "R_SP107", "room": 3, "layer": 14}], "lines": [
+    {"frame": 42, "text": "Stone stairs wind up around a thick pillar."}
+  ]},
+  {"event": "yuki00", "clock": "demo", "places": [{"stage": "F_SP114", "room": 0, "layer": 0}], "lines": [
+    {"frame": 10, "text": "A snowy ledge."},
+    {"after": 1120, "text": "A frozen lake."}
+  ]},
+  {"event": "yuki01", "clock": "demo", "places": [{"stage": "F_SP114", "room": 1, "layer": 0}], "lines": [
+    {"frame": 5, "text": "A round door in a rock wall. White lights in the mist."}
+  ]},
+  {"event": "zora_info", "clock": "demo", "places": [{"stage": "F_SP113", "room": 1, "layer": 14}], "lines": [
+    {"frame": 8, "text": "A wide plain of ice."},
+    {"after": 1114, "text": "A frozen waterfall rises to the sky."}
+  ]},
+  {"event": "zora_koori", "clock": "demo", "places": [{"stage": "F_SP113", "room": 0, "layer": 14}], "lines": [
+    {"frame": 8, "text": "Pale lights float over a round opening in the ice."},
+    {"frame": 206, "text": "Above, dark creatures crouch at the opening."}
+  ]},
+  {"event": "zp_2nddayLH", "clock": "demo", "places": [{"stage": "R_SP01", "room": 4, "layer": 0}], "lines": [
+    {"after": 3071, "text": "Light falls through a star-shaped window."}
+  ]}
+]

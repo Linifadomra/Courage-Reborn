@@ -104,7 +104,7 @@ void applyChannels(float) {
     cr::audio::applyChannels();
 }
 
-void applyNarration(float on) {
+void applySpeech(float on) {
     if (on == 0.0f) {
         cr::accessibility::voice::stop();
     }
@@ -661,7 +661,7 @@ const std::vector<MenuItem>& rootItems() {
                 .label = "Narration",
                 .description = "Read menus and text boxes aloud with your screen reader or system voice",
                 .boolPtr = &Config::accessibility.narration.value,
-                .onChange = applyNarration}},
+                .onChange = applySpeech}},
             MenuOption{{
                 .label = "Nearby Sounds",
                 .description = "Play a sound from the direction of people, enemies, chests, doors, exits, ladders and more near you",
@@ -670,6 +670,11 @@ const std::vector<MenuItem>& rootItems() {
                 .label = "Aiming Sounds",
                 .description = "Play a sound that leads your aim to the nearest target, and another when a shot would hit",
                 .boolPtr = &Config::accessibility.aiming.value}},
+            MenuOption{{
+                .label = "Cutscene Descriptions",
+                .description = "Describe what happens in cutscenes aloud with your screen reader or system voice",
+                .boolPtr = &Config::accessibility.descriptions.value,
+                .onChange = applySpeech}},
         }},
         MenuOption{{
             .label = "Back To Title",
