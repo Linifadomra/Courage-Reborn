@@ -65,6 +65,7 @@ std::array<Clock::time_point, kCueCount> s_due;
 std::unordered_map<u64, const char*> s_named;
 std::array<u64, kCueCount> s_unsaid;
 std::unordered_map<u64, places::Place> s_breakable;
+bool s_hasCrawled = false;
 
 float nameReach(const places::Place& place) {
     return place.isInReach ? INFINITY : kReaches[static_cast<size_t>(place.cue)].name;
@@ -80,6 +81,9 @@ void offer(Found& found, const places::Place& place) {
     const float distance = place.position.abs(dComIfGp_getPlayer(0)->current.pos);
     if (distance > nameReach(place) * kForgetRatio) {
         s_named.erase(place.id);
+    }
+    if (place.cue == Cue::Crawl && s_hasCrawled) {
+        s_named[place.id] = place.name;
     }
     if (distance < found[cue].distance && distance <= soundReach(cue) && !place.isMissing) {
         found[cue] = {place, distance};
@@ -120,6 +124,8 @@ void sayBroken(const std::vector<places::Place>& places) {
 }  // namespace
 
 void tick() {
+    const daAlink_c* link = daAlink_getAlinkActorClass();
+    s_hasCrawled |= link && link->checkModeFlg(daAlink_c::MODE_UNK_1000000);
     const Clock::time_point now = Clock::now();
     if (!Config::accessibility.nearby.value || now < s_nextLook || !places::hasControl()) {
         return;
@@ -134,6 +140,7 @@ void tick() {
             sayName({place, place.position.abs(dComIfGp_getPlayer(0)->current.pos)});
         }
     }
+    s_hasCrawled = false;
     if (dComIfGp_checkPlayerStatus0(0, kPushing)) {
         found[static_cast<size_t>(Cue::Obstacle)] = {};
     }

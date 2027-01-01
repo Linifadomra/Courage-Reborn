@@ -42,6 +42,7 @@ constexpr f32 kGap = 70.0f;
 constexpr f32 kDepth = 5.0f;
 constexpr f32 kMeter = 100.0f;
 constexpr f32 kSwimDepth = 140.0f;
+constexpr f32 kTunnel = 300.0f;
 
 constexpr const char* kDirections[] = {"ahead",  "ahead left",   "left",  "behind left",
                                        "behind", "behind right", "right", "ahead right"};
@@ -66,6 +67,8 @@ struct Way {
     cM3dGAab box;
     std::vector<cM3dGTri> triangles;
 };
+
+using Search = std::pair<const cXyz&, std::vector<Place>&>;
 
 struct Room {
     fpc_ProcID id = fpcM_ERROR_PROCESS_ID_e;
@@ -178,8 +181,7 @@ cXyz closest(const cXyz& from, const std::vector<cM3dGTri>& triangles) {
 
 int addActor(void* process, void* data) {
     fopAc_ac_c& actor = *static_cast<fopAc_ac_c*>(process);
-    std::vector<Place>& places = *static_cast<std::vector<Place>*>(data);
-    const cXyz& from = dComIfGp_getPlayer(0)->current.pos;
+    auto& [from, places] = *static_cast<Search*>(data);
     cXyz position = actor.current.pos;
     if (const Thing* thing = findThing(actor)) {
         const s8 room = fopAcM_GetRoomNo(&actor);
@@ -220,7 +222,7 @@ std::string nameOf(const Place& place) {
         return place.name;
     }
     const bool isHere = goal == stageName(dComIfGp_getStartStageName());
-    return (isHere ? "Exit to another part of " : "Exit to ") + goal;
+    return place.name + std::string(isHere ? " to another part of " : " to ") + goal;
 }
 
 s16 turnTo(const Place& place) {
@@ -272,10 +274,12 @@ f32 floorBelow(const cXyz& position) {
     return isDeep ? surface : floor;
 }
 
-std::vector<Place> find() {
-    const cXyz& from = dComIfGp_getPlayer(0)->current.pos;
+namespace {
+
+std::vector<Place> findFrom(const cXyz& from) {
     std::vector<Place> places;
-    fopAcIt_Executor(addActor, &places);
+    Search search{from, places};
+    fopAcIt_Executor(addActor, &search);
     for (int number = 0; number < kRoomCount; number++) {
         Room& room = s_rooms[number];
         const bool isReady = dComIfGp_roomControl_checkStatusFlag(number, kCollisionReady) != 0;
@@ -297,6 +301,29 @@ std::vector<Place> find() {
             place.name = way.names[isAbove];
             place.position = closest(from, way.triangles);
             places.push_back(place);
+        }
+    }
+    return places;
+}
+
+}  // namespace
+
+std::vector<Place> find() {
+    const cXyz& from = dComIfGp_getPlayer(0)->current.pos;
+    std::vector<Place> places = findFrom(from);
+    std::vector<Place*> holes(places.size());
+    for (Place& mouth : places) {
+        const auto seen = mouth.cue == Cue::Crawl ? findFrom(mouth.position) : std::vector<Place>();
+        for (size_t i = 0; i < seen.size(); i++) {
+            if (seen[i].cue == Cue::Exit && seen[i].position.abs(mouth.position) < kTunnel) {
+                Place& hole = *(holes[i] = holes[i] ? holes[i] : &mouth);
+                hole.stage = places[i].stage;
+                places[i].isMissing = true;
+                mouth.isMissing = &hole != &mouth;
+                if (mouth.position.abs2(from) < hole.position.abs2(from)) {
+                    hole.position = mouth.position;
+                }
+            }
         }
     }
     return places;
