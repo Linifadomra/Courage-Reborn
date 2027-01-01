@@ -67,7 +67,7 @@ bool isMoving(fopAc_ac_c& block) {
 }
 
 std::string_view wayOf(s16 angle) {
-    const s16 seen = Config::enhancements.mirror_mode.value ? -angle : angle;
+    const s16 seen = Config::input.invert_x ? -angle : angle;
     return kWays[static_cast<u16>(seen + 0x2000) >> 14];
 }
 

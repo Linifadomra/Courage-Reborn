@@ -384,8 +384,7 @@ void tick() {
                              turn :
                              std::clamp(turn * kSideGain, -kQuarterTurn, kQuarterTurn);
         const float rise = std::atan2(aim.y, std::hypot(aim.x, aim.z));
-        cues::play(Cue::Aim, kVolume,
-                   static_cast<s16>(Config::enhancements.mirror_mode.value ? -side : side),
+        cues::play(Cue::Aim, kVolume, static_cast<s16>(Config::input.invert_x ? -side : side),
                    std::exp2(std::clamp(rise / kOctave, -1.0f, 1.0f)));
     } else {
         return;

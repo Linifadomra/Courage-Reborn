@@ -228,7 +228,7 @@ s16 turnTo(const Place& place) {
     const s16 view = cLib_targetAngleY(fopCamM_GetEye_p(camera), fopCamM_GetCenter_p(camera));
     const s16 angle = cLib_targetAngleY(&dComIfGp_getPlayer(0)->current.pos, &place.position);
     const s16 turn = static_cast<s16>(angle - view);
-    return Config::enhancements.mirror_mode.value ? static_cast<s16>(-turn) : turn;
+    return Config::input.invert_x ? static_cast<s16>(-turn) : turn;
 }
 
 std::string describe(const Place& place) {
