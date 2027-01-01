@@ -15,6 +15,10 @@
 #include "d/actor/d_a_obj_ystone.h"
 #include "Z2AudioLib/Z2Instances.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 enum B_oh_RES_File_ID {
     /* BCK */
     /* 0x08 */ BCK_AL_FOIFINISH = 0x8,
@@ -1301,6 +1305,9 @@ static int fish_normal(b_ob_class* i_this) {
             if (i_this->mTimers[2] != 0) {
                 if (i_this->mHangFinishCount >= 3) {
                     i_this->mAction = OB_ACTION_FISH_END;
+#if PLATFORM_PC && PC_MOD
+                    cr::mod::api::enemyDefeated(i_this, "sword");
+#endif
                     i_this->mMode = 0;
                     i_this->mDemoAction = 40;
                 } else {

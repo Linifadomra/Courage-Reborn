@@ -14,6 +14,9 @@
 #include "SSystem/SComponent/c_counter.h"
 #include "cr/audio/demo_sync.hpp"
 #endif
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/cutscenes.hpp"
+#endif
 
 s16 dDemo_c::m_branchId = -1;
 
@@ -1121,6 +1124,22 @@ int dDemo_c::update() {
         }
     }
 
+#if PLATFORM_PC && PC_MOD
+    // d_demo.cpp::dDemo_c::update
+    // modified: mod cutscene replays can seek to a start frame and freeze the timeline
+    const f32 demoStep = cr::mod::api::demoStepFrames(m_frame, DELTA_TIME);
+    if (demoStep > 0.0f && !cr::audio::shouldHoldDemoFrame()) {
+        if (m_control->forward(demoStep) != 0) {
+            m_frame += retailSteps(m_frame_accum, demoStep);
+
+            if (m_control->getSuspend() <= 0) {
+                m_frameNoMsg += retailSteps(m_frameNoMsg_accum, demoStep);
+            }
+        } else {
+            m_mode = 2;
+        }
+    }
+#else
 #if PLATFORM_PC
     if (!cr::audio::shouldHoldDemoFrame()) {
 #endif
@@ -1135,6 +1154,7 @@ int dDemo_c::update() {
     }
 #if PLATFORM_PC
     }
+#endif
 #endif
 
     if (m_branchData != NULL) {

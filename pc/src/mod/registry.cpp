@@ -215,6 +215,7 @@ namespace cr::mod::registry {
             std::string entry;
             std::string hostVersion;
             std::string engineVersion;
+            std::string saveProfile;
             std::vector<std::string> dependencies;
         };
 
@@ -303,6 +304,7 @@ namespace cr::mod::registry {
             out.entry = jsonString(doc, "entry");
             out.hostVersion = jsonString(doc, "hostVersion");
             out.engineVersion = jsonString(doc, "engineVersion");
+            out.saveProfile = jsonString(doc, "saveProfile");
 
             const auto parseDeps = [&](const char *key) {
                 const auto it = doc.find(key);
@@ -451,6 +453,7 @@ namespace cr::mod::registry {
             ManifestFields fields;
             if (readManifestFields(record.dir, fields) == ManifestStatus::Ok) {
                 info.dependencies = std::move(fields.dependencies);
+                info.saveProfile = std::move(fields.saveProfile);
             }
         }
     }

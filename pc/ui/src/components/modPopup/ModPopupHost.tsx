@@ -8,11 +8,14 @@ import { useAppBridge } from "@/bridge/useAppBridge";
 import { loadModUi } from "@/utils/modUi/loadModUi";
 import { parseModState } from "@/utils/modUi/parseModState";
 import { Log } from "@/utils/log";
+import { menuRoute } from "@/utils/router/menuRoute";
+import { ERoute } from "@/types/router";
 
 export function ModPopupHost() {
   const bridge = useAppBridge();
   const [popups, setPopups] = useState<ReadonlyMap<string, TModUiEntry>>(new Map());
   const [states, setStates] = useState<Readonly<Record<string, TModState>>>({});
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const open = (modId: string): void => {
     loadModUi(bridge, modId, EModUiKind.Popup)
@@ -46,7 +49,12 @@ export function ModPopupHost() {
     if (event.type === EBridgeEvent.ModUiPopupShow) open(event.modId);
     else if (event.type === EBridgeEvent.ModUiPopupHide) close(event.modId);
     else if (event.type === EBridgeEvent.ModUiState) setStates((previous) => ({ ...previous, [event.modId]: parseModState(event.state) }));
+
+    const route = menuRoute(event);
+    if (route) setMenuOpen(route !== ERoute.Game);
   });
+
+  if (menuOpen) return null;
 
   return (
     <>

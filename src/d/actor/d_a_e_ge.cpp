@@ -11,6 +11,11 @@
 #include "f_op/f_op_actor_enemy.h"
 #include "f_op/f_op_camera_mng.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#include "d/d_s_play.h"
+#endif
+
 
 class daE_GE_HIO_c : public JORReflexible {
 public:
@@ -227,6 +232,11 @@ void daE_GE_c::damage_check() {
                     if (mActionMode != ACTION_WIND) {
                         setActionMode(ACTION_WIND);
                     }
+#if PLATFORM_PC && PC_MOD
+                } else if (cr::mod::api::enemySurvivesTouch(this, mAtInfo, 10)) {
+                    setActionMode(ACTION_SHIELD);
+                    dScnPly_c::setPauseTimer(3);
+#endif
                 } else {
                     cXyz position;
 

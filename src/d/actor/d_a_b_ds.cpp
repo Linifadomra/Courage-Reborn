@@ -19,6 +19,10 @@
 #include "f_op/f_op_actor_enemy.h"
 #include "Z2AudioLib/Z2Instances.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 enum daB_DS_Joint {
     DS_JNT_BACKBONE1,
     DS_JNT_BACKBONE2,
@@ -4917,6 +4921,9 @@ bool daB_DS_c::mBattle2_damage_check() {
 
             setBck(ANM_HEAD_DOWN_DAMAGE, 0, 3.0f, 1.0f);
             setActionMode(ACT_B2_DEAD, 0);
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyDefeated(this, "sword");
+#endif
             return true;
         }
 

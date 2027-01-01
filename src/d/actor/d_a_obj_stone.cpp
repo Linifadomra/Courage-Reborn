@@ -16,6 +16,10 @@
 #include "SSystem/SComponent/c_math.h"
 #include <cmath>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/world_actions.hpp"
+#endif
+
 const static int l_bmdIdx[2] = {3, 3};
 
 const static dCcD_SrcSph l_sph_src = {
@@ -791,6 +795,10 @@ const static u16 l_eff_id[3] = {
 void daObjStone_c::init_modeBreak() {
     if (field_0x0907 != 5) {
         fopAcM_cancelCarryNow(this);
+#if PLATFORM_PC && PC_MOD
+        cr::mod::api::queueWorldAction(cr::mod::api::WorldAction::PotBreak, current.pos, fopAcM_GetRoomNo(this),
+                                       mStoneType == OBJ_STONE_TYPE_BIG ? "bigRock" : "rock");
+#endif
         if (!mIsInWater) {
             if (mStoneType == OBJ_STONE_TYPE_BIG) {
                 fopAcM_seStart(this, Z2SE_OBJ_CMN_L_ROCK_BREAK, 0);

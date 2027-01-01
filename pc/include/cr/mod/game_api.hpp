@@ -34,6 +34,8 @@ namespace cr::mod {
 
     bool inPlayScene();
 
+    const char *actorProcName(int procId);
+
     bool reloadScene();
 
     void reloadAudio();

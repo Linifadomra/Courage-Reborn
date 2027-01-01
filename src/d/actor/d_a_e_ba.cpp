@@ -14,6 +14,10 @@
 #include "f_pc/f_pc_name.h"
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_BA_HIO_c {
 public:
     daE_BA_HIO_c();
@@ -130,7 +134,11 @@ static void damage_check(e_ba_class* i_this) {
                 if (i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_HOOKSHOT)
                     || i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_SLINGSHOT))
                 {
+#if PLATFORM_PC && PC_MOD
+                    cr::mod::api::enemySurvivesTouch(a_this, i_this->mAtInfo, 1);
+#else
                     a_this->health--;
+#endif
                 }
                 
                 if (i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_SHIELD_ATTACK)) {
@@ -141,6 +149,9 @@ static void damage_check(e_ba_class* i_this) {
                     i_this->mIsDying = false;
                     dComIfGp_getVibration().StartShock(2, 0x1f, cXyz(0.0f, 1.0f, 0.0f));
                 } else if (i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_WOLF_ATTACK)
+#if PLATFORM_PC && PC_MOD
+                                            && !cr::mod::api::enemyKeptAlive(a_this, i_this->mAtInfo)
+#endif
                                             && player->onWolfEnemyCatch(a_this)) {
                     i_this->mAction = e_ba_class::ACT_WOLFBITE;
                     i_this->mMode = 0;

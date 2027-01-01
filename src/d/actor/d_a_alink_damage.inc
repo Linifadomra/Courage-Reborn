@@ -179,16 +179,11 @@ int daAlink_c::setDamagePoint(int i_dmgAmount, BOOL i_checkZoraMag, BOOL i_setDm
     }
 
 #if PLATFORM_PC
-    int scaled_dmg = static_cast<int>(
-        std::round(
-            i_dmgAmount *
-                std::clamp(
-                    Config::enhancements.damage_taken_multiplier.value,
-                    0.5f,
-                    4.0f
-                )
-            )
-        );
+    f32 takenScale = std::clamp(Config::enhancements.damage_taken_multiplier.value, 0.5f, 4.0f);
+#if PC_MOD
+    takenScale *= cr::mod::api::takenDamageScale();
+#endif
+    int scaled_dmg = static_cast<int>(std::round(i_dmgAmount * takenScale));
     if (i_dmgAmount > 0) {
         scaled_dmg = std::max(1, scaled_dmg);
     }
@@ -208,7 +203,12 @@ int daAlink_c::setDamagePoint(int i_dmgAmount, BOOL i_checkZoraMag, BOOL i_setDm
         && !mpHIO->mDamage.m.mInvincible && g_debugHpMode == 0
     #endif
         ) {
+#if PLATFORM_PC && PC_MOD
+        dComIfGp_setItemLifeCount(-cr::mod::api::flooredPlayerDamage(i_dmgAmount), 0);
+        cr::mod::api::playerHit(i_dmgAmount);
+#else
         dComIfGp_setItemLifeCount(-i_dmgAmount, 0);
+#endif
     }
 
     onResetFlg1(RFLG1_DAMAGE_IMPACT);
@@ -231,6 +231,9 @@ int daAlink_c::setDamagePointNormal(int i_dmgAmount) {
 
 int daAlink_c::setLandDamagePoint(int i_dmgAmount) {
     onEndResetFlg2(ERFLG2_UNK_40);
+#if PLATFORM_PC && PC_MOD
+    cr::mod::api::notePlayerHitSource("fall");
+#endif
     int rt = setDamagePoint(i_dmgAmount, FALSE, TRUE, 0);
     offEndResetFlg2(ERFLG2_UNK_40);
     return rt;
@@ -552,6 +555,9 @@ BOOL daAlink_c::checkDamageAction() {
 
     if (poly_dmg_flags != 0) {
         int sp28 = (poly_dmg_flags & 7);
+#if PLATFORM_PC && PC_MOD
+        cr::mod::api::notePlayerHitSource("terrain");
+#endif
         setDamagePoint(1, poly_dmg_flags & 0x80, TRUE, 0);
 
         if (checkWolf()) {
@@ -706,6 +712,9 @@ BOOL daAlink_c::checkDamageAction() {
                 dComIfGp_getVibration().StartShock(VIBMODE_S_POWER2, 0x1F, cXyz(0.0f, 1.0f, 0.0f));
             }
 
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::notePlayerHitSource("attack", tghit_ac);
+#endif
             setDamagePoint(dmg, at_mtrl == dCcD_MTRL_FIRE || at_mtrl == dCcD_MTRL_ICE, TRUE, 0);
 
             if (armor_no_dmg && at_mtrl != dCcD_MTRL_ELECTRIC && at_mtrl != dCcD_MTRL_ICE) {

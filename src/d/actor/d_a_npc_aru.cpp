@@ -23,6 +23,9 @@
 #if PLATFORM_PC
 #include "cr/core/config/config.hpp"
 #endif
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/world_actions.hpp"
+#endif
 
 enum Aru_RES_File_ID {
     /* BCK */
@@ -2037,6 +2040,9 @@ int daNpc_Aru_c::bullRunning(void*) {
             }
 
             if (mLastGoatIn) {
+#if PLATFORM_PC && PC_MOD
+                cr::mod::api::reportGoatHerding(fopAcM_GetID(this));
+#endif
                 mEvtNo = EVT_END_BULLRUNNING;
             } else if (mType == TYPE_4 &&
                        !daNpcT_chkTmpBit(175)) { // dSv_event_tmp_flag_c::T_0175 - Ordon Ranch - 1st day: Start Fado's goat herding

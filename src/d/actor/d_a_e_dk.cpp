@@ -13,6 +13,10 @@
 #include "delta_time.h"
 #include <cmath>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 #define ACTION_MODE_WAIT 0
 #define ACTION_MODE_CHASE 1
 #define ACTION_MODE_ATTACK 2
@@ -210,9 +214,15 @@ void daE_DK_c::damage_check() {
             field_0x694 = 10;
 
             if (mAtInfo.mpCollider->ChkAtType(0x20) != 0) {
+#if PLATFORM_PC && PC_MOD
+                cr::mod::api::enemyDefeatedBy(this, mAtInfo);
+#endif
                 setActionMode(4, 1);
             } else {
                 if (field_0x6a3 == 0) {
+#if PLATFORM_PC && PC_MOD
+                    cr::mod::api::enemyDefeatedBy(this, mAtInfo);
+#endif
                     setActionMode(4, 0);
                 }
             }

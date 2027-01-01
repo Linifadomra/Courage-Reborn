@@ -1,6 +1,7 @@
 #ifndef CR_MOD_EVENTS_HPP
 #define CR_MOD_EVENTS_HPP
 
+#include <array>
 #include <string>
 #include <string_view>
 #include <variant>
@@ -9,7 +10,7 @@
 namespace cr::mod::events {
     struct Field {
         std::string key;
-        std::variant<double, bool, std::string> value;
+        std::variant<double, bool, std::string, std::array<double, 3> > value;
     };
 
     using Payload = std::vector<Field>;

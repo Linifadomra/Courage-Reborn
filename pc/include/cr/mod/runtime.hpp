@@ -22,6 +22,7 @@ namespace cr::mod {
         std::string description;
         std::string rootPath;
         std::string error;
+        std::string saveProfile;
         std::vector<std::string> conflicts;
         std::vector<std::string> dependencies;
         Kind kind = Kind::Code;
@@ -41,9 +42,28 @@ namespace cr::mod {
     struct ModUiItem {
         std::string id;
         std::string modId;
+        std::string itemId;
         std::string label;
         std::string hint;
         std::string scope;
+        std::string icon;
+        std::string group;
+        std::string key;
+        std::string badge;
+        double order = 0.0;
+    };
+
+    struct ModUiProfile {
+        std::string modId;
+        std::string json;
+    };
+
+    struct ModUiOverride {
+        std::string target;
+        std::string modId;
+        std::string itemId;
+        std::string label;
+        std::string hint;
     };
 
     enum class UiEventType {
@@ -53,6 +73,7 @@ namespace cr::mod {
         PopupHide,
         State,
         Toast,
+        Items,
     };
 
     struct UiEvent {
@@ -102,6 +123,10 @@ namespace cr::mod {
 
     std::vector<ModUiItem> uiItems();
 
+    std::vector<ModUiOverride> uiOverrides();
+
+    std::vector<ModUiProfile> uiProfiles();
+
     bool uiReadBundle(std::string_view modId, bool popup, std::string &out);
 
     std::string uiStateJson(std::string_view modId);
@@ -117,6 +142,8 @@ namespace cr::mod {
     void uiHidePopup(std::string_view modId);
 
     bool uiHasActivePopups();
+
+    bool keyMappedInPlay(int scancode);
 
     std::vector<std::string> uiActivePopups();
 
@@ -180,6 +207,14 @@ namespace cr::mod {
         return {};
     }
 
+    inline std::vector<ModUiOverride> uiOverrides() {
+        return {};
+    }
+
+    inline std::vector<ModUiProfile> uiProfiles() {
+        return {};
+    }
+
     inline bool uiReadBundle(std::string_view, bool, std::string &) {
         return false;
     }
@@ -201,6 +236,10 @@ namespace cr::mod {
     inline void uiHidePopup(std::string_view) {
     }
     inline bool uiHasActivePopups() {
+        return false;
+    }
+
+    inline bool keyMappedInPlay(int) {
         return false;
     }
 

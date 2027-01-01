@@ -6,6 +6,59 @@ export enum EModUiKind {
   Popup = "popup",
 }
 
+export enum EModItemScope {
+  Pause = "pause",
+  Main = "main",
+  Both = "both",
+}
+
+export type TModItemTarget = {
+  modId: string;
+  itemId: string;
+};
+
+export type TModItem = TModItemTarget & {
+  uiId: string;
+  label: string;
+  hint: string;
+  scope: EModItemScope;
+  icon: string;
+  group: string;
+  key: string;
+  badge: string;
+  order: number;
+};
+
+export type TModProfileStat = {
+  label: string;
+  value: string | number;
+};
+
+export type TModProfile = {
+  modId: string;
+  name?: string;
+  title?: string;
+  level?: number;
+  xp?: number;
+  xpNext?: number;
+  hearts?: number;
+  maxHearts?: number;
+  rupees?: number;
+  stats?: TModProfileStat[];
+};
+
+export type TModOverride = TModItemTarget & {
+  target: string;
+  label: string;
+  hint: string;
+};
+
+export type TModItems = {
+  items: TModItem[];
+  overrides: TModOverride[];
+  profiles: TModProfile[];
+};
+
 export type TModState = Record<string, unknown>;
 
 export type TModEmit = (action: string, data?: unknown) => void;

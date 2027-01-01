@@ -40,6 +40,7 @@ export type TSaveSlot = {
   equipped: EGear[];
   collectModel: TCollectModel | null;
   lastPlayedISO: string | null;
+  missingMods: string[];
 };
 
 export type TSaveFile = {

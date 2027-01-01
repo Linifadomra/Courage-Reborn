@@ -13,6 +13,10 @@
 #include "Z2AudioLib/Z2Instances.h"
 #include "SSystem/SComponent/c_counter.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_SW_HIO_c {
 public:
     /* サンドワーム (Sandworm) */
@@ -278,6 +282,11 @@ void daE_SW_c::checkFall() {
     if (speed.y < 0.0f) {
         if (fVar1 == -G_CM3D_F_INF || std::abs(fVar1 - current.pos.y) > 1000.0f || dComIfG_Bgsp().GetGroundCode(gnd_chk) == 4 ||
             dComIfG_Bgsp().GetGroundCode(gnd_chk) == 10 || dComIfG_Bgsp().GetGroundCode(gnd_chk) == 5) {
+#if PLATFORM_PC && PC_MOD
+            if (health > 0 && field_0x698 > 0) {
+                cr::mod::api::enemyDefeated(this, "environment");
+            }
+#endif
             setActionMode(13, 0);
         }
     }
@@ -1464,11 +1473,18 @@ void daE_SW_c::damage_check() {
     if (field_0x98c.ChkTgHit()) {
         mAtInfo.mpCollider = field_0x98c.GetTgHitObj();
 
+#if PLATFORM_PC && PC_MOD
+        const bool managed = cr::mod::api::healthManaged(this);
+        if (!managed) {
+#endif
         if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_40) || field_0x698 > 1) {
             health = 100;
         } else {
             health = 10;
         }
+#if PLATFORM_PC && PC_MOD
+        }
+#endif
 
         cc_at_check(this, &mAtInfo);
 
@@ -1500,9 +1516,18 @@ void daE_SW_c::damage_check() {
                 field_0x698 = 0;
             }
 
+#if PLATFORM_PC && PC_MOD
+            if (managed) {
+                cr::mod::api::enemyTouched(this, mAtInfo, 10);
+                field_0x698 = health > 0 ? 2 : 1;
+            }
+#endif
             field_0x698--;
 
             if (field_0x698 <= 0) {
+#if PLATFORM_PC && PC_MOD
+                cr::mod::api::enemyDefeatedBy(this, mAtInfo);
+#endif
                 mSound.startCreatureSound(Z2SE_EN_SW_V_DEAD, field_0x6e9, -1);
                 setActionMode(ACTION_EXECUTE_DAMAGE, 0);
             } else {
@@ -1822,6 +1847,11 @@ void daE_SW_c::d_checkFall() {
     if (speed.y < 0.0f) {
         if ((fVar1 == -G_CM3D_F_INF || std::abs(fVar1 - current.pos.y) > 1000.0f) || dComIfG_Bgsp().GetGroundCode(gnd_chk) == 4 ||
             dComIfG_Bgsp().GetGroundCode(gnd_chk) == 10 || dComIfG_Bgsp().GetGroundCode(gnd_chk) == 5) {
+#if PLATFORM_PC && PC_MOD
+            if (health > 0 && field_0x698 > 0) {
+                cr::mod::api::enemyDefeated(this, "environment");
+            }
+#endif
             d_setAction(&daE_SW_c::d_fall);
         }
     }
@@ -1849,6 +1879,10 @@ void daE_SW_c::d_damage_check() {
         if (field_0x98c.ChkTgHit()) {
             mAtInfo.mpCollider = field_0x98c.GetTgHitObj();
 
+#if PLATFORM_PC && PC_MOD
+            const bool managed = cr::mod::api::healthManaged(this);
+            if (!managed) {
+#endif
             if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_40)) {
                 health = 100;
             } else if (field_0x698 > 1) {
@@ -1856,6 +1890,9 @@ void daE_SW_c::d_damage_check() {
             } else {
                 health = 10;
             }
+#if PLATFORM_PC && PC_MOD
+            }
+#endif
 
             cc_at_check(this, &mAtInfo);
 
@@ -1873,12 +1910,26 @@ void daE_SW_c::d_damage_check() {
                 if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_NORMAL_SWORD) && (player->getCutType() == daPy_py_c::CUT_TYPE_LARGE_TURN_LEFT ||
                     player->getCutType() == daPy_py_c::CUT_TYPE_LARGE_TURN_RIGHT || player->getCutType() == daPy_py_c::CUT_TYPE_MORTAL_DRAW_B ||
                     player->getCutType() == daPy_py_c::CUT_TYPE_LARGE_JUMP_INIT || player->getCutType() == daPy_py_c::CUT_TYPE_LARGE_JUMP ||
-                    player->getCutType() == daPy_py_c::CUT_TYPE_LARGE_JUMP_FINISH)) {
+                    player->getCutType() == daPy_py_c::CUT_TYPE_LARGE_JUMP_FINISH)
+#if PLATFORM_PC && PC_MOD
+                    && !managed
+#endif
+                ) {
+#if PLATFORM_PC && PC_MOD
+                    cr::mod::api::enemyDefeatedBy(this, mAtInfo);
+#endif
                     health = 0;
                     field_0x698 = 0;
                     d_setAction(&daE_SW_c::d_damage);
-                } else if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_IRON_BALL) || mAtInfo.mpCollider->ChkAtType(AT_TYPE_BOMB) ||
-                           mAtInfo.mpCollider->ChkAtType(AT_TYPE_MIDNA_LOCK)) {
+                } else if ((mAtInfo.mpCollider->ChkAtType(AT_TYPE_IRON_BALL) || mAtInfo.mpCollider->ChkAtType(AT_TYPE_BOMB) ||
+                           mAtInfo.mpCollider->ChkAtType(AT_TYPE_MIDNA_LOCK))
+#if PLATFORM_PC && PC_MOD
+                           && !managed
+#endif
+                ) {
+#if PLATFORM_PC && PC_MOD
+                    cr::mod::api::enemyDefeatedBy(this, mAtInfo);
+#endif
                     health = 0;
                     field_0x698 = 0;
                     d_setAction(&daE_SW_c::d_damage);
@@ -1890,7 +1941,18 @@ void daE_SW_c::d_damage_check() {
                         d_setAction(&daE_SW_c::d_chance2);
                     }
                 } else {
+#if PLATFORM_PC && PC_MOD
+                    if (managed) {
+                        cr::mod::api::enemyTouched(this, mAtInfo, 10);
+                        field_0x698 = health > 0 ? 2 : 1;
+                    }
+#endif
                     field_0x698--;
+#if PLATFORM_PC && PC_MOD
+                    if (field_0x698 <= 0) {
+                        cr::mod::api::enemyDefeatedBy(this, mAtInfo);
+                    }
+#endif
                     d_setAction(&daE_SW_c::d_damage);
                 }
             }

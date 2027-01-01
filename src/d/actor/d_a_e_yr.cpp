@@ -11,6 +11,10 @@
 #include "d/d_path.h"
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class e_yrHIO_c : public fOpAcm_HIO_entry_c {
 public:
     e_yrHIO_c() {
@@ -1744,6 +1748,12 @@ static s8 e_yr_damage(e_yr_class* i_this) {
     actor->speedF = 0.0f;
 
     cLib_addCalcAngleS2(&actor->current.angle.x, 0, 1, 0x800);
+
+#if PLATFORM_PC && PC_MOD
+    if (enemy->checkCutDownHitFlg() && cr::mod::api::enemySurvivesFinisher(actor)) {
+        enemy->offCutDownHitFlg();
+    }
+#endif
 
     if (enemy->checkCutDownHitFlg()) {
         enemy->offCutDownHitFlg();

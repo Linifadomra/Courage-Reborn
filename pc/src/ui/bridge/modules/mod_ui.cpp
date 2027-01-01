@@ -2,9 +2,11 @@
 
 #include "cr/mod/runtime.hpp"
 #include "cr/ui/overlay.hpp"
+#include "cr/ui/session.hpp"
 
 #include <mutex>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cr::ui::bridge {
@@ -19,7 +21,9 @@ namespace cr::ui::bridge {
                 answer("modui/panel/active", &ModUi::activePanel);
                 answer("modui/panel/bundle", &ModUi::panelBundle);
                 answer("modui/state", &ModUi::getState);
+                answer("modui/items", &ModUi::items);
                 on("modui/emit", &ModUi::onEmit);
+                on("modui/item", &ModUi::onItem);
                 on("modui/show", &ModUi::onShow);
                 on("modui/hide", &ModUi::onHide);
 
@@ -39,18 +43,43 @@ namespace cr::ui::bridge {
 
             void tick(float) override {
                 std::vector<Json> queued;
+                bool itemsChanged = false;
                 {
                     std::lock_guard lock(mutex_);
                     queued.swap(pendingEvents_);
+                    std::swap(itemsChanged, itemsChanged_);
                 }
                 for (const auto &ev: queued) {
                     if (ev.value("type", "") == "modui/toast")
                         overlay().holdOpen(kModToastSeconds);
                     emit(ev);
                 }
+                if (itemsChanged) {
+                    Json event = itemsJson();
+                    event["type"] = "modui/items";
+                    emit(event);
+                }
+                syncPanelMenu();
             }
 
         private:
+            void syncPanelMenu() {
+                if (!overlay().visible())
+                    ownsMenu_ = false;
+                std::string panel = mod::uiActivePanel();
+                if (panel == shownPanel_)
+                    return;
+                shownPanel_ = std::move(panel);
+                if (shownPanel_.empty()) {
+                    if (ownsMenu_)
+                        overlay().closeMenu();
+                    ownsMenu_ = false;
+                } else if (phase() == Phase::Game && !overlay().visible()) {
+                    overlay().openMenu("/panel");
+                    ownsMenu_ = true;
+                }
+            }
+
             void onUiEvent(const mod::UiEvent &event) {
                 std::lock_guard lock(mutex_);
                 switch (event.type) {
@@ -82,7 +111,56 @@ namespace cr::ui::bridge {
                             {"tone", event.tone},
                         });
                         break;
+                    case mod::UiEventType::Items:
+                        itemsChanged_ = true;
+                        break;
                 }
+            }
+
+            static Json itemsJson() {
+                Json itemList = Json::array();
+                for (const mod::ModUiItem &item: mod::uiItems()) {
+                    itemList.push_back({
+                        {"uiId", item.id},
+                        {"modId", item.modId},
+                        {"itemId", item.itemId},
+                        {"label", item.label},
+                        {"hint", item.hint},
+                        {"scope", item.scope},
+                        {"icon", item.icon},
+                        {"group", item.group},
+                        {"key", item.key},
+                        {"badge", item.badge},
+                        {"order", item.order},
+                    });
+                }
+                Json overrideList = Json::array();
+                for (const mod::ModUiOverride &entry: mod::uiOverrides()) {
+                    overrideList.push_back({
+                        {"target", entry.target},
+                        {"modId", entry.modId},
+                        {"itemId", entry.itemId},
+                        {"label", entry.label},
+                        {"hint", entry.hint},
+                    });
+                }
+                Json profileList = Json::array();
+                for (const mod::ModUiProfile &entry: mod::uiProfiles()) {
+                    Json profile = Json::parse(entry.json, nullptr, false);
+                    if (!profile.is_object())
+                        profile = Json::object();
+                    profile["modId"] = entry.modId;
+                    profileList.push_back(std::move(profile));
+                }
+                return {
+                    {"items", std::move(itemList)},
+                    {"overrides", std::move(overrideList)},
+                    {"profiles", std::move(profileList)},
+                };
+            }
+
+            static Json items(const Json &) {
+                return itemsJson();
             }
 
             static Json activePanel(const Json &) {
@@ -120,6 +198,12 @@ namespace cr::ui::bridge {
                 mod::uiHide();
             }
 
+            static void onItem(const Json &msg) {
+                const std::string itemId = msg.value("itemId", "");
+                if (!itemId.empty())
+                    mod::uiEmit(msg.value("modId", ""), "item/" + itemId, "{}");
+            }
+
             static void onEmit(const Json &msg) {
                 std::string dataJson = "{}";
                 if (msg.contains("data")) {
@@ -134,6 +218,9 @@ namespace cr::ui::bridge {
             int token_ = 0;
             std::mutex mutex_;
             std::vector<Json> pendingEvents_;
+            bool itemsChanged_ = false;
+            std::string shownPanel_;
+            bool ownsMenu_ = false;
         };
 
         CR_BRIDGE_MODULE(ModUi)

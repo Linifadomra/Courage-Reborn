@@ -11,6 +11,10 @@
 #include "Z2AudioLib/Z2Instances.h"
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_NZ_HIO_c : public JORReflexible {
 public:
     daE_NZ_HIO_c();
@@ -325,6 +329,17 @@ static void damage_check(e_nz_class* i_this) {
                 i_this->field_0x6aa = 10;
             }
 
+#if PLATFORM_PC && PC_MOD
+            if (cr::mod::api::enemySurvivesTouch(a_this, i_this->mAtInfo, 10)) {
+                if (i_this->field_0x6ac != 0) {
+                    data_8072C454[0] &= ~stick_bit[i_this->field_0x6ac - 1];
+                    i_this->field_0x6ac = 0;
+                }
+                i_this->mAction = ACTION_NORMAL;
+                i_this->mSubAction = 0;
+                return;
+            }
+#endif
             if (i_this->mAction == ACTION_STICK) {
                 a_this->current.angle.y = (i_this->field_0x6ac - 1) * 0x2000;
             } else {
@@ -335,7 +350,11 @@ static void damage_check(e_nz_class* i_this) {
             i_this->mSound.startCreatureVoice(Z2SE_EN_NZ_V_DEATH, -1);
         }
 
-        if (a_this->health <= 1) {
+        if (a_this->health <= 1
+#if PLATFORM_PC && PC_MOD
+            && !cr::mod::api::managedAlive(a_this)
+#endif
+        ) {
             a_this->health = 0;
             i_this->mSph.SetTgHitMark(CcG_Tg_UNK_MARK_3);
         }

@@ -18,10 +18,20 @@ namespace {
         return std::clamp(percent, 0, 100) / 100.0f;
     }
 
+    bool sMusicHeld = false;
+
 }  // namespace
 
 float musicVolumeScale() {
-    return percentToScale(Config::audio.music_vol.value);
+    return sMusicHeld ? 0.0f : percentToScale(Config::audio.music_vol.value);
+}
+
+void setMusicHeld(bool held) {
+    if (held == sMusicHeld) {
+        return;
+    }
+    sMusicHeld = held;
+    applyConfig();
 }
 
 float sfxVolumeScale() {

@@ -693,6 +693,70 @@ int daAlink_c::procBottleSwing() {
     return 1;
 }
 
+#if PLATFORM_PC && PC_MOD
+int daAlink_c::procModActionInit() {
+    commonProcInit(PROC_MOD_ACTION);
+    current.angle.y = shape_angle.y;
+    mNormalSpeed = 0.0f;
+
+    mProcVar2.field_0x300c = cr::mod::api::playerActionHeld();
+
+    if (checkWolf()) {
+        const cr::mod::api::PlayerActionAnim& anm =
+            mProcVar2.field_0x300c != 0 ? cr::mod::api::wolfGatherLoopAnim : cr::mod::api::wolfGatherAnim;
+        setSingleAnimeWolf(WANM_DIG, mpHIO->mWolf.mWlChain.m.mDigAnm.mSpeed, anm.startFrame, anm.endFrame,
+                           mpHIO->mWolf.mWlChain.m.mDigAnm.mInterpolation);
+        field_0x3588 = l_wolfBaseAnime;
+    } else {
+        if (checkEquipAnime()) {
+            resetUpperAnime(UPPER_2, -1.0f);
+        }
+        setSingleAnimeParam(ANM_BOTTLE_SCOOP, &mpHIO->mItem.mBottle.m.mScoopAnm);
+        field_0x2f98 = 4;
+    }
+
+    return 1;
+}
+
+int daAlink_c::procModAction() {
+    daPy_frameCtrl_c* frameCtrl = &mUnderFrameCtrl[0];
+
+    if (mProcVar2.field_0x300c != 0) {
+        const BOOL held = cr::mod::api::playerActionHeld();
+        if (!held) {
+            mProcVar2.field_0x300c = 0;
+        }
+
+        if (checkWolf()) {
+            const cr::mod::api::PlayerActionAnim& loop = cr::mod::api::wolfGatherLoopAnim;
+            const daAlinkHIO_anm_c& dig = mpHIO->mWolf.mWlChain.m.mDigAnm;
+            if (!held) {
+                setSingleAnimeWolf(WANM_DIG, dig.mSpeed, loop.endFrame, cr::mod::api::wolfGatherAnim.endFrame,
+                                   dig.mInterpolation);
+            } else if (checkAnmEnd(frameCtrl)) {
+                setSingleAnimeWolf(WANM_DIG, dig.mSpeed, loop.startFrame, loop.endFrame, dig.mInterpolation);
+            }
+        } else if (!held) {
+            frameCtrl->setRate(mpHIO->mItem.mBottle.m.mScoopAnm.mSpeed);
+        } else if (frameCtrl->getFrame() >= cr::mod::api::humanGatherGrabFrame) {
+            frameCtrl->setRate(0.0f);
+        }
+
+        return 1;
+    }
+
+    if (checkAnmEnd(frameCtrl)) {
+        if (checkWolf()) {
+            checkNextActionWolf(0);
+        } else {
+            checkNextAction(0);
+        }
+    }
+
+    return 1;
+}
+#endif
+
 int daAlink_c::procBottleGetInit(BOOL param_0) {
     BOOL isPrevPickUp = mProcID == PROC_PICK_UP;
     commonProcInit(PROC_BOTTLE_GET);

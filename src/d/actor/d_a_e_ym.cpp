@@ -16,6 +16,10 @@
 #include "f_op/f_op_camera_mng.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_YM_HIO_c: public JORReflexible {
 public:
     daE_YM_HIO_c();
@@ -1173,6 +1177,9 @@ void daE_YM_c::damage_check() {
                 if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_10000000)) {
                     dComIfGp_setHitMark(3, this, &eyePos, NULL, NULL, 0);
                 }
+#if PLATFORM_PC && PC_MOD
+                cr::mod::api::enemyDefeatedBy(this, mAtInfo);
+#endif
                 setActionMode(ACT_DOWN);
                 executeDown();
             }

@@ -13,6 +13,10 @@
 #include "f_op/f_op_actor_enemy.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_BI_HIO_c : public JORReflexible {
 public:
     daE_BI_HIO_c();
@@ -133,6 +137,9 @@ static void damage_check(e_bi_class* i_this) {
         i_this->Stts.Move();
 
         if (i_this->at_sph.ChkAtShieldHit()) {
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyDefeated(actor, "shield");
+#endif
             i_this->action = 5;
             i_this->mode = 0;
             i_this->damage_time = 60;
@@ -142,6 +149,9 @@ static void damage_check(e_bi_class* i_this) {
             i_this->at_info.mpCollider = i_this->cc_cyl.GetTgHitObj();
             at_power_check(&i_this->at_info);
             cc_at_check(actor, &i_this->at_info);
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyDefeatedBy(actor, i_this->at_info);
+#endif
 
             if (i_this->at_info.mpCollider->ChkAtType(AT_TYPE_HOOKSHOT)) {
                 player = dBomb_c::createEnemyBombHookshot(&actor->eyePos, &actor->current.angle, fopAcM_GetRoomNo(actor));
@@ -622,6 +632,11 @@ static void action(e_bi_class* i_this) {
     }
 
     if (bVar4 != 0 && water_check(i_this)) {
+#if PLATFORM_PC && PC_MOD
+        if (i_this->action != 5 && i_this->action != 6) {
+            cr::mod::api::enemyDefeated(actor, "environment");
+        }
+#endif
         i_this->action = 6;
         i_this->mode = 0;
         actor->current.pos.y = i_this->water_offset - (WREG_F(11) + 50.0f);

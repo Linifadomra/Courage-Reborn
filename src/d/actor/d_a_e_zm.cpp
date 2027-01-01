@@ -10,6 +10,10 @@
 #include "SSystem/SComponent/c_counter.h"
 #include "delta_time.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 enum E_zm_RES_File_ID {
     /* BCK */
     /* 0x4 */ BCK_ZM_BIRI2 = 0x4,
@@ -181,7 +185,11 @@ void daE_ZM_c::damage_check() {
         return;
     }
 
-    if (field_0x6f4.y != l_HIO.model_size || health <= 1) {
+    if (field_0x6f4.y != l_HIO.model_size || (health <= 1
+#if PLATFORM_PC && PC_MOD
+        && !cr::mod::api::managedAlive(this)
+#endif
+    )) {
         return;
     }
 
@@ -235,7 +243,11 @@ void daE_ZM_c::damage_check() {
             bVar1 = true;
             def_se_set(&mSound, mAtInfo.mpCollider, 31, 0);
             dComIfGp_setHitMark(3, this, &sp38, &angle, NULL, 0);
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyTakesHit(this, 0x50, "midna");
+#else
             health += -0x50;
+#endif
         } else {
             cc_at_check(this, &mAtInfo);
 
@@ -246,7 +258,11 @@ void daE_ZM_c::damage_check() {
             }
         }
 
-        if (health > 1) {
+        if (health > 1
+#if PLATFORM_PC && PC_MOD
+            || cr::mod::api::managedAlive(this)
+#endif
+        ) {
             field_0x72d++;
 
             if (bVar1 || field_0x72d < 3) {
@@ -264,6 +280,15 @@ void daE_ZM_c::damage_check() {
                 setActionMode(ACTION_WAIT, MODE_2);
             }
         } else {
+#if PLATFORM_PC && PC_MOD
+            if (health > 0) {
+                if (bVar1) {
+                    cr::mod::api::enemyDefeated(this, "midna");
+                } else {
+                    cr::mod::api::enemyDefeatedBy(this, mAtInfo);
+                }
+            }
+#endif
             setActionMode(ACTION_DEAD, MODE_0);
         }
     }

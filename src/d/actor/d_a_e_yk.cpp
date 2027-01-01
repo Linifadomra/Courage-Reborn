@@ -15,6 +15,10 @@
 #include "SSystem/SComponent/c_math.h"
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 /**
  * @class daE_YK_HIO_c
  * @brief Shadow Keese Host Input Output class.
@@ -283,7 +287,11 @@ static void damage_check(e_yk_class* i_this) {
                 
                 // If keese was hit by Clawshot or Slingshot, subtract 1 from health
                 if (i_this->mAtColliderInfo.mpCollider->ChkAtType(AT_TYPE_HOOKSHOT) || i_this->mAtColliderInfo.mpCollider->ChkAtType(AT_TYPE_SLINGSHOT)) {
+#if PLATFORM_PC && PC_MOD
+                    cr::mod::api::enemySurvivesTouch(i_this, i_this->mAtColliderInfo, 1);
+#else
                     i_this->health--;
+#endif
                 }
 
                 // If keese was hit by shield attack, set some fields and play controller vibration
@@ -298,7 +306,11 @@ static void damage_check(e_yk_class* i_this) {
                 } else {
                     // If keese was hit by wolf bite, set some fields, set pause timer to 0, 
                     // play keese wolf bit sound
-                    if (i_this->mAtColliderInfo.mpCollider->ChkAtType(AT_TYPE_WOLF_ATTACK) && (static_cast<daPy_py_c*>(player)->onWolfEnemyBiteAll(i_this,daPy_py_c::FLG2_UNK_8) != 0)) {
+                    if (i_this->mAtColliderInfo.mpCollider->ChkAtType(AT_TYPE_WOLF_ATTACK)
+#if PLATFORM_PC && PC_MOD
+                        && !cr::mod::api::enemyKeptAlive(i_this, i_this->mAtColliderInfo)
+#endif
+                        && (static_cast<daPy_py_c*>(player)->onWolfEnemyBiteAll(i_this,daPy_py_c::FLG2_UNK_8) != 0)) {
                         i_this->mAction = ACT_WOLFBITE;
                         i_this->mActionPhase = 0;
                         i_this->mInvulnerabilityTimer = 200;

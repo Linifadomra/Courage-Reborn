@@ -1,7 +1,10 @@
 #include "cr/mod/game_api.hpp"
 
-#include "cr/core/config/config.hpp"
+#include "cr/core/save_folder.hpp"
+#include "cr/mod/api/stage.hpp"
+#include "cr/mod/context.hpp"
 #include "cr/mod/lua_util.hpp"
+#include "cr/mod/save_slots.hpp"
 
 #include "d/d_com_inf_game.h"
 #include "d/d_item.h"
@@ -12,12 +15,17 @@
 #include <lualib.h>
 
 #include <iterator>
+#include <optional>
+#include <string>
 
 namespace cr::mod {
     namespace {
         constexpr int kDungeonClearBits[] = {0x37, 0x40, 0x4E, 0x109, 0x10A, 0x10B, 0x10C};
         constexpr int kItemCount = static_cast<int>(std::size(dItem_data::item_resource));
         constexpr int kStageSaveCount = dSv_save_c::STAGE_MAX;
+        constexpr int kFirstTemporarySwitch = 0xC0;
+        constexpr int kLastTemporarySwitch = 0xEF;
+        constexpr int kLastChest = 0x3F;
 
         bool hasActiveSave() {
             return dComIfGs_getNoFile() == 0 && dComIfGs_getSaveStartTime() != 0;
@@ -54,9 +62,48 @@ namespace cr::mod {
         }
 
         int saveFileName(lua_State *L) {
-            const std::string &name = Config::paths.active_save.value;
+            const std::string name = saveFolder::activeSave();
             lua_pushlstring(L, name.data(), name.size());
             return 1;
+        }
+
+        int saveProfile(lua_State *L) {
+            const std::string profile = saveFolder::profile();
+            lua_pushlstring(L, profile.data(), profile.size());
+            return 1;
+        }
+
+        const std::string &requireOwner(lua_State *L, const char *what) {
+            const std::string &owner = activeModId();
+            if (owner.empty())
+                luaL_error(L, "%s needs an active mod", what);
+            return owner;
+        }
+
+        std::string_view checkText(lua_State *L, int index) {
+            std::size_t length = 0;
+            const char *text = luaL_checklstring(L, index, &length);
+            return std::string_view(text, length);
+        }
+
+        int saveModData(lua_State *L) {
+            const std::string &owner = requireOwner(L, "Save.modData");
+            const std::optional<std::string> value = saveSlots::modData(owner, checkText(L, 1));
+            if (value)
+                lua_pushlstring(L, value->data(), value->size());
+            else
+                lua_pushnil(L);
+            return 1;
+        }
+
+        int saveSetModData(lua_State *L) {
+            const std::string &owner = requireOwner(L, "Save.setModData");
+            const std::string_view key = checkText(L, 1);
+            if (lua_isnoneornil(L, 2))
+                saveSlots::setModData(owner, key, std::nullopt);
+            else
+                saveSlots::setModData(owner, key, std::string(checkText(L, 2)));
+            return 0;
         }
 
         int saveGetStage(lua_State *L) {
@@ -102,6 +149,51 @@ namespace cr::mod {
             requireActiveSave(L, "Save.clear_event_bit");
             dComIfGs_offEventBit(static_cast<u16>(checkInt(L, 1, 0, 0xFFFF, "Save.clear_event_bit")));
             return 0;
+        }
+
+        int saveIsSwitch(lua_State *L) {
+            constexpr const char *what = "Save.isSwitch";
+            const int no = checkInt(L, 1, 0, 0xFF, what);
+            const int room = lua_isnoneornil(L, 2) ? dComIfGp_roomControl_getStayNo() : checkInt(L, 2, -1, 63, what);
+            lua_pushboolean(L, inPlayScene() && dComIfGs_isSwitch(no, room) ? 1 : 0);
+            return 1;
+        }
+
+        int saveTearsOfLight(lua_State *L) {
+            const int area = checkInt(L, 1, FARON_VESSEL, LANAYRU_VESSEL, "Save.tearsOfLight");
+            lua_pushinteger(L, dComIfGs_getLightDropNum(static_cast<u8>(area)));
+            return 1;
+        }
+
+        int saveSetTemporarySwitch(lua_State *L) {
+            constexpr const char *what = "Save.setTemporarySwitch";
+            const int no = checkInt(L, 1, kFirstTemporarySwitch, kLastTemporarySwitch, what);
+            luaL_checktype(L, 2, LUA_TBOOLEAN);
+            const bool on = lua_toboolean(L, 2) != 0;
+            const int room = checkInt(L, 3, 0, 63, what);
+            const int zone = inPlayScene() ? dComIfGp_roomControl_getZoneNo(room) : -1;
+            const bool roomKnown = zone >= 0 && zone < dSv_info_c::ZONE_MAX;
+            if (roomKnown && on)
+                dComIfGs_onSwitch(no, room);
+            else if (roomKnown)
+                dComIfGs_offSwitch(no, room);
+            lua_pushboolean(L, roomKnown ? 1 : 0);
+            return 1;
+        }
+
+        int saveIsChestOpen(lua_State *L) {
+            const int no = checkInt(L, 1, 0, kLastChest, "Save.isChestOpen");
+            lua_pushboolean(L, inPlayScene() && dComIfGs_isTbox(no) ? 1 : 0);
+            return 1;
+        }
+
+        int saveCloseChest(lua_State *L) {
+            const int no = checkInt(L, 1, 0, kLastChest, "Save.closeChest");
+            const bool modStage = inPlayScene() && api::StageManager::instance().hasStage(dComIfGp_getStartStageName());
+            if (modStage)
+                dComIfGs_offTbox(no);
+            lua_pushboolean(L, modStage ? 1 : 0);
+            return 1;
         }
 
         int saveIsDungeonBossCleared(lua_State *L) {
@@ -168,7 +260,7 @@ namespace cr::mod {
     }
 
     int openCourageSave(lua_State *L) {
-        lua_createtable(L, 0, 18);
+        lua_createtable(L, 0, 23);
         lua::setFunction(L, "has_active_save", saveHasActive);
         lua::setFunction(L, "file_no", saveFileNo);
         lua::setFunction(L, "file_name", saveFileName);
@@ -179,12 +271,20 @@ namespace cr::mod {
         lua::setFunction(L, "is_event_bit", saveIsEventBit);
         lua::setFunction(L, "set_event_bit", saveSetEventBit);
         lua::setFunction(L, "clear_event_bit", saveClearEventBit);
+        lua::setFunction(L, "isSwitch", saveIsSwitch);
+        lua::setFunction(L, "setTemporarySwitch", saveSetTemporarySwitch);
+        lua::setFunction(L, "isChestOpen", saveIsChestOpen);
+        lua::setFunction(L, "closeChest", saveCloseChest);
+        lua::setFunction(L, "tearsOfLight", saveTearsOfLight);
         lua::setFunction(L, "is_dungeon_boss_cleared", saveIsDungeonBossCleared);
         lua::setFunction(L, "clear_dungeon_boss_cleared", saveClearDungeonBossCleared);
         lua::setFunction(L, "equip_clothes", saveEquipClothes);
         lua::setFunction(L, "equip_shield", saveEquipShield);
         lua::setFunction(L, "set_transform_level", saveSetTransformLevel);
         lua::setFunction(L, "item_resource", saveItemResource);
+        lua::setFunction(L, "profile", saveProfile);
+        lua::setFunction(L, "modData", saveModData);
+        lua::setFunction(L, "setModData", saveSetModData);
         lua_setreadonly(L, -1, true);
         return 1;
     }

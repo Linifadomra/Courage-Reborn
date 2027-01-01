@@ -13,6 +13,10 @@
 #include "d/d_msg_object.h"
 #include "Z2AudioLib/Z2Instances.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 enum E_gm_RES_File_ID {
     /* BCK */
     /* 0x5 */ BCK_GB_APPEAR = 0x5,
@@ -1486,6 +1490,9 @@ void daE_GM_c::damage_check() {
         if (mSph.ChkTgHit()) {
             mAtInfo.mpCollider = mSph.GetTgHitObj();
 
+#if PLATFORM_PC && PC_MOD
+            if (mType == TYPE_GOMA || !cr::mod::api::healthManaged(this)) {
+#endif
             if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_NORMAL_SWORD) || mAtInfo.mpCollider->ChkAtType(AT_TYPE_BOMB) || mAtInfo.mpCollider->ChkAtType(AT_TYPE_IRON_BALL)) {
                 field_0xa74 = 1;
                 health = 1;
@@ -1494,6 +1501,9 @@ void daE_GM_c::damage_check() {
             } else {
                 health = 1;
             }
+#if PLATFORM_PC && PC_MOD
+            }
+#endif
 
             cc_at_check(this, &mAtInfo);
 
@@ -1521,16 +1531,28 @@ void daE_GM_c::damage_check() {
                 } else if (mSph.GetTgHitObj()->ChkAtType(AT_TYPE_CSTATUE_BOSS_SWING)) {
                     setAction(&daE_GM_c::core_pechanko_damage);
                 } else {
+#if PLATFORM_PC && PC_MOD
+                    if (field_0xa74 <= 1) {
+                        cr::mod::api::enemyDefeatedBy(this, mAtInfo);
+                    }
+#endif
                     setAction(&daE_GM_c::core_damage);
                 }
             } else if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_SHIELD_ATTACK) || mAtInfo.mpCollider->ChkAtType(AT_TYPE_40) ||
-                       mAtInfo.mpCollider->ChkAtType(AT_TYPE_BOOMERANG)) {
+                       mAtInfo.mpCollider->ChkAtType(AT_TYPE_BOOMERANG)
+#if PLATFORM_PC && PC_MOD
+                       || (field_0xa69 == 1 && cr::mod::api::enemySurvivesTouch(this, mAtInfo, 1))
+#endif
+            ) {
                 field_0xa1c.y = cLib_targetAngleY(&daPy_getPlayerActorClass()->current.pos, &current.pos);
                 speedF = cM_rndFX(5.0f) + 15.0f;
                 setAction(&daE_GM_c::rebound);
             } else if (mSph.GetTgHitObj()->ChkAtType(AT_TYPE_CSTATUE_BOSS_SWING)) {
                 setAction(&daE_GM_c::pechanko_damage);
             } else if (field_0xa69 == 0) {
+#if PLATFORM_PC && PC_MOD
+                cr::mod::api::enemyDefeatedBy(this, mAtInfo);
+#endif
                 setAction(&daE_GM_c::egg_damage);
             } else if (field_0xa69 == 1) {
                 if (mSph.GetTgHitObj()->ChkAtType(AT_TYPE_2000000)) {

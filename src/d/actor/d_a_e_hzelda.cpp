@@ -14,6 +14,10 @@
 #include "m_Do/m_Do_graphic.h"
 #include "d/d_s_play.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 #define ANM_ATTACKC         6
 #define ANM_ATTACKC_A       7
 #define ANM_ATTACKC_B       8
@@ -589,6 +593,9 @@ static void e_hzelda_attack_c(e_hzelda_class* i_this) {
 
             if (a_this->health <= 0) {
                 i_this->mDemoMode = 1;
+#if PLATFORM_PC && PC_MOD
+                cr::mod::api::enemyDefeated(a_this, "other");
+#endif
                 Z2GetAudioMgr()->bgmStop(0x1E, 0);
                 i_this->mMode = 10;
                 

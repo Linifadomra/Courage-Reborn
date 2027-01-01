@@ -29,6 +29,10 @@
 #include "cr/interp/interp.hpp"
 #endif
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/hud.hpp"
+#endif
+
 #if PLATFORM_PC
 static void setRightAnchoredTrans(CPaneMgr* pane, f32 x, f32 y, f32 extraDx = 0.0f) {
     pane->paneTrans(cr::render::viewport::ScaleHUDXRight(x) +
@@ -643,6 +647,29 @@ void dMeter2Draw_c::draw() {
     J2DGrafContext* graf_ctx = dComIfGp_getCurrentGrafPort();
     graf_ctx->setup2D();
 
+#if PLATFORM_PC && PC_MOD
+    const bool hideButtons = cr::mod::api::hudHidden(cr::mod::api::HudElement::Buttons);
+    const bool hideLightDrops = cr::mod::api::hudHidden(cr::mod::api::HudElement::LightDrops);
+    CPaneMgr* const modHiddenPanes[] = {
+        cr::mod::api::hudHidden(cr::mod::api::HudElement::Hearts) ? mpLifeParent : NULL,
+        cr::mod::api::hudHidden(cr::mod::api::HudElement::Rupees) ? mpRupeeKeyParent : NULL,
+        hideLightDrops ? mpLightDropParent : NULL,
+        hideButtons ? mpButtonParent : NULL,
+        hideButtons ? mpButtonCrossParent : NULL,
+        hideButtons ? mpButtonMidona : NULL,
+    };
+    bool modHidPane[ARRAY_SIZE(modHiddenPanes)] = {};
+    for (int i = 0; i < ARRAY_SIZE(modHiddenPanes); i++) {
+        if (modHiddenPanes[i] != NULL && modHiddenPanes[i]->isVisible()) {
+            modHiddenPanes[i]->hide();
+            modHidPane[i] = true;
+        }
+    }
+#else
+    const bool hideButtons = false;
+    const bool hideLightDrops = false;
+#endif
+
 #ifdef PLATFORM_PC
     cr::render::viewport::beginFrame(mpScreen, false, false, false);
     cr::render::viewport::end();
@@ -650,10 +677,18 @@ void dMeter2Draw_c::draw() {
     mpScreen->draw(0.0f, 0.0f, graf_ctx);
 #endif
 
+#if PLATFORM_PC && PC_MOD
+    for (int i = 0; i < ARRAY_SIZE(modHiddenPanes); i++) {
+        if (modHidPane[i]) {
+            modHiddenPanes[i]->show();
+        }
+    }
+#endif
+
     drawKanteraScreen(1);
     drawKanteraScreen(2);
 
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 2 && !hideButtons; i++) {
         if (mpItemXY[i] != NULL) {
             for (int j = 0; j < 3; j++) {
                 f32 temp_f30 = mItemParams[i].num_scale * 16.0f;
@@ -670,7 +705,7 @@ void dMeter2Draw_c::draw() {
         }
     }
 
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 2 && !hideButtons; i++) {
 #if PLATFORM_PC
         if (cr::render::isMenuScale() && mDoGph_gInf_c::isWide()) {
             continue;
@@ -679,7 +714,7 @@ void dMeter2Draw_c::draw() {
         mpKanteraMeter[i]->drawSelf();
     }
 
-    if (!dComIfGp_isPauseFlag() && mpButtonParent->getAlphaRate() != 0.0f) {
+    if (!hideButtons && !dComIfGp_isPauseFlag() && mpButtonParent->getAlphaRate() != 0.0f) {
         if (field_0x608 > 0.0f) {
             drawPikari(mpBTextA, &field_0x608, g_drawHIO.mButtonAPikariScale,
                        g_drawHIO.mButtonAPikariFrontOuter, g_drawHIO.mButtonAPikariFrontInner,
@@ -704,7 +739,7 @@ void dMeter2Draw_c::draw() {
         }
     }
 
-    if (mpLightDropParent->getAlphaRate() != 0.0f) {
+    if (!hideLightDrops && mpLightDropParent->getAlphaRate() != 0.0f) {
         f32 var_f28 = g_drawHIO.mLightDrop.mPikariScaleNormal;
         f32 var_f29 = g_drawHIO.mLightDrop.mDropPikariAnimSpeed;
 
@@ -781,12 +816,21 @@ void dMeter2Draw_c::draw() {
         }
     }
 
-    if (field_0x738 > 0.0f) {
+    if (!hideButtons && field_0x738 > 0.0f) {
         drawPikari(mpButtonMidona, &field_0x738, g_drawHIO.mMidnaIconPikariScale,
                    g_drawHIO.mMidnaIconPikariFrontOuter, g_drawHIO.mMidnaIconPikariFrontInner,
                    g_drawHIO.mMidnaIconPikariBackOuter, g_drawHIO.mMidnaIconPikariBackInner,
                    g_drawHIO.mMidnaIconPikariAnimSpeed, 3);
     }
+#if PLATFORM_PC && PC_MOD
+    if (hideButtons && field_0x738 > 0.0f) {
+        cr::interp::restoreDrawState(&field_0x738, sizeof(field_0x738));
+        field_0x738 += g_drawHIO.mMidnaIconPikariAnimSpeed * DELTA_TIME;
+        if (field_0x738 > 28.0f) {
+            field_0x738 = 18.0f;
+        }
+    }
+#endif
 }
 
 void dMeter2Draw_c::initLife() {
@@ -1755,6 +1799,11 @@ void dMeter2Draw_c::drawKanteraScreen(u8 i_meterType) {
     mpMagicParent->paneTrans(x + kMagicDx * (1.0f - shrink),
                              field_0x5f0[i_meterType] + cr::render::viewport::mHUDHeartsY);
 
+#if PC_MOD
+    if (cr::mod::api::hudHidden(cr::mod::api::HudElement::Magic)) {
+        return;
+    }
+#endif
     cr::render::viewport::beginFrame(mpKanteraScreen, false, false, false);
     cr::render::viewport::end();
 #else

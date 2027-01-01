@@ -12,6 +12,7 @@ namespace cr::ui::bridge {
             }
 
             void tick(float) override {
+                saves::rescanIfFolderChanged();
                 if (saves::finishScan())
                     emit({{"type", "saves/changed"}, {"files", Json::parse(saves::listJson())}});
             }

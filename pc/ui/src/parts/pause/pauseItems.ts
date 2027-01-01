@@ -20,6 +20,16 @@ export const pauseMainItems: readonly TPauseEntry[] = [
 
 export const pauseBottomItems: readonly TPauseEntry[] = [
   {
+    key: EPauseItem.ForceRespawn,
+    label: "Force Respawn",
+    confirm: {
+      title: "Force Respawn",
+      body: "Respawn at the entrance of this room, like falling into a pit. Use it to get out of a stuck event or cutscene. Progress since your last save is kept.",
+      confirmLabel: "Respawn",
+      danger: false,
+    },
+  },
+  {
     key: EPauseItem.Title,
     label: "Return to Title",
     confirm: {
@@ -57,6 +67,12 @@ export const pauseMapLoaderIndex = pauseMoreItems.findIndex((entry) => entry.key
 export const pauseModsIndex = pauseMainItems.findIndex((entry) => entry.key === EPauseItem.Mods);
 
 export const pauseSettingsIndex = pauseMainItems.findIndex((entry) => entry.key === EPauseItem.Settings);
+
+export const pauseForceRespawnIndex = pauseBottomItems.findIndex((entry) => entry.key === EPauseItem.ForceRespawn);
+
+export const pauseTitleIndex = pauseBottomItems.findIndex((entry) => entry.key === EPauseItem.Title);
+
+export const pauseExitIndex = pauseBottomItems.findIndex((entry) => entry.key === EPauseItem.Exit);
 
 export const pauseScreenshotsIndex = pauseMoreItems.findIndex((entry) => entry.key === EPauseItem.Screenshots);
 

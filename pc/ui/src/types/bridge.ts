@@ -5,6 +5,7 @@ import type { EPlayStyle } from "./firstRun";
 import type { TPlayTime } from "./pause";
 import type { TCatalogQuery, TModBrowserState } from "./modBrowser";
 import type { TMod } from "./mods";
+import type { TModItems } from "./modUi";
 import type { EReportKind, TBugReport, TCrashReport, TReportFacts, TReportState } from "./report";
 import type { TCollectModel, TSaveFile } from "./saves";
 import type { TScreenshot } from "./screenshots";
@@ -35,6 +36,7 @@ export enum EDispatchType {
   GameExit = "game/exit",
   GameResume = "game/resume",
   GameRespawn = "game/respawn",
+  GameForceRespawn = "game/force-respawn",
   GameTitle = "game/title",
   FreecamSet = "freecam/set",
   FreecamToggle = "freecam/toggle",
@@ -78,6 +80,7 @@ export enum EDispatchType {
   ModUiEmit = "modui/emit",
   ModUiShow = "modui/show",
   ModUiHide = "modui/hide",
+  ModUiItem = "modui/item",
   MapWarp = "map/warp",
   MapCutscene = "map/cutscene",
   UpdaterCheck = "updater/check",
@@ -182,6 +185,7 @@ export enum EBridgeEvent {
   ModUiPanelShow = "modui/panel/show",
   ModUiPanelHide = "modui/panel/hide",
   ModUiState = "modui/state",
+  ModUiItems = "modui/items",
 }
 
 export enum EBridgeQuery {
@@ -204,6 +208,7 @@ export enum EBridgeQuery {
   ModUiPanelActive = "modui/panel/active",
   ModUiPanelBundle = "modui/panel/bundle",
   ModUiState = "modui/state",
+  ModUiItems = "modui/items",
   MapState = "map/state",
   MapStages = "map/stages",
   MapScan = "map/scan",
@@ -222,6 +227,7 @@ export type TCommand =
   | { type: EDispatchType.GameExit }
   | { type: EDispatchType.GameResume }
   | { type: EDispatchType.GameRespawn }
+  | { type: EDispatchType.GameForceRespawn }
   | { type: EDispatchType.GameTitle }
   | { type: EDispatchType.FreecamSet; enabled: boolean }
   | { type: EDispatchType.FreecamToggle }
@@ -264,6 +270,7 @@ export type TCommand =
   | { type: EDispatchType.ModUiEmit; modId: string; action: string; data?: unknown }
   | { type: EDispatchType.ModUiShow; modId: string }
   | { type: EDispatchType.ModUiHide }
+  | { type: EDispatchType.ModUiItem; modId: string; itemId: string }
   | ({ type: EDispatchType.MapWarp } & TMapWarp)
   | { type: EDispatchType.MapCutscene; event: string; stage: string }
   | { type: EDispatchType.UpdaterCheck }
@@ -316,7 +323,8 @@ export type TEvent =
   | { type: EBridgeEvent.ModUiPopupHide; modId: string }
   | { type: EBridgeEvent.ModUiPanelShow; modId: string }
   | { type: EBridgeEvent.ModUiPanelHide }
-  | { type: EBridgeEvent.ModUiState; modId: string; state: string };
+  | { type: EBridgeEvent.ModUiState; modId: string; state: string }
+  | ({ type: EBridgeEvent.ModUiItems } & TModItems);
 
 export type TControllerInfo = {
   connected: boolean;
@@ -349,6 +357,7 @@ export interface IBridgeQueries {
   [EBridgeQuery.ModUiPanelActive]: { req: void; res: { modId: string } };
   [EBridgeQuery.ModUiPanelBundle]: { req: { modId: string }; res: { ok: boolean; bundle: string } };
   [EBridgeQuery.ModUiState]: { req: { modId: string }; res: { state: string } };
+  [EBridgeQuery.ModUiItems]: { req: void; res: TModItems };
   [EBridgeQuery.MapState]: { req: void; res: TMapState };
   [EBridgeQuery.MapStages]: { req: void; res: TMapStage[] };
   [EBridgeQuery.MapScan]: { req: { stage: string }; res: TMapScan };

@@ -9,6 +9,10 @@
 #include "d/actor/d_a_e_hb_leaf.h"
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 enum daE_HB_ACTION {
     ACTION_STAY,
     ACTION_APPEAR,
@@ -174,7 +178,25 @@ static void damage_check(e_hb_class* i_this) {
             }
         }
 
+#if PLATFORM_PC && PC_MOD
+        if (hit_type != 0 && cr::mod::api::enemySurvivesKill(actor, i_this->atInfo)) {
+            hit_type = 0;
+            i_this->invulnerabilityTimer = 10;
+            i_this->action = ACTION_S_DAMAGE;
+            i_this->mode = 0;
+            i_this->timers[0] = 10;
+            i_this->timers[1] = 100;
+            i_this->field_0x680 = player->shape_angle.y;
+            i_this->field_0x1230 = 10;
+            def_se_set(&i_this->sound, i_this->atInfo.mpCollider, 0x2D, NULL);
+            dScnPly_c::setPauseTimer(3);
+        }
+#endif
+
         if (hit_type != 0) {
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyDefeatedBy(actor, i_this->atInfo);
+#endif
             int item_no = actor->field_0x565;
             if (item_no == 0xFF) {
                 item_no = -1;

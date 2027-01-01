@@ -8,13 +8,14 @@ import { useMenuKeys, useReadyAfter, useUiScale } from "@/hooks";
 import { useRouter } from "@/router/routerContext";
 import { TitlePlate } from "@/components/panels/TitlePlate";
 import { MenuContext, useLatestSave, useMenuActions, useMenuFocus, useMenuMusic, useMenuPreferences, useMoreMenu, useNewGame } from "@/hooks/mainMenu";
+import { useModItems } from "@/hooks/mods/useModItems";
 import { MenuLayout } from "@/layouts/menu/MenuLayout";
 import { MenuColumn, MenuHint, MenuLegend, MenuSecondary } from "@/parts/mainMenu";
 import { PhoneMenu } from "@/parts/mainMenu/layout/PhoneMenu";
 import { pageFrameLayout } from "@/components/page/pageFrameLayout";
 import { NewGameEntry } from "@/parts/nameEntry/NewGameEntry";
-import { morePanelItems } from "@/parts/mainMenu/panels/MorePanel";
 import { mainItems } from "@/utils/mainMenu/mainItems";
+import { moreItems } from "@/utils/mainMenu/moreItems";
 import { returnItem } from "@/utils/mainMenu/returnItem";
 import "./mainMenu.css";
 
@@ -27,11 +28,12 @@ export function MainMenu() {
   const frame = pageFrameLayout(ui);
   const { loading: saveLoading, save } = useLatestSave();
   const items = mainItems(saveLoading || save !== null);
+  const moreEntries = moreItems(useModItems());
   const returnTo = returnItem(from);
   const [intro] = useState(!returnTo);
 
   const ready = useReadyAfter(returnTo ? returnInputDelayMS : inputDelayMS);
-  const nav = useMenuFocus(items, returnTo);
+  const nav = useMenuFocus(items, moreEntries, returnTo);
   const more = useMoreMenu(items, nav.setFocus, nav.focus.zone === EMenuZone.More);
   const preferences = useMenuPreferences();
   const newGame = useNewGame();
@@ -66,7 +68,7 @@ export function MainMenu() {
   };
 
   const click = (entry: TMenuEntry): void => {
-    if (more.isOpen && !morePanelItems.includes(entry)) return;
+    if (more.isOpen && !moreEntries.includes(entry)) return;
 
     actions.activate(entry);
   };
@@ -80,6 +82,7 @@ export function MainMenu() {
     save,
     saveLoading,
     items,
+    moreItems: moreEntries,
     entry: nav.entry,
     moreOpen: more.isOpen,
     preferences,

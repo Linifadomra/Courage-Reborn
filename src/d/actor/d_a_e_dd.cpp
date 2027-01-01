@@ -11,6 +11,10 @@
 #include "d/d_bomb.h"
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_DD_HIO_c : public JORReflexible {
 public:
     daE_DD_HIO_c();
@@ -277,12 +281,23 @@ static void damage_check(e_dd_class* i_this) {
                 if (i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_ARROW)) {
                     i_this->field_0xe5b++;
 
-                    if (i_this->field_0xe5b >= 3) {
+                    if (i_this->field_0xe5b >= 3
+#if PLATFORM_PC && PC_MOD
+                        && !cr::mod::api::healthManaged(a_this)
+#endif
+                    ) {
+#if PLATFORM_PC && PC_MOD
+                        cr::mod::api::enemyDefeatedBy(a_this, i_this->mAtInfo);
+#endif
                         a_this->health = 0;
                     }
                 }
 
-                if (bVar1 || (i_this->field_0x6d4 == 0 && a_this->health <= 0)) {
+                if ((bVar1
+#if PLATFORM_PC && PC_MOD
+                     && !cr::mod::api::enemyKeptAlive(a_this, i_this->mAtInfo)
+#endif
+                    ) || (i_this->field_0x6d4 == 0 && a_this->health <= 0)) {
                     i_this->mAction = 9;
                     i_this->field_0x68c = 0;
                     a_this->health = 0;
@@ -292,7 +307,11 @@ static void damage_check(e_dd_class* i_this) {
                     i_this->field_0x6aa[2] = 90;
                 }
 
-                if (a_this->health <= 1) {
+                if (a_this->health <= 1
+#if PLATFORM_PC && PC_MOD
+                    && !cr::mod::api::managedAlive(a_this)
+#endif
+                ) {
                     a_this->health = 0;
                     i_this->field_0xa74[2].SetTgHitMark(CcG_Tg_UNK_MARK_3);
                 }
@@ -1247,6 +1266,11 @@ static void action(e_dd_class* i_this) {
 
         if (a_this->current.pos.y < fVar1) {
             a_this->current.pos.y = fVar1;
+#if PLATFORM_PC && PC_MOD
+            if (a_this->health > 0 && i_this->field_0x5b6 == 0) {
+                cr::mod::api::enemyDefeated(a_this, "environment");
+            }
+#endif
             i_this->field_0x5b6 = 1;
         }
     }

@@ -14,6 +14,10 @@
 #include "m_Do/m_Do_graphic.h"
 #include "f_op/f_op_actor_enemy.h"
 #include "f_op/f_op_camera_mng.h"
+
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
 #include <cstring>
 
 class daE_RDB_HIO_c : public JORReflexible {
@@ -799,13 +803,20 @@ static void damage_check(e_rdb_class* i_this) {
                         iVar1 = 4;
                     }
 
-                    if (i_this->field_0xfcc >= iVar1) {
+                    if (i_this->field_0xfcc >= iVar1
+#if PLATFORM_PC && PC_MOD
+                        && !cr::mod::api::healthManaged(a_this)
+#endif
+                    ) {
                         bVar2 = 1;
                     } else {
                         anm_init(i_this, e_rdb_class::BCK_RB_DOWN, 5.0f, 0, 1.0f);
                         i_this->mAction = 6;
                         i_this->mMode = 10;
                         i_this->field_0x6c0 = 20;
+#if PLATFORM_PC && PC_MOD
+                        if (i_this->field_0xfcc < iVar1)
+#endif
                         i_this->field_0xfcc++;
                         i_soundID = Z2SE_EN_RDB_V_DAMAGE;
                     }
@@ -848,6 +859,9 @@ static void damage_check(e_rdb_class* i_this) {
     if (bVar2 != 0) {
         i_this->mAction = 7;
         i_this->field_0xfcd = 0;
+#if PLATFORM_PC && PC_MOD
+        cr::mod::api::enemyDefeated(a_this, "sword");
+#endif
         if (strcmp(dComIfGp_getStartStageName(), "D_MN09") == 0) {
             i_this->mMode = 20;
         } else {

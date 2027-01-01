@@ -61,6 +61,11 @@
 #include "cr/ui/saves.hpp"
 #endif
 
+#if PC_MOD
+#include "cr/mod/api/grass.hpp"
+#include "cr/mod/hooks.hpp"
+#endif
+
 #if RAINFALL_DEV_MODE && RAINFALL_HAS_IMGUI
 #include "cr/debug/dev/save_states.hpp"
 #endif
@@ -682,6 +687,10 @@ static int dScnPly_Draw(dScnPly_c* i_this) {
         fpcM_Draw(process);
     }
 
+#if PLATFORM_PC && PC_MOD
+    cr::mod::api::drawGrassField();
+#endif
+
     #if DEBUG
     fapGm_HIO_c::startCpuTimer();
     #endif
@@ -704,6 +713,15 @@ static int dScnPly_Draw(dScnPly_c* i_this) {
 
         dAttention_c* attention = dComIfGp_getAttention();
         attention->Draw();
+
+#if PLATFORM_PC && PC_MOD
+        if (cr::mod::hooks::sceneDraw != NULL) {
+            cr::mod::hooks::sceneDraw();
+        }
+        if (cr::mod::hooks::sceneDraw2D != NULL) {
+            cr::mod::hooks::sceneDraw2D();
+        }
+#endif
     }
 
     #if DEBUG

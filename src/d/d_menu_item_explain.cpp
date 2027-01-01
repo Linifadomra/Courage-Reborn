@@ -25,6 +25,10 @@
 #include "d/d_msg_scrn_3select.h"
 #include "d/d_msg_scrn_arrow.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/custom_items.hpp"
+#endif
+
 #if PLATFORM_PC
 #include "cr/core/render/letterbox.hpp"
 
@@ -340,9 +344,19 @@ void dMenu_ItemExplain_c::draw(J2DOrthoGraph* i_graph) {
         if (field_0xc8 != field_0xd0) {
             field_0xd0 = field_0xc8;
             for (int i = 0; i < 4; i++) {
+#if PLATFORM_PC && PC_MOD
+                if (cr::mod::api::writeCustomItemName(field_0xcc, (J2DTextBox*)mpNameText[i]->getPanePtr())) {
+                    continue;
+                }
+#endif
                 mpInfoString->getString(field_0xcc, (J2DTextBox*)mpNameText[i]->getPanePtr(), NULL,
                                         NULL, NULL, 0);
             }
+#if PLATFORM_PC && PC_MOD
+            if (cr::mod::api::writeCustomItemDescription(field_0xc8, (J2DTextBox*)mpInfoText->getPanePtr())) {
+                mpInfoString->resetStringLocal((J2DTextBox*)mpInfoText->getPanePtr());
+            } else
+#endif
             mpInfoString->getString(field_0xc8, (J2DTextBox*)mpInfoText->getPanePtr(), NULL, NULL,
                                     NULL, 0);
         }

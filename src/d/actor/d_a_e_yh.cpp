@@ -12,6 +12,10 @@
 #include "f_op/f_op_actor_enemy.h"
 #include "f_op/f_op_kankyo_mng.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_YH_HIO_c : public JORReflexible {
 public:
     daE_YH_HIO_c();
@@ -173,6 +177,9 @@ static void damage_check(e_yh_class* i_this) {
                         if (i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_BOMB |
                                                                     AT_TYPE_MIDNA_LOCK))
                         {
+#if PLATFORM_PC && PC_MOD
+                            cr::mod::api::enemyDefeatedBy(a_this, i_this->mAtInfo);
+#endif
                             i_this->field_0x66e = 21;
                             i_this->mAtInfo.mpActor =
                                 dCc_GetAc(i_this->mAtInfo.mpCollider->GetAc());
@@ -196,7 +203,11 @@ static void damage_check(e_yh_class* i_this) {
             i_this->field_0x123c = 10;
             i_this->mAtInfo.mpCollider = i_this->mCcSph.GetTgHitObj();
             cc_at_check(a_this, &i_this->mAtInfo);
-            if (i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_BOMB | AT_TYPE_MIDNA_LOCK)) {
+            if (i_this->mAtInfo.mpCollider->ChkAtType(AT_TYPE_BOMB | AT_TYPE_MIDNA_LOCK)
+#if PLATFORM_PC && PC_MOD
+                && !cr::mod::api::enemyKeptAlive(a_this, i_this->mAtInfo)
+#endif
+            ) {
                 i_this->field_0x66e = 21;
                 i_this->mAtInfo.mpActor = dCc_GetAc(i_this->mAtInfo.mpCollider->GetAc());
                 i_this->field_0x684 = cM_atan2s(
@@ -221,9 +232,20 @@ static void damage_check(e_yh_class* i_this) {
                 i_this->field_0x66e = 7;
                 i_this->field_0x670 = 0;
                 i_this->field_0x684 = i_this->mAtInfo.mHitDirection.y;
+#if PLATFORM_PC && PC_MOD
+                if (cr::mod::api::healthManaged(a_this)) {
+                    if (a_this->health <= 0) {
+                        i_this->field_0x66e = 21;
+                        return;
+                    }
+                } else
+#endif
                 a_this->health = 30;
             } else if (i_this->field_0x66e == 20) {
                 if (a_this->health <= 0) {
+#if PLATFORM_PC && PC_MOD
+                    cr::mod::api::enemyDefeatedBy(a_this, i_this->mAtInfo);
+#endif
                     i_this->field_0x684 = i_this->mAtInfo.mHitDirection.y;
                     i_this->field_0x670 = 0;
                     i_this->field_0x66e = 21;
@@ -236,6 +258,13 @@ static void damage_check(e_yh_class* i_this) {
             }
         }
 
+#if PLATFORM_PC && PC_MOD
+        if (cr::mod::api::healthManaged(a_this)) {
+            if (a_this->health <= 0) {
+                i_this->mCcSph.SetTgHitMark(CcG_Tg_UNK_MARK_3);
+            }
+        } else
+#endif
         if (a_this->health <= 10) {
             a_this->health = 0;
             i_this->mCcSph.SetTgHitMark(CcG_Tg_UNK_MARK_3);
@@ -261,6 +290,9 @@ static void damage_check(e_yh_class* i_this) {
                     i_this->field_0x868 = 20.0f;
                     a_this->speed.y = 5.0f;
                     a_this->field_0x560 = 10;
+#if PLATFORM_PC && PC_MOD
+                    if (!cr::mod::api::healthManaged(a_this))
+#endif
                     a_this->health = 10;
                 } else if (i_this->field_0x5b4 == 2) {
                     i_this->field_0x868 = 20.0f;
@@ -1548,6 +1580,11 @@ static s8 e_yh_escape(e_yh_class* i_this) {
     }
     
     if (bVar5 && (a_this->current.pos.y - 35.0f) < groundY) {
+#if PLATFORM_PC && PC_MOD
+        if (a_this->health > 0) {
+            cr::mod::api::enemyDefeated(a_this, "environment");
+        }
+#endif
         i_this->field_0x670 = 50;
         anm_init(i_this, 15, 20.0f, 0, 1.0f);
         i_this->mSound.startCreatureVoice(Z2SE_EN_DB_V_DEATH, -1);

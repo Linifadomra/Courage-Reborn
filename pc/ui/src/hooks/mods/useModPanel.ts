@@ -21,17 +21,25 @@ export function useModPanel(): TModPanelState {
     setState({});
   };
 
+  const abandon = (): void => {
+    clear();
+    bridge.dispatch({ type: EDispatchType.ModUiHide });
+  };
+
   const open = (modId: string): void => {
     loadModUi(bridge, modId, EModUiKind.Panel)
       .then((loaded) => {
-        if (!loaded) return;
+        if (!loaded) {
+          abandon();
+          return;
+        }
 
         setPanel({ modId, title: loaded.entry.title ?? modId, Panel: loaded.entry.Panel });
         setState(loaded.state);
       })
       .catch((error) => {
         Log.error(`mod panel ${modId} failed to load`, String(error));
-        clear();
+        abandon();
       });
   };
 

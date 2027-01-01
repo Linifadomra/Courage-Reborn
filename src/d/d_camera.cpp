@@ -35,6 +35,7 @@
 #if PLATFORM_PC
 #include "cr/core/config/config.hpp"
 #include "cr/freecam/freecam.hpp"
+#include "cr/input/mouse_look.hpp"
 #include "cr/input/stick_click.hpp"
 #include "cr/utility/endian.hpp"
 
@@ -523,6 +524,8 @@ void dCamera_c::initialize(camera_class* i_camera, fopAc_ac_c* i_player, u32 i_c
     mHdCamBias = 0.0f;
     mHdCamGain = 0.0f;
     mHdCamDead = 0.0f;
+    mMousePitch = 0.0f;
+    mMouseDistance = 0.0f;
 #endif
     mFrameCounter = 0;
 #if UB_FIXES || UB_FIXES_PC
@@ -950,7 +953,8 @@ void dCamera_c::updatePad() {
         }
 
 #if PLATFORM_PC
-        if (Config::enhancements.hd_cam_enabled.value && cr::input::rightStickClicked()) {
+        if ((Config::enhancements.hd_cam_enabled.value && cr::input::rightStickClicked()) ||
+            cr::input::mouseLook::middleClicked()) {
             if (mGear == -1 && mCurMode == 4) {
                 mGear = 0;
                 setComStat(0x2000);
@@ -3661,6 +3665,11 @@ void dCamera_c::checkGroundInfo() {
 void dCamera_c::requestLookMode() {
     setComStat(0x1000);
 }
+
+bool dCamera_c::mouseLookAllowed() {
+    return cr::input::mouseLook::enabled() && !mHoldLockL && !chkFlag(0x20900000) && !dComIfGp_evmng_cameraPlay() &&
+           !dComIfGp_getEvent()->runCheck();
+}
 #endif
 
 #if PLATFORM_PC
@@ -3915,6 +3924,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
 #if PLATFORM_PC
         mHdCamGear = false;
         mHdCamHold = false;
+        mMousePitch = 0.0f;
 #endif
         chase->field_0x40 = 0.0f;
         chase->field_0x71 = false;
@@ -4329,6 +4339,28 @@ bool dCamera_c::chaseCamera(s32 param_0) {
                 val16 = val16 * (1.0f - gain) + gain * 0.7f;
             }
         }
+    }
+
+    f32 mousePitchStep = 0.0f;
+    if (mouseLookAllowed()) {
+        f32 mousePitch = std::clamp(mMousePitch - cr::input::mouseLook::pitchDegrees(), -60.0f, 60.0f);
+        mousePitchStep = mousePitch - mMousePitch;
+        mMousePitch = mousePitch;
+    } else if (!cr::input::mouseLook::enabled() || mHoldLockL) {
+        mMousePitch = 0.0f;
+    }
+    val12 += mMousePitch;
+    val13 += mMousePitch;
+
+    if (!cr::input::mouseLook::enabled()) {
+        mMouseDistance = 0.0f;
+    } else if (mouseLookAllowed() && cr::input::mouseLook::wheelSteps() != 0.0f && mCurCamStyleTimer != 0) {
+        f32 distance = mMouseDistance > 0.0f ? mMouseDistance : mViewCache.mDirection.R();
+        mMouseDistance = std::clamp(distance * (1.0f - 0.1f * cr::input::mouseLook::wheelSteps()), 120.0f, 1200.0f);
+    }
+    if (mMouseDistance > 0.0f) {
+        val7 = mMouseDistance;
+        val8 = mMouseDistance;
     }
 #endif
 
@@ -4832,7 +4864,7 @@ bool dCamera_c::chaseCamera(s32 param_0) {
 
 #if PLATFORM_PC
     bool hdCam = Config::enhancements.hd_cam_enabled.value;
-    if (!hdCam || mCurCamStyleTimer == 0 || mHoldLockL) {
+    if ((!hdCam && !cr::input::mouseLook::enabled()) || mCurCamStyleTimer == 0 || mHoldLockL) {
         mHdCamHold = false;
     }
     f32 yawSign = Config::enhancements.hd_cam_invert_x.value ? -1.0f : 1.0f;
@@ -4903,6 +4935,13 @@ bool dCamera_c::chaseCamera(s32 param_0) {
 #if PLATFORM_PC
     if (mHdCamHold && std::fabs(last_pos_x) > sp140) {
         mHdCamHoldYaw = mViewCache.mDirection.U().Val();
+    }
+    if (mouseLookAllowed() && cr::input::mouseLook::yawDegrees() != 0.0f) {
+        mViewCache.mDirection.U(mViewCache.mDirection.U() - cSAngle(cr::input::mouseLook::yawDegrees()));
+        mHdCamHold = true;
+        mHdCamHoldYaw = mViewCache.mDirection.U().Val();
+        mFakeAngleSys.field_0x0 = 0;
+        clrFlag(0x20000);
     }
 #endif
 
@@ -5000,6 +5039,18 @@ bool dCamera_c::chaseCamera(s32 param_0) {
     }
     f32 vFollow = holdEyeV ? chase->field_0x78 : dCam_springK(chase->field_0x78);
     mViewCache.mDirection.V(mViewCache.mDirection.V() + (ang4 - mViewCache.mDirection.V()) * vFollow);
+#if PLATFORM_PC
+    if (mousePitchStep != 0.0f) {
+        chase->field_0x50 += mousePitchStep;
+        cSAngle mouseLatitude = mViewCache.mDirection.V() + cSAngle(mousePitchStep);
+        if (mouseLatitude < ang1) {
+            mouseLatitude.Val(ang1);
+        } else if (mouseLatitude > ang2) {
+            mouseLatitude.Val(ang2);
+        }
+        mViewCache.mDirection.V(mouseLatitude);
+    }
+#endif
 
     f32 fVar55 = globe.R();
 
@@ -9781,6 +9832,12 @@ bool dCamera_c::rideCamera(s32 param_0) {
         }
     }
 
+#if PLATFORM_PC
+    if (mouseLookAllowed() && cr::input::mouseLook::yawDegrees() != 0.0f) {
+        sp11C -= cSAngle(cr::input::mouseLook::yawDegrees());
+        wk->field_0x80 = 0.0f;
+    }
+#endif
     mViewCache.mDirection.Val(sp170, sp10C, sp11C);
     mViewCache.mEye = mViewCache.mCenter + mViewCache.mDirection.Xyz();
 

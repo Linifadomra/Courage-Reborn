@@ -157,6 +157,7 @@ bool callRef(const ActorClassDef &def, int ref, fopAc_ac_c *actor, int stateRef,
         lua_rawgeti(T, LUA_REGISTRYINDEX, stateRef);
     else
         lua_pushnil(T);
+    const cr::mod::ModScope scope(def.modId);
     bool ok = cr::mod::lua::protectedCall(T, 2, wantBool ? 1 : 0, def.modId, what);
     bool result = true;
     if (ok && wantBool) {

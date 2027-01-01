@@ -1,6 +1,8 @@
 #include "cr/core/config/input/input_config.hpp"
 #include "cr/core/config/config.hpp"
 #include "cr/core/input/platform.hpp"
+#include "cr/core/input/setup.hpp"
+#include "cr/input/mouse_look.hpp"
 #include "rainfall/input/local_source.hpp"
 #include "rainfall/input/rumble.h"
 
@@ -170,7 +172,7 @@ void InputConfig::registerWithRainfall() const {
         rainfall::pad::LocalSource* src = rainfall::pad::getLocalSource(ch);
         if (!src) continue;
 
-        src->SetBindings(const_cast<rainfall::input::Binding*>(&bindings[0][0]), GC_ACTION_COUNT);
+        src->SetBindings(cr::input::GameBindings(), GC_ACTION_COUNT);
         src->SetDeadzones(deadzone_left, deadzone_right);
         src->SetMouseSensitivity(mouse_sensitivity);
         src->SetVirtualNotches(virtual_notches);

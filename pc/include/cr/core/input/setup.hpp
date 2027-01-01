@@ -15,6 +15,14 @@ namespace cr::input {
     void SetGameInputBlocked(InputBlocker blocker, bool blocked);
     bool IsGameInputBlockedBy(InputBlocker blocker);
     void SetMaskedButtons(unsigned buttons);
+    constexpr int MouseKeyBase = 0x200;
+
+    void SetKeyClaimed(int scancode, bool claimed);
+    void SetKeyButtons(int scancode, unsigned buttons);
+    void SetKeySubstick(int scancode, float x, float y);
+    void PulseButtons(unsigned buttons, int reads);
+    int KeyboardKeyFor(int action, unsigned padButton);
+    rainfall::input::Binding* GameBindings();
     bool ReadRawPad(int channel, rainfall::pad::Status* out);
     bool PollBindingCapture(bool keyboard, bool gamepad, rainfall::input::Binding& captured);
 }

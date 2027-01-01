@@ -27,6 +27,8 @@
 #include "m_Do/m_Do_controller_pad.h"
 
 #if PC_MOD
+#include "cr/mod/api/cutscenes.hpp"
+#include "cr/mod/api/dialog.hpp"
 #include "cr/mod/bmg.hpp"
 #endif
 #include "m_Do/m_Do_lib.h"
@@ -628,6 +630,11 @@ void dMsgObject_c::setMessageIndex(u32 revoIndex, u32 param_2, bool param_3) {
             mpRefer->setSelMsgPtr(my_ptr);
         }
     }
+#if PLATFORM_PC && PC_MOD
+    if (char* choiceText = cr::mod::api::dialogChoiceText(mMessageID)) {
+        mpRefer->setSelMsgPtr(choiceText);
+    }
+#endif
     if (param_3) {
         mpCtrl->setMessageID(mMessageID, 0, NULL);
 #if PC_MOD
@@ -2205,6 +2212,12 @@ void dMsgObject_c::setButtonStatusLocal() {
 }
 
 void dMsgObject_c::setDemoMessageLocal(u32 param_1) {
+#if PLATFORM_PC && PC_MOD
+    if (cr::mod::api::demoMessagesHidden()) {
+        dDemo_c::getControl()->unsuspend(1);
+        return;
+    }
+#endif
     field_0x4cc = 1;
     dMsgObject_onCameraCancelFlag();
     fopMsgM_messageSet(dMsgObject_getMsgObjectClass()->getMessageIDAlways(param_1), 1000);

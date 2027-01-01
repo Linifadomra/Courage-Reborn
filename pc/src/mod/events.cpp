@@ -59,6 +59,16 @@ namespace cr::mod::events {
             return 1;
         }
 
+        void pushVector(lua_State *L, const std::array<double, 3> &vector) {
+            lua_createtable(L, 0, 3);
+            lua_pushnumber(L, vector[0]);
+            lua_setfield(L, -2, "x");
+            lua_pushnumber(L, vector[1]);
+            lua_setfield(L, -2, "y");
+            lua_pushnumber(L, vector[2]);
+            lua_setfield(L, -2, "z");
+        }
+
         void pushPayload(lua_State *L, const Payload &payload) {
             lua_createtable(L, 0, static_cast<int>(payload.size()));
             for (const Field &field: payload) {
@@ -66,10 +76,10 @@ namespace cr::mod::events {
                     lua_pushnumber(L, *number);
                 else if (const auto *flag = std::get_if<bool>(&field.value))
                     lua_pushboolean(L, *flag);
-                else {
-                    const std::string &text = std::get<std::string>(field.value);
-                    lua_pushlstring(L, text.data(), text.size());
-                }
+                else if (const auto *text = std::get_if<std::string>(&field.value))
+                    lua_pushlstring(L, text->data(), text->size());
+                else
+                    pushVector(L, std::get<std::array<double, 3> >(field.value));
                 lua_setfield(L, -2, field.key.c_str());
             }
         }
@@ -122,8 +132,14 @@ namespace cr::mod::events {
                     out += buffer;
                 } else if (const auto *flag = std::get_if<bool>(&field.value)) {
                     out += *flag ? "true" : "false";
+                } else if (const auto *text = std::get_if<std::string>(&field.value)) {
+                    appendJsonString(out, *text);
                 } else {
-                    appendJsonString(out, std::get<std::string>(field.value));
+                    const auto &vector = std::get<std::array<double, 3> >(field.value);
+                    char buffer[160];
+                    std::snprintf(buffer, sizeof(buffer), "{\"x\":%.9g,\"y\":%.9g,\"z\":%.9g}", vector[0], vector[1],
+                                  vector[2]);
+                    out += buffer;
                 }
             }
             out.push_back('}');

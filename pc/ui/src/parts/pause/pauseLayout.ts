@@ -3,6 +3,7 @@ import type { TUiScale } from "@/types/engine";
 import type { TBox } from "@/types/layout";
 import type { TPauseLayout } from "@/types/pause";
 import { pageContent, snapBox } from "@/engine/boxes";
+import { pauseBottomItems, pauseExitIndex, pauseForceRespawnIndex, pauseTitleIndex } from "./pauseItems";
 
 const phoneGridShare = 0.56;
 
@@ -11,17 +12,29 @@ function desktopPause(ui: TUiScale, slabCount: number, moreCount: number): TPaus
   const content = pageContent(ui);
   const columnWidth = px(680);
   const left = content.left + px(8);
-  const slabHeight = px(66);
-  const gap = px(12);
-  const stackHeight = slabCount * slabHeight + Math.max(0, slabCount - 1) * gap;
 
   const bottomHeight = px(50);
   const bottomGap = px(24);
   const bottomWidth = Math.round((columnWidth - bottomGap) / 2);
   const bottomTop = content.top + content.height - bottomHeight;
+  const bottomRowGap = px(14);
+  const respawnTop = bottomTop - bottomHeight - bottomRowGap;
+  const exitLeft = left + bottomWidth + bottomGap;
+  const exitWidth = columnWidth - bottomWidth - bottomGap;
+
+  const bottom: TBox[] = [];
+  bottom[pauseForceRespawnIndex] = snapBox({ left: exitLeft, top: respawnTop, width: exitWidth, height: bottomHeight });
+  bottom[pauseTitleIndex] = snapBox({ left, top: bottomTop, width: bottomWidth, height: bottomHeight });
+  bottom[pauseExitIndex] = snapBox({ left: exitLeft, top: bottomTop, width: exitWidth, height: bottomHeight });
 
   const titleBottom = px(79) + px(66);
-  const top = titleBottom + Math.round((bottomTop - titleBottom - stackHeight) / 2);
+  const columnRoom = respawnTop - titleBottom - px(48);
+  const fullHeight = slabCount * px(66) + Math.max(0, slabCount - 1) * px(12);
+  const fit = fullHeight > columnRoom ? columnRoom / fullHeight : 1;
+  const slabHeight = Math.floor(px(66) * fit);
+  const gap = Math.floor(px(12) * fit);
+  const stackHeight = slabCount * slabHeight + Math.max(0, slabCount - 1) * gap;
+  const top = titleBottom + Math.round((respawnTop - titleBottom - stackHeight) / 2);
 
   const slabs = Array.from({ length: slabCount }, (_, index) =>
     snapBox({ left, top: top + index * (slabHeight + gap), width: columnWidth, height: slabHeight }),
@@ -41,10 +54,7 @@ function desktopPause(ui: TUiScale, slabCount: number, moreCount: number): TPaus
 
   return {
     slabs,
-    bottom: [
-      snapBox({ left, top: bottomTop, width: bottomWidth, height: bottomHeight }),
-      snapBox({ left: left + bottomWidth + bottomGap, top: bottomTop, width: columnWidth - bottomWidth - bottomGap, height: bottomHeight }),
-    ],
+    bottom,
     more: snapBox({ left: left + columnWidth + px(64), top: moreTop, width: px(640), height: moreHeight }),
     mapLoader: snapBox({
       left: mapLoaderLeft,
@@ -54,7 +64,8 @@ function desktopPause(ui: TUiScale, slabCount: number, moreCount: number): TPaus
     }),
     moreSlab,
     moreGap,
-    slabFont: px(26),
+    slabFont: Math.round(px(26) * Math.max(0.7, fit)),
+    moreFont: px(26),
     bottomFont: px(19),
     hintFont: Math.round(px(26) * 0.62),
     bottomFrameScale: 0.7,
@@ -64,13 +75,15 @@ function desktopPause(ui: TUiScale, slabCount: number, moreCount: number): TPaus
 function phonePause(ui: TUiScale, slabCount: number, moreCount: number): TPauseLayout {
   const { px } = ui;
   const content = pageContent(ui);
-  const gap = px(14);
-  const heroHeight = px(104);
-  const slabHeight = px(88);
-  const gridWidth = Math.round(content.width * phoneGridShare);
-  const columnWidth = Math.floor((gridWidth - gap) / 2);
   const gridSlabCount = Math.max(0, slabCount - 1);
   const rowCount = Math.ceil(gridSlabCount / 2);
+  const fullHeight = px(104) + (rowCount + 1) * (px(88) + px(14));
+  const fit = fullHeight > content.height ? content.height / fullHeight : 1;
+  const gap = Math.floor(px(14) * fit);
+  const heroHeight = Math.floor(px(104) * fit);
+  const slabHeight = Math.floor(px(88) * fit);
+  const gridWidth = Math.round(content.width * phoneGridShare);
+  const columnWidth = Math.floor((gridWidth - gap) / 2);
   const gridHeight = heroHeight + (rowCount + 1) * (slabHeight + gap);
   const left = content.left;
   const top = content.top + Math.max(0, Math.round((content.height - gridHeight) / 2));
@@ -94,14 +107,24 @@ function phonePause(ui: TUiScale, slabCount: number, moreCount: number): TPauseL
     return cell(position, position === gridSlabCount - 1 && position % 2 === 0);
   });
 
-  const moreSlab = slabHeight;
+  const bottomCount = pauseBottomItems.length;
+  const bottomTop = gridTop + rowCount * (slabHeight + gap);
+  const bottomWidth = Math.floor((gridWidth - (bottomCount - 1) * gap) / bottomCount);
+  const bottom = Array.from({ length: bottomCount }, (_, index) => {
+    const cellLeft = left + index * (bottomWidth + gap);
+    const cellWidth = index === bottomCount - 1 ? left + gridWidth - cellLeft : bottomWidth;
+
+    return snapBox({ left: cellLeft, top: bottomTop, width: cellWidth, height: slabHeight });
+  });
+
+  const moreSlab = px(88);
   const moreGap = px(12);
   const moreLeft = left + gridWidth + px(32);
   const moreHeight = Math.min(content.height, px(70) + moreCount * moreSlab + (moreCount - 1) * moreGap);
 
   return {
     slabs,
-    bottom: [cell(rowCount * 2, false), cell(rowCount * 2 + 1, false)],
+    bottom,
     more: snapBox({
       left: moreLeft,
       top: content.top + Math.round((content.height - moreHeight) / 2),
@@ -111,8 +134,9 @@ function phonePause(ui: TUiScale, slabCount: number, moreCount: number): TPauseL
     mapLoader: snapBox({ left: content.left, top: content.top + px(12), width: content.width, height: content.height - px(12) }),
     moreSlab,
     moreGap,
-    slabFont: px(28),
-    bottomFont: px(22),
+    slabFont: Math.round(px(28) * Math.max(0.7, fit)),
+    moreFont: px(28),
+    bottomFont: px(20),
     hintFont: px(20),
     bottomFrameScale: 1,
   };

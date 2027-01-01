@@ -1,6 +1,7 @@
 #include "cr/mod/api/attention.hpp"
 
 #include "cr/mod/api/component.hpp"
+#include "cr/mod/api/dialog.hpp"
 #include "cr/mod/context.hpp"
 #include "cr/mod/lua_util.hpp"
 #include "cr/mod/hooks.hpp"
@@ -130,6 +131,7 @@ void refresh(AttentionEntry* e) {
 }
 
 void onActorPostExecCallback(fopAc_ac_c* actor) {
+    orderNpcDialog(actor);
     AttentionManager::instance().onActorPostExec(actor);
     ComponentManager::instance().onActorExecute(actor);
 }

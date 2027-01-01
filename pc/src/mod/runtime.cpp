@@ -11,6 +11,7 @@
 #include "cr/mod/mod_ui.hpp"
 #include "cr/mod/registry.hpp"
 #include "cr/mod/running_mod.hpp"
+#include "cr/mod/save_slots.hpp"
 #include "cr/mod/module.hpp"
 #include "cr/mod/timers.hpp"
 #include "cr/utility/log.hpp"
@@ -26,6 +27,7 @@ CR_FILENAME_LOGGER();
 #include <exception>
 #include <filesystem>
 #include <mutex>
+#include <set>
 #include <string_view>
 #include <system_error>
 #include <thread>
@@ -158,6 +160,7 @@ namespace cr::mod {
             }
             releaseOrphans();
             hooks::reprioritize();
+            saveSlots::refreshMods();
             markDirty();
             return added;
         }
@@ -237,6 +240,7 @@ namespace cr::mod {
                     registry::setNeedsRestart(id, false);
                 }
             }
+            saveSlots::refreshMods();
             std::error_code assetsEc;
             const fs::path overrides = record->dir / "assets" / "overrides";
             if (fs::is_directory(overrides, assetsEc))
@@ -472,6 +476,23 @@ namespace cr::mod {
             }
         }
 
+        std::vector<std::string> withDependents(const std::vector<std::string> &changed) {
+            std::set<std::string, std::less<> > stale(changed.begin(), changed.end());
+            std::vector<std::string> ordered;
+            for (const registry::Record &record: registry::snapshot()) {
+                const std::vector<std::string> &dependencies = record.info.dependencies;
+                const bool usesStaleMod = std::any_of(dependencies.begin(), dependencies.end(),
+                                                      [&](const std::string &dependency) {
+                                                          return stale.contains(dependency);
+                                                      });
+                if (usesStaleMod)
+                    stale.insert(record.info.id);
+                if (stale.contains(record.info.id))
+                    ordered.push_back(record.info.id);
+            }
+            return ordered;
+        }
+
         void pollChanges(float dt) {
             if (!s_hasPendingChanges.load(std::memory_order_acquire))
                 return;
@@ -483,11 +504,11 @@ namespace cr::mod {
                 s_hasPendingChanges.store(false, std::memory_order_release);
             }
 
-            for (const std::string &id: changed) {
+            for (const std::string &id: withDependents(changed)) {
                 const auto record = registry::find(id);
                 if (!record || !record->info.enabled || !record->loaded)
                     continue;
-                LOG_INFO("mod {} changed on disk, reloading", id);
+                LOG_INFO("mod {} or one of its dependencies changed on disk, reloading", id);
                 reloadMod(id);
             }
         }

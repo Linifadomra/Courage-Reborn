@@ -13,6 +13,10 @@
 #include "f_op/f_op_camera_mng.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 enum E_SM_RES_File_ID {
     /* BCK */
     /* 0x05 */ BCK_SC_ATTACK = 0x5,
@@ -1277,7 +1281,14 @@ void daE_SM_c::C_DamageCheck() {
                 SetAnm(BCK_SC_F_SHOCK, J3DFrameCtrl::EMode_LOOP, 1.0f, 3.0f);
                 speedF = 0.0f;
                 field_0xe8c.SetWeight(254);
-            } else if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_IRON_BALL)) {
+            } else if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_IRON_BALL)
+#if PLATFORM_PC && PC_MOD
+                       && !cr::mod::api::enemyKeptAlive(this, mAtInfo)
+#endif
+            ) {
+#if PLATFORM_PC && PC_MOD
+                cr::mod::api::enemyDefeatedBy(this, mAtInfo);
+#endif
                 if (mCoreAction != CORE_ACTION_FREE) {
                     mCoreAction = CORE_ACTION_DEATH;
                     mSound.startCreatureVoice(Z2SE_EN_SC_V_DEAD, -1);
@@ -1307,6 +1318,13 @@ void daE_SM_c::C_DamageCheck() {
                 mSound.startCreatureVoice(Z2SE_EN_SC_V_DAMAGE, -1);
             } else {
                 field_0x984--;
+#if PLATFORM_PC && PC_MOD
+                if (cr::mod::api::healthManaged(this)) {
+                    cr::mod::api::enemyTouched(this, mAtInfo, 20);
+                } else if (field_0x984 <= 0 && health > 0) {
+                    cr::mod::api::enemyDefeatedBy(this, mAtInfo);
+                }
+#endif
 
                 if (field_0x984 > 0) {
                     mSound.startCreatureVoice(Z2SE_EN_SC_V_DAMAGE, -1);
@@ -1317,7 +1335,11 @@ void daE_SM_c::C_DamageCheck() {
             mCoCore.ClrTgHit();
         }
 
-        if (field_0x984 <= 0 || health <= 0) {
+        if ((field_0x984 <= 0
+#if PLATFORM_PC && PC_MOD
+             && !cr::mod::api::managedAlive(this)
+#endif
+            ) || health <= 0) {
             health = 0;
             mCoreAction = CORE_ACTION_DEATH;
             mSound.startCreatureVoice(Z2SE_EN_SC_V_DEAD, -1);

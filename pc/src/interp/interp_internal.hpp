@@ -87,6 +87,7 @@ struct ModelEntry {
     float deformFrame = -1.0f;
     float deformPrevFrame = -1.0f;
     bool deformSnap = false;
+    uint32_t vertexTick = kInvalidTick;
 };
 
 struct DeformBackup {
@@ -361,7 +362,9 @@ struct CameraData {
     CameraState track;
     CameraBackup backup;
     TrimState trim;
+    Mtx44 drawnProjView;
     bool applied = false;
+    bool drawnValid = false;
 };
 
 struct MatrixState {

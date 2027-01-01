@@ -1,6 +1,12 @@
 #include "cr/mod/game_api.hpp"
 
 #include "cr/mod/api/component.hpp"
+#include "cr/mod/api/corpses.hpp"
+#include "cr/mod/api/darknut.hpp"
+#include "cr/mod/api/pace.hpp"
+#include "cr/mod/api/enemies.hpp"
+#include "cr/mod/api/spawns.hpp"
+#include "cr/mod/api/world_props.hpp"
 #include "cr/mod/context.hpp"
 #include "cr/mod/lua_util.hpp"
 
@@ -10,6 +16,8 @@
 #include "d/d_com_inf_game.h"
 #include "d/d_stage.h"
 #include "f_op/f_op_actor_mng.h"
+#include "f_op/f_op_scene.h"
+#include "f_op/f_op_scene_mng.h"
 #include "f_pc/f_pc_layer.h"
 #include "f_pc/f_pc_manager.h"
 #include "f_pc/f_pc_leaf.h"
@@ -136,8 +144,120 @@ namespace cr::mod {
             return 1;
         }
 
+        constexpr int kRoomCount = 64;
+        constexpr u8 kRoomObjectsLeaving = 8;
+        constexpr u8 kRoomGroundReady = 0x10;
+        constexpr u32 kParamsUnset = 0xFFFFFFFF;
+
+        s16 angleAt(lua_State *L, int index) {
+            if (!lua_isnumber(L, index))
+                luaL_error(L, "Actors.spawn: 'angle' must be a number or { x, y, z }");
+            const double value = lua_tonumber(L, index);
+            if (!(value >= -32768.0 && value <= 65535.0))
+                luaL_error(L, "Actors.spawn: angle %g is out of range", value);
+            return static_cast<s16>(static_cast<int>(value));
+        }
+
+        s16 angleField(lua_State *L, int tableIndex, const char *key, int slot) {
+            lua_getfield(L, tableIndex, key);
+            if (lua_isnil(L, -1)) {
+                lua_pop(L, 1);
+                lua_rawgeti(L, tableIndex, slot);
+            }
+            const s16 angle = lua_isnil(L, -1) ? 0 : angleAt(L, lua_gettop(L));
+            lua_pop(L, 1);
+            return angle;
+        }
+
+        csXyz specAngle(lua_State *L, int specIndex) {
+            lua_getfield(L, specIndex, "angle");
+            const int index = lua_gettop(L);
+            csXyz angle(0, 0, 0);
+            if (lua_istable(L, index)) {
+                angle.x = angleField(L, index, "x", 1);
+                angle.y = angleField(L, index, "y", 2);
+                angle.z = angleField(L, index, "z", 3);
+            } else if (!lua_isnil(L, index)) {
+                angle.y = angleAt(L, index);
+            }
+            lua_pop(L, 1);
+            return angle;
+        }
+
+        layer_class *roomLayer(int room) {
+            if (room < 0 || room >= kRoomCount)
+                return nullptr;
+            if (dComIfGp_roomControl_checkStatusFlag(room, kRoomObjectsLeaving) ||
+                !dComIfGp_roomControl_checkStatusFlag(room, kRoomGroundReady))
+                return nullptr;
+            scene_class *scene = fopScnM_SearchByID(dStage_roomControl_c::getStatusProcID(room));
+            return scene ? &scene->base.layer : nullptr;
+        }
+
+        int spawnFromSpec(lua_State *L) {
+            constexpr const char *what = "Actors.spawn";
+            if (activeModId().empty())
+                luaL_error(L, "%s needs an active mod", what);
+
+            lua_getfield(L, 1, "name");
+            const char *name = lua_tostring(L, -1);
+            if (!name)
+                luaL_error(L, "%s: 'name' must be a string", what);
+            s16 procName = 0;
+            s8 argument = -1;
+            if (dStage_objectNameInf *info = dStage_searchName(name)) {
+                procName = info->procname;
+                argument = info->argument;
+            } else if (const auto proc = procIdOf(name)) {
+                procName = static_cast<s16>(*proc);
+            } else {
+                return pushFailure(L, "unknown actor name");
+            }
+            if (!isActorProfile(procName))
+                return pushFailure(L, "the process is not an actor");
+
+            lua_getfield(L, 1, "pos");
+            const cXyz position = api::checkWorldPosition(L, lua_gettop(L), what);
+            const csXyz angle = specAngle(L, 1);
+            lua_getfield(L, 1, "params");
+            const u32 params = lua_isnil(L, -1) ? kParamsUnset : checkParams(L, lua_gettop(L));
+            lua_getfield(L, 1, "room");
+            const bool roomGiven = !lua_isnil(L, -1);
+            int room = roomGiven ? luaL_checkinteger(L, lua_gettop(L)) : -1;
+            lua_getfield(L, 1, "layer");
+            const char *layerName = lua_isnil(L, -1) ? "room" : lua_tostring(L, -1);
+            const bool inStage = layerName && std::string_view(layerName) == "stage";
+            if (!inStage && (!layerName || std::string_view(layerName) != "room"))
+                luaL_error(L, "%s: 'layer' must be \"room\" or \"stage\"", what);
+
+            fopAc_ac_c *anchor = inPlayScene() ? dComIfGp_getLinkPlayer() : nullptr;
+            if (!anchor || !anchor->layer_tag.layer)
+                return pushFailure(L, "no player is loaded");
+            if (!roomGiven)
+                room = fopAcM_GetRoomNo(anchor);
+            if (room < 0 || room >= kRoomCount)
+                return pushFailure(L, "the room is out of range");
+            layer_class *layer = inStage ? anchor->layer_tag.layer : roomLayer(room);
+            if (!layer)
+                return pushFailure(L, "the room is not loaded");
+            if (!api::spawnRoomLeft())
+                return pushFailure(L, "too many spawned actors");
+
+            layer_class *previous = fpcLy_CurrentLayer();
+            fpcLy_SetCurrentLayer(layer);
+            const fpc_ProcID id = fopAcM_create(procName, params, &position, room, &angle, nullptr, argument);
+            fpcLy_SetCurrentLayer(previous);
+            if (id == fpcM_ERROR_PROCESS_ID_e)
+                return pushFailure(L, "the game refused to create the actor");
+            api::trackSpawn(id);
+            lua_pushnumber(L, static_cast<double>(id));
+            return 1;
+        }
+
         int actorsSpawn(lua_State *L) {
             requireGameReady(L, "Actors.spawn");
+            if (lua_istable(L, 1))
+                return spawnFromSpec(L);
             const char *name = luaL_checkstring(L, 1);
             dStage_objectNameInf *info = dStage_searchName(name);
             if (!info)
@@ -245,9 +365,17 @@ namespace cr::mod {
         }
     }
 
+    const char *actorProcName(int procId) {
+        const auto &map = procNamesById();
+        const auto it = map.find(procId);
+        return it != map.end() ? it->second : nullptr;
+    }
+
     int openCourageActors(lua_State *L) {
-        lua_createtable(L, 0, 9);
+        lua_createtable(L, 0, 20);
         lua::setFunction(L, "spawn", actorsSpawn);
+        lua::setFunction(L, "despawn", api::actorsDespawn);
+        lua::setFunction(L, "spawned", api::actorsSpawned);
         lua::setFunction(L, "spawn_id", actorsSpawnId);
         lua::setFunction(L, "proc_id", actorsProcId);
         lua::setFunction(L, "proc_name", actorsProcName);
@@ -256,6 +384,18 @@ namespace cr::mod {
         lua::setFunction(L, "remove_component", actorsRemoveComponent);
         lua::setFunction(L, "get_component", actorsGetComponent);
         lua::setFunction(L, "has_component", actorsHasComponent);
+        lua::setFunction(L, "enemies", api::actorsEnemies);
+        lua::setFunction(L, "health", api::actorsHealth);
+        lua::setFunction(L, "setHealth", api::actorsSetHealth);
+        lua::setFunction(L, "setHealthFloor", api::actorsSetHealthFloor);
+        lua::setFunction(L, "setSourceHealthFloor", api::actorsSetSourceHealthFloor);
+        lua::setFunction(L, "idOf", api::actorsIdOf);
+        lua::setFunction(L, "holdCorpse", api::actorsHoldCorpse);
+        lua::setFunction(L, "corpses", api::actorsCorpses);
+        lua::setFunction(L, "releaseCorpse", api::actorsReleaseCorpse);
+        lua::setFunction(L, "setPace", api::actorsSetPace);
+        lua::setFunction(L, "darknut", api::actorsDarknut);
+        lua::setFunction(L, "orderDarknut", api::actorsOrderDarknut);
         lua_setreadonly(L, -1, true);
         return 1;
     }

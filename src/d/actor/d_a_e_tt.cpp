@@ -11,6 +11,10 @@
 #include "f_op/f_op_actor_enemy.h"
 #include "f_op/f_op_camera_mng.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_TT_HIO_c : public JORReflexible {
 public:
     daE_TT_HIO_c();
@@ -220,14 +224,25 @@ void daE_TT_c::damage_check() {
                 iVar = 0;
             }
 
+#if PLATFORM_PC && PC_MOD
+            if (!cr::mod::api::healthManaged(this)) {
+#endif
             field_0x6f0 += iVar;
             health = 100;
 
             if (field_0x6f0 >= 0x28) {
                 health = 0;
             }
+#if PLATFORM_PC && PC_MOD
+            }
+#endif
 
             cc_at_check(this, &mAtInfo);
+#if PLATFORM_PC && PC_MOD
+            if (cr::mod::api::healthManaged(this) && health > 0 && mode >= 5) {
+                mode = 2;
+            }
+#endif
 
             if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_UNK)) {
                 mDamageCooldownTimer = 20;
@@ -240,6 +255,11 @@ void daE_TT_c::damage_check() {
             }
 
             if (mode >= 5) {
+#if PLATFORM_PC && PC_MOD
+                if (health > 0) {
+                    cr::mod::api::enemyDefeatedBy(this, mAtInfo);
+                }
+#endif
                 setActionMode(ACTION_DEATH, mode - 5);
             } else {
                 if (health <= 0) {

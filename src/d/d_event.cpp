@@ -13,6 +13,10 @@
 #include "SSystem/SComponent/c_counter.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/dialog.hpp"
+#endif
+
 namespace {
 static u8 event_debug_evnt() {
 #if DEBUG
@@ -252,6 +256,12 @@ int dEvt_control_c::talkCheck(dEvt_order_c* order) {
         #endif
 
         mMode = dEvt_mode_TALK_e;
+
+#if PLATFORM_PC && PC_MOD
+        if (cr::mod::api::claimNpcTalk(actor)) {
+            mEventId = dComIfGp_getEventManager().getEventIdx(eventname, 0xFF, -1);
+        }
+#endif
 
         if (mEventId == -1) {
             if (actor != NULL && actor->eventInfo.getEventName() != NULL) {

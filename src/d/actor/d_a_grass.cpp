@@ -12,6 +12,11 @@
 #include "Z2AudioLib/Z2Instances.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/grass.hpp"
+#include "cr/mod/api/world_actions.hpp"
+#endif
+
 #include "d_grass.inc" // IWYU pragma: keep
 #include "d_flower.inc"
 
@@ -373,6 +378,9 @@ int daGrass_c::execute() {
 
     executeGrass();
     executeFlower();
+#if PLATFORM_PC && PC_MOD
+    cr::mod::api::hitGrassField();
+#endif
 
     dComIfG_Ccsp()->MassClear();
     return 1;

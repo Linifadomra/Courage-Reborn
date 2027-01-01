@@ -21,6 +21,10 @@
 #include "JSystem/J3DGraphBase/J3DMaterial.h"
 #include "Z2AudioLib/Z2Instances.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 static dCcD_SrcSph cc_obg_src = {
     {
         {0x0, {{0x0, 0x0, 0x0}, {0xd8fbfdff, 0x3}, 0x75}},  // mObj
@@ -677,6 +681,9 @@ void daE_OctBg_c::damage_check() {
         {
             if (field_0x9f8.ChkAtShieldHit()) {
                 if (daPy_getPlayerActorClass()->getCutType() == daPy_py_c::CUT_TYPE_GUARD_ATTACK) {
+#if PLATFORM_PC && PC_MOD
+                    cr::mod::api::enemyDefeated(this, "shield");
+#endif
                     setAction(&daE_OctBg_c::damage);
                     return;
                 }
@@ -697,6 +704,9 @@ void daE_OctBg_c::damage_check() {
                 dScnPly_c::setPauseTimer(0);
                 field_0x8c0.ClrTgHit();
                 field_0x5bc.startCreatureVoice(Z2SE_EN_BG_V_DAMAGE, -1);
+#if PLATFORM_PC && PC_MOD
+                cr::mod::api::enemyDefeatedBy(this, field_0xb30);
+#endif
                 if (field_0xb30.mpCollider->ChkAtType(AT_TYPE_HOOKSHOT)) {
                     setAction(&daE_OctBg_c::hook);
                 } else {

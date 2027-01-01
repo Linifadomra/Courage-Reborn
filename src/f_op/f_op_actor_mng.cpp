@@ -24,6 +24,10 @@
 #include "m_Do/m_Do_lib.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/corpses.hpp"
+#endif
+
 #define MAKE_ITEM_PARAMS(itemNo, itemBitNo, param_2, param_3)                                      \
     ((itemNo & 0xFF) << 0x0 | (itemBitNo & 0xFF) << 0x8 | (param_2 & 0xFF) << 0x10 | (param_3 & 0xF) << 0x18)
 
@@ -235,6 +239,11 @@ void fopAcM_Log(fopAc_ac_c const* i_actor, char const* i_message) {
 }
 
 s32 fopAcM_delete(fopAc_ac_c* i_actor) {
+#if PLATFORM_PC && PC_MOD
+    if (cr::mod::api::keepCorpse(i_actor)) {
+        return 1;
+    }
+#endif
     // "Deleting Actor"
     fopAcM_Log(i_actor, "アクターの削除");
     return fpcM_Delete(i_actor);
@@ -2005,6 +2014,11 @@ void fopAcM_DrawCullingBox(const fopAc_ac_c* i_actor, const GXColor& i_color) {
 
 fpc_ProcID fopAcM_createDisappear(const fopAc_ac_c* i_actor, const cXyz* i_pos, u8 i_size,
                                   u8 i_type, u8 i_enemyID) {
+#if PLATFORM_PC && PC_MOD
+    if (cr::mod::api::holdCorpse(i_actor, i_pos, i_size, i_type, i_enemyID)) {
+        return fpcM_ERROR_PROCESS_ID_e;
+    }
+#endif
     u32 param = (i_enemyID << 0x10) | (i_size << 0x8) | i_type;
     fopAc_ac_c* actor = fopAcM_fastCreate(
         fpcNm_DISAPPEAR_e, param, i_pos, fopAcM_GetRoomNo(i_actor), &i_actor->current.angle, NULL, 0xFF,

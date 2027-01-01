@@ -8,6 +8,18 @@
 #if PLATFORM_PC
 #include "cr/core/frames/vdt.hpp"
 #include "cr/interp/interp.hpp"
+#if PC_MOD
+#include "cr/mod/api/combat.hpp"
+#include "cr/mod/api/custom_items.hpp"
+#include "cr/mod/api/dialog.hpp"
+#include "cr/mod/api/enemies.hpp"
+#include "cr/mod/api/hands.hpp"
+#include "cr/mod/api/holds.hpp"
+#include "cr/mod/api/items.hpp"
+#include "cr/mod/api/mounts.hpp"
+#include "cr/mod/api/player.hpp"
+#include "cr/mod/api/world_actions.hpp"
+#endif
 #else
 #define DELTA_TIME 1.0f
 #endif
@@ -69,6 +81,7 @@
 #if PLATFORM_PC
 #include "cr/core/config/config.hpp"
 #include "cr/input/gyro.hpp"
+#include "cr/input/mouse_look.hpp"
 #include "rainfall/render/rf/render.hpp"
 #endif
 
@@ -1373,6 +1386,9 @@ const daAlink_procInitTable daAlink_c::m_procInitTable[] = {
     { &daAlink_c::procCoGlare, 0x80001 },
     { &daAlink_c::procCoHorseCallWait, 0x1 },
     { &daAlink_c::procDemoCommon, 0x1 },
+#if PLATFORM_PC && PC_MOD
+    { &daAlink_c::procModAction, 0x21 },
+#endif
 };
 
 daAlink_procFunc daAlink_c::m_demoInitTable[] = {
@@ -9408,6 +9424,9 @@ void daAlink_c::setStickData() {
     mItemTrigger = 0;
     mItemButton = 0;
     mHeavySpeedMultiplier = 1.0f;
+#if PLATFORM_PC && PC_MOD
+    const cr::mod::api::ItemPress modItemPress = cr::mod::api::takeItemPress();
+#endif
 
     if (checkEventRun()
         && mProcID != PROC_GRASS_WHISTLE_WAIT
@@ -9446,7 +9465,11 @@ void daAlink_c::setStickData() {
         }
         mMoveAngle = mDemo.getMoveAngle();
         mMoveValue = mStickValue;
-    } else if (checkDeadHP() || dMeter2Info_getPauseStatus() == 1) {
+    } else if (checkDeadHP() || dMeter2Info_getPauseStatus() == 1
+#if PLATFORM_PC && PC_MOD
+               || cr::mod::api::playerControlLocked()
+#endif
+    ) {
         mStickValue = 0.0f;
         mMoveValue = 0.0f;
         mStickAngle = 0;
@@ -9548,6 +9571,10 @@ void daAlink_c::setStickData() {
         if (mDoCPd_c::getHoldLockR(PAD_1)) {
             mItemButton |= (daAlink_ITEM_BTN)BTN_R;
         }
+#if PLATFORM_PC && PC_MOD
+        mItemTrigger |= modItemPress.trigger;
+        mItemButton |= modItemPress.held;
+#endif
 
         if (checkHeavyStateOn(TRUE, TRUE) &&
             (!checkBootsOrArmorHeavy() || !checkNoResetFlg0(FLG0_WATER_IN_MOVE)))
@@ -11613,6 +11640,13 @@ int daAlink_c::orderZTalk() {
 
         dMeter2Info_onUseButton(METER2_USEBUTTON_Z);
 
+#if PLATFORM_PC && PC_MOD
+        if (cr::mod::api::midnaDialogWaiting()) {
+            fopAcM_orderTalkEvent(this, getMidnaActor(), 0, 0);
+            field_0x35a0 = field_0x3594;
+            return 1;
+        }
+#endif
         if (midnaTalkTrigger()
 #if DEBUG
             && (!mDoCPd_c::getHoldL(PAD_1) || !mDoCPd_c::getHoldR(PAD_1))
@@ -11701,6 +11735,11 @@ int daAlink_c::checkNormalAction() {
                 }
             }
 
+#if PLATFORM_PC && PC_MOD
+            if (cr::mod::api::blockMount(mPriActorOwn)) {
+                return procWaitInit();
+            }
+#endif
             if (checkStageName("F_SP103") &&
                 fopAcIt_Judge((fopAcIt_JudgeFunc)daAlink_searchKolin, NULL))
             {
@@ -14618,9 +14657,23 @@ enum daAlink_ItemProc {
     /* 13 */ ITEM_PROC_BOTTLE_SWING,
     /* 14 */ ITEM_PROC_NOT_USE_ITEM,
     /* 15 */ ITEM_PROC_GRASS_WHISTLE,
+#if PLATFORM_PC && PC_MOD
+    ITEM_PROC_MOD,
+#endif
 };
 
 int daAlink_c::changeItemTriggerKeepProc(u8 i_selItemIdx, int i_procType) {
+#if PLATFORM_PC && PC_MOD
+    if (i_procType == ITEM_PROC_MOD) {
+        mItemTrigger &= ~(1 << i_selItemIdx);
+        if (cr::mod::api::customItemEmptiesHands() && mEquipItem != dItemNo_NONE_e && mEquipItem != 0x10B) {
+            allUnequip(FALSE);
+        }
+        cr::mod::api::useCustomItem(i_selItemIdx);
+        return 1;
+    }
+#endif
+
     u32 sel_item = dComIfGp_getSelectItem(i_selItemIdx);
     mSelectItemId = i_selItemIdx;
 
@@ -14691,6 +14744,15 @@ int daAlink_c::changeItemTriggerKeepProc(u8 i_selItemIdx, int i_procType) {
  * `changeItemTriggerKeepProc`
  */
 int daAlink_c::checkNewItemChange(u8 i_selItemIdx) {
+#if PLATFORM_PC && PC_MOD
+    if (cr::mod::api::customItemOnButton(i_selItemIdx)) {
+        if (checkSpinnerRide() || checkBoardRide() || checkCloudSea() || checkModeFlg(0x40000)) {
+            return ITEM_PROC_NONE;
+        }
+        return cr::mod::api::canUseCustomItem(i_selItemIdx) ? ITEM_PROC_MOD : ITEM_PROC_NONE;
+    }
+#endif
+
     u16 sel_item = dComIfGp_getSelectItem(i_selItemIdx);
 
     if (checkSpinnerRide()
@@ -15596,6 +15658,10 @@ int daAlink_c::procPreActionUnequip() {
             procHangLeverDownInit();
         } else if (field_0x3198 == PROC_PICK_PUT) {
             procPickPutInit(1);
+#if PLATFORM_PC && PC_MOD
+        } else if (field_0x3198 == PROC_MOD_ACTION) {
+            procModActionInit();
+#endif
         } else {
             checkNextAction(0);
         }
@@ -19169,6 +19235,12 @@ void daAlink_c::setDrawHand() {
 
     mpLinkHandModel->setBaseTRMtx(mpLinkModel->getBaseTRMtx());
     mpLinkHandModel->calc();
+
+#if PLATFORM_PC && PC_MOD
+    if (!checkNoResetFlg2(FLG2_STATUS_WINDOW_DRAW)) {
+        cr::mod::api::poseLinkHands(mpLinkHandModel, var_r30, var_r29);
+    }
+#endif
 
     if (var_r30 == 0xFE || var_r30 == 0xFB) {
         field_0x06d0 = field_0x06d8;

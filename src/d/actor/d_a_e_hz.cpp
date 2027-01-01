@@ -13,6 +13,10 @@
 #include "d/d_debug_viewer.h"
 #include "SSystem/SComponent/c_counter.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 enum daE_HZ_Action {
     /*  0 */ ACTION_WAIT,
     /*  1 */ ACTION_HIDE,
@@ -360,6 +364,11 @@ void daE_HZ_c::checkFall() {
             cXyz pos;
             mDoMtx_stack_c::copy(mpMorfSO->getModel()->getAnmMtx(0x12));
             mDoMtx_stack_c::multVecZero(&pos);
+#if PLATFORM_PC && PC_MOD
+            if (health > 0) {
+                cr::mod::api::enemyDefeated(this, "environment");
+            }
+#endif
             fopAcM_createDisappear(this, &pos, 10, 0, 5);
             setActionMode(0xB);
         }
@@ -1504,6 +1513,9 @@ void daE_HZ_c::damage_check() {
 
                     if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_IRON_BALL)) {
                         bVar = true;
+#if PLATFORM_PC && PC_MOD
+                        if (!cr::mod::api::healthManaged(this))
+#endif
                         health = 0;
                     }
 
@@ -1639,6 +1651,11 @@ void daE_HZ_c::action() {
     damage_check();
 
     if (mAction != 10 && checkWaterSurface()) {
+#if PLATFORM_PC && PC_MOD
+        if (health > 0) {
+            cr::mod::api::enemyDefeated(this, "environment");
+        }
+#endif
         setActionMode(ACTION_WATER_DEATH);
     }
 

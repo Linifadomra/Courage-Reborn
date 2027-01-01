@@ -17,6 +17,10 @@
 #include "c/c_damagereaction.h"
 #include "Z2AudioLib/Z2Instances.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_GOB_HIO_c : public JORReflexible {
 public:
     daE_GOB_HIO_c();
@@ -230,6 +234,10 @@ static void damage_check(e_gob_class* i_this) {
     dComIfGp_getPlayer(0);
 
     i_this->mCcStts.Move();
+
+#if PLATFORM_PC && PC_MOD
+    actor->health = i_this->field_0x6d8 >= 2 ? 1000 : 3000 - 1000 * i_this->field_0x6d8;
+#endif
 
     if (i_this->mDamageInvulnerabilityTimer == 0 && i_this->mCcSph.ChkTgHit()) {
         i_this->mDamageInvulnerabilityTimer = 6;
@@ -933,6 +941,9 @@ static u8 glab(e_gob_class* i_this) {
             if (i_this->mDemoCamMode != 0) {
                 i_this->mAction = ACTION_END;
                 i_this->mMode = 0;
+#if PLATFORM_PC && PC_MOD
+                cr::mod::api::enemyDefeated(i_this, "thrown");
+#endif
             } else {
                 anm_init(i_this, BCK_MG_LANDING, 2.0f, J3DFrameCtrl::EMode_NONE, 1.0f);
                 i_this->mSound.startCreatureVoice(Z2SE_EN_GOB_V_RECOVER, -1);

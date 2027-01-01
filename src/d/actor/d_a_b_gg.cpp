@@ -14,6 +14,10 @@
 #include "f_op/f_op_camera_mng.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daB_GG_HIO_c : public JORReflexible {
 public:
     daB_GG_HIO_c();
@@ -723,6 +727,9 @@ void daB_GG_c::St_CamAction() {
         mTimers[0] = 30;
         mCamMode = 1;
         field_0x560 = l_HIO.max_hp;
+#if PLATFORM_PC && PC_MOD
+        if (!cr::mod::api::healthManaged(this))
+#endif
         health = l_HIO.max_hp;
         field_0x648 = 300.0f;
         break;
@@ -2927,7 +2934,11 @@ void daB_GG_c::G_DamageAction() {
 
         SetAction(ACTION_GROUND, SUBACT_DAMAGE, 3);
 
+#if PLATFORM_PC && PC_MOD
+        if (cr::mod::api::healthBelow(this, l_HIO.field_0x18, field_0x560) && field_0x5b0 == 0 &&
+#else
         if (health < (s16)(field_0x560 * l_HIO.field_0x18) && field_0x5b0 == 0 &&
+#endif
             mType == TYPE_L7_MBOSS)
         {
             mpModelMorf->setPlaySpeed(1.0f);
@@ -2945,6 +2956,9 @@ void daB_GG_c::G_DamageAction() {
         if (health <= 0) {
             Z2GetAudioMgr()->subBgmStop();
             SetAction(ACTION_GROUND, SUBACT_DEATH, 0);
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyDefeated(this, "sword");
+#endif
             attention_info.flags = 0;
 
             if (mType == TYPE_L7_MBOSS) {
@@ -3968,6 +3982,12 @@ void daB_GG_c::ChanceTime() {
             field_0x5c4 = 0;
             SetAction(ACTION_GROUND, SUBACT_DAMAGE, 2);
         }
+
+#if PLATFORM_PC && PC_MOD
+        if (health < prev_hp) {
+            cr::mod::api::enemyHit(this, mAtInfo);
+        }
+#endif
 
         MoveCo();
         mCcCyl.ClrTgHit();

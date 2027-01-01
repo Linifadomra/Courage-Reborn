@@ -12,6 +12,9 @@
 #include "m_Do/m_Do_graphic.h"
 #include "d/d_lib.h"
 #include "JSystem/JUtility/JUTFont.h"
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/dialog.hpp"
+#endif
 
 #if PC_MOD
 #include "cr/mod/bmg.hpp"
@@ -943,6 +946,9 @@ void jmessage_tMeasureProcessor::do_begin(void const* pEntry, char const* pszTex
     field_0x38 = 1.0f;
 
     mSeSpeaker = ((JMSMesgEntry_c*)pEntry)->se_speaker;
+#if PLATFORM_PC && PC_MOD
+    mSeSpeaker = cr::mod::api::dialogSpeakerSound(mSeSpeaker);
+#endif
     mSeMood = ((JMSMesgEntry_c*)pEntry)->se_mood;
 
     for (int i = 0; i < D_MSG_CLASS_PAGE_CNT_MAX; i++) {
@@ -1912,6 +1918,9 @@ void jmessage_tSequenceProcessor::do_begin(void const* pEntry, char const* pszTe
     field_0xaa = 0;
     field_0xac = 0;
     field_0xb4 = ((JMSMesgEntry_c*)pEntry)->se_speaker;
+#if PLATFORM_PC && PC_MOD
+    field_0xb4 = cr::mod::api::dialogSpeakerSound(field_0xb4);
+#endif
     field_0xb3 = ((JMSMesgEntry_c*)pEntry)->se_mood;
 
     jmessage_tReference* pReference = (jmessage_tReference*)getReference();

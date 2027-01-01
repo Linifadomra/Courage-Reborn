@@ -16,6 +16,7 @@
 #include <cstring>
 
 #if PC_MOD
+#include "cr/mod/api/dialog.hpp"
 #include "cr/mod/bmg.hpp"
 #endif
 
@@ -33,6 +34,12 @@ void dMsgFlow_c::init(fopAc_ac_c* i_partner, int i_flowID, int param_2, fopAc_ac
     }
 #endif
     if (!dMsgObject_isTalkNowCheck()) {
+#if PLATFORM_PC && PC_MOD
+        if (param_2 == 0 && cr::mod::api::beginNpcTalk(this, i_partner, i_flowID)) {
+            setInitValue(1);
+            return;
+        }
+#endif
         if (i_talkPartners == NULL) {
             dComIfGp_setMesgCameraInfoActor(NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
                                             NULL);
@@ -199,6 +206,15 @@ int dMsgFlow_c::doFlow(fopAc_ac_c* i_speaker_p, fopAc_ac_c** i_talkPartners, int
     if (dMsgObject_getMsgObjectClass() == NULL) {
         return 0;
     }
+#if PC_MOD
+    if (cr::mod::api::npcDialogOwns(this)) {
+        if (!cr::mod::api::runNpcDialog(i_speaker_p)) {
+            return 0;
+        }
+        field_0x26 = 1;
+        return 1;
+    }
+#endif
     if (mFlow_p == NULL && mWaitingFlow != -1 && !dMsgObject_isTalkNowCheck()) {
         init(i_speaker_p, mWaitingFlow, 0, i_talkPartners);
     }
@@ -242,6 +258,11 @@ int dMsgFlow_c::doFlow(fopAc_ac_c* i_speaker_p, fopAc_ac_c** i_talkPartners, int
     if (field_0x26 != 0) {
         daPy_py_c::setMidnaMotionNum(0);
         daPy_py_c::setMidnaFaceNum(0);
+#if PLATFORM_PC && PC_MOD
+        if (cr::mod::api::appendNpcDialog(this, i_speaker_p)) {
+            return 0;
+        }
+#endif
         return 1;
     }
 

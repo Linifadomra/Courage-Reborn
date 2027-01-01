@@ -14,6 +14,12 @@
 #define PLAYER_TARGET   1
 #define PLAYER_NEAR     2
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+
+#define WAIT_MODE_FLINCH 7
+#endif
+
 class daE_WS_HIO_c : public JORReflexible {
 public:
     daE_WS_HIO_c();
@@ -327,6 +333,13 @@ void daE_WS_c::executeWait() {
             mMode = 0;
         }
         break;
+#if PLATFORM_PC && PC_MOD
+    case WAIT_MODE_FLINCH:
+        if (mAnm_p->isStop()) {
+            mMode = 0;
+        }
+        break;
+#endif
     }
 
     current.angle.y = shape_angle.y;
@@ -630,6 +643,18 @@ void daE_WS_c::damage_check() {
         if (mCcSph.ChkTgHit()) {
             mAtInfo.mpCollider = mCcSph.GetTgHitObj();
             cc_at_check(this, &mAtInfo);
+#if PLATFORM_PC && PC_MOD
+            if (cr::mod::api::enemySurvivesTouch(this, mAtInfo, field_0x560)) {
+                mInvulnerabilityTimer = 10;
+                dScnPly_c::setPauseTimer(3);
+                mSound.startCreatureVoice(Z2SE_EN_WS_V_DAMAGE, -1);
+                speedF = 0.0f;
+                setBck(5, 0, 3.0f, 1.0f);
+                mAction = ACTION_WAIT_e;
+                mMode = WAIT_MODE_FLINCH;
+                return;
+            }
+#endif
 
             if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_WOLF_ATTACK | AT_TYPE_WOLF_CUT_TURN | AT_TYPE_10000000 | AT_TYPE_MIDNA_LOCK)) {
                 mInvulnerabilityTimer = 20;

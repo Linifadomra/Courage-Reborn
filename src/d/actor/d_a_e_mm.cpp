@@ -10,6 +10,10 @@
 
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 enum daE_MM_ACTION {
     ACTION_NORMAL,
     ACTION_DASH,
@@ -96,7 +100,11 @@ static daE_MM_HIO_c l_HIO;
 static void damage_checkMetOn(e_mm_class* i_this) {
     fopAc_ac_c* actor = &i_this->enemy;
 
-    if (actor->health <= 0 || i_this->action == ACTION_DAMAGE) {
+    if ((actor->health <= 0
+#if PLATFORM_PC && PC_MOD
+        && !(i_this->field_0xb99 & 16)
+#endif
+        ) || i_this->action == ACTION_DAMAGE) {
         return;
     }
 
@@ -217,7 +225,11 @@ static void damage_check(e_mm_class* i_this) {
                 i_this->field_0x6ac = i_this->atInfo.mHitDirection.y;
             }
 
-            if (actor->health <= 1) {
+            if (actor->health <= 1
+#if PLATFORM_PC && PC_MOD
+                && !cr::mod::api::managedAlive(actor)
+#endif
+            ) {
                 fopAcM_OffStatus(actor, 0);
                 actor->attention_info.flags &= ~fopAc_AttnFlag_BATTLE_e;
 
@@ -857,7 +869,11 @@ static void action(e_mm_class* i_this) {
     actor->current.pos += i_this->field_0x674 * DELTA_TIME;
     i_this->acch.CrrPos(dComIfG_Bgsp());
 
-    if (actor->health > 1) {
+    if (actor->health > 1
+#if PLATFORM_PC && PC_MOD
+        || cr::mod::api::managedAlive(actor)
+#endif
+    ) {
         if (-G_CM3D_F_INF == i_this->acch.GetGroundH()) {
             if (actor->current.pos.y < actor->home.pos.y - 3000.0f) {
                 i_this->sound.startCreatureSound(Z2SE_EN_MM_FALL_LND, 0, -1);
@@ -865,6 +881,11 @@ static void action(e_mm_class* i_this) {
 
                 i_this->field_0x6a8 = 0.0f;
                 actor->speedF = 0.0f;
+#if PLATFORM_PC && PC_MOD
+                if (actor->health > 0) {
+                    cr::mod::api::enemyDefeated(actor, "environment");
+                }
+#endif
                 actor->health = 0;
 
                 fopAc_ac_c* armor_actor;
@@ -888,6 +909,11 @@ static void action(e_mm_class* i_this) {
             mGround_WaterEffSet(i_this);
             i_this->field_0x6a8 = 0.0f;
             actor->speedF = 0.0f;
+#if PLATFORM_PC && PC_MOD
+            if (actor->health > 0) {
+                cr::mod::api::enemyDefeated(actor, "environment");
+            }
+#endif
             actor->health = 0;
             return;
         }
@@ -900,6 +926,11 @@ static void action(e_mm_class* i_this) {
                 i_this->sound.startCreatureVoice(Z2SE_EN_MM_V_DEAD, -1);
                 i_this->field_0x6a8 = 0.0f;
                 actor->speedF = 0.0f;
+#if PLATFORM_PC && PC_MOD
+                if (actor->health > 0) {
+                    cr::mod::api::enemyDefeated(actor, "environment");
+                }
+#endif
                 actor->health = 0;
             } else if (i_this->field_0x698 - 100.0f > actor->current.pos.y) {
                 if (!i_this->acch.ChkWaterHit()) {

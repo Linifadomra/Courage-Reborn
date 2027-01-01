@@ -22,6 +22,10 @@
 #include "d/d_debug_viewer.h"
 #include "f_op/f_op_kankyo_mng.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/world_actions.hpp"
+#endif
+
 static const cM3dGCylS l_cyl_info[] = {
     { 0.0f, 0.0f, 0.0f, 30.0f, 100.0f },
     { 0.0f, 0.0f, 0.0f, 50.0f, 100.0f },
@@ -3464,6 +3468,11 @@ bool daObjCarry_c::bg_damage_proc_Lv8Ball() {
 void daObjCarry_c::obj_break(bool i_createItem, bool i_cancelCarry, bool i_doBreakEff) {
     int item_no = getItemNo();
     int item_bit = getItemBit();
+
+#if PLATFORM_PC && PC_MOD
+    cr::mod::api::queueWorldAction(cr::mod::api::WorldAction::PotBreak, current.pos, fopAcM_GetHomeRoomNo(this),
+                                   cr::mod::api::carryObjectKind(getType()));
+#endif
 
     if (i_createItem) {
         if (getItemType() == 0) {

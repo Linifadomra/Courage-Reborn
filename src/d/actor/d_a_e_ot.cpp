@@ -9,6 +9,10 @@
 #include "Z2AudioLib/Z2Instances.h"
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_OT_HIO_c {
 public:
     daE_OT_HIO_c();
@@ -184,6 +188,10 @@ void daE_OT_c::damage_check() {
         } else if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_BOOMERANG)) {
             mCcSph.SetTgType(0xd8fafdff);
             setActionMode(ACT_PANIC, 5);
+#if PLATFORM_PC && PC_MOD
+        } else if (cr::mod::api::enemySurvivesTouch(this, mAtInfo, 10)) {
+            setActionMode(ACT_PANIC, 0);
+#endif
         } else {
             setActionMode(ACT_DAMAGE, 0);
         }

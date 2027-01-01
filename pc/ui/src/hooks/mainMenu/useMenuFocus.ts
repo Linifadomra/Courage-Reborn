@@ -9,7 +9,7 @@ import { moveFocus } from "@/utils/mainMenu/moveFocus";
 import { movePhoneFocus } from "@/utils/mainMenu/movePhoneFocus";
 import { returnFocus } from "@/utils/mainMenu/returnFocus";
 
-export function useMenuFocus(items: readonly TMenuEntry[], initial?: EMenuItem): TMenuNavigation {
+export function useMenuFocus(items: readonly TMenuEntry[], moreItems: readonly TMenuEntry[], initial?: EMenuItem): TMenuNavigation {
   const sound = useUiSound();
   const { formFactor } = useUiScale();
   const [focus, setFocus] = useState<TMenuFocus>(() => returnFocus(items, initial));
@@ -24,9 +24,12 @@ export function useMenuFocus(items: readonly TMenuEntry[], initial?: EMenuItem):
   };
 
   const move = (key: EMenuKey): void => {
-    const next = formFactor === EFormFactor.Phone ? movePhoneFocus(focus, key, items.length) : moveFocus(focus, key, items.length);
+    const next =
+      formFactor === EFormFactor.Phone
+        ? movePhoneFocus(focus, key, items.length, moreItems.length)
+        : moveFocus(focus, key, items.length, moreItems.length);
     focusOn(next);
   };
 
-  return { focus, entry: focusedEntry(focus, items), setFocus, focusOn, move, isFocused };
+  return { focus, entry: focusedEntry(focus, items, moreItems), setFocus, focusOn, move, isFocused };
 }

@@ -1,5 +1,6 @@
 import type { ESound } from "./bridge";
 import type { EMenuKey } from "./input";
+import type { TModItemTarget } from "./modUi";
 import type { TSaveSlot } from "./saves";
 import type { TBox } from "./layout";
 
@@ -16,6 +17,7 @@ export enum EMenuItem {
   Updates = "updates",
   Music = "music",
   Backdrop = "backdrop",
+  ModItem = "moditem",
 }
 
 export enum EMenuZone {
@@ -30,6 +32,7 @@ export type TMenuEntry = {
   label: string;
   hint: string;
   danger?: boolean;
+  modItem?: TModItemTarget;
 };
 
 export type TMenuFocus = {
@@ -74,6 +77,7 @@ export type TMorePanelLayout = {
   slabHeight: number;
   slabGap: number;
   crestSize: number;
+  showHints: boolean;
 };
 
 export type TPhoneMenuLayout = {
@@ -122,6 +126,7 @@ export type TMenuContext = {
   save: TSaveSlot | null;
   saveLoading: boolean;
   items: TMenuEntry[];
+  moreItems: TMenuEntry[];
   entry: TMenuEntry | undefined;
   moreOpen: boolean;
   preferences: TMenuPreferences;

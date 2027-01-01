@@ -25,6 +25,11 @@
 #include "cr/mod/api/j2d.hpp"
 #endif
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/game.hpp"
+#include "cr/mod/api/hud.hpp"
+#endif
+
 #if (PLATFORM_WII || PLATFORM_SHIELD) || (PLATFORM_PC && DEBUG)
 dMeter_map_HIO_c g_meter_mapHIO;
 #endif
@@ -626,12 +631,22 @@ void dMeterMap_c::draw() {
         }
 #endif
 #if PLATFORM_PC && PC_MOD
-        if (!cr::mod::api::shouldDrawMinimap()) {
+        if (!cr::mod::api::shouldDrawMinimap() ||
+            cr::mod::api::hudHidden(cr::mod::api::HudElement::Minimap)) {
             alpha = 0;
         }
 #endif
         mMapJ2DPicture->setAlpha(alpha);
 
+#if PLATFORM_PC && PC_MOD
+        const cr::mod::api::HudRect* modRect = cr::mod::api::minimapRect();
+        if (modRect != NULL && cr::render::is3DScene()) {
+            cr::render::viewport::beginFrame(nullptr, false, false, false);
+            mMapJ2DPicture->draw(cr::render::viewport::GetHUDOrthoMinX() + modRect->x, modRect->y,
+                                 modRect->w, modRect->h, rainfall::render::isMirrored(), false, false);
+            cr::render::viewport::end();
+        } else
+#endif
 #if PLATFORM_PC
         if (cr::render::is3DScene()) {
             const f32 kMapToDpadDx = 35.0f - 79.0f; // same-ish magic as hearts
@@ -827,6 +842,15 @@ bool dMeterMap_c::isDmapScreen() {
 
 void dMeterMap_c::meter_map_move(u32 param_0) {
     if (isShow(param_0) && isMapOpenCheck()) {
+#if PLATFORM_PC && PC_MOD
+        if (dMeter2Info_getPauseStatus() != 6 && (dMw_LEFT_TRIGGER() || dMw_RIGHT_TRIGGER()) &&
+            !dComIfGp_event_runCheck() && !dMsgObject_isTalkNowCheck() &&
+            (dMeter2Info_getMapStatus() == 0 || dMeter2Info_getMapStatus() == 1) &&
+            cr::mod::api::interceptMenuOpen(cr::mod::api::Menu::Map))
+        {
+            return;
+        }
+#endif
         if (dMeter2Info_getPauseStatus() == 6) {
             if (!dMeter2Info_isSub2DStatus(1) && isFmapScreen()) {
                 dMeter2Info_setMapStatus(3);
@@ -875,6 +899,14 @@ void dMeterMap_c::meter_map_move(u32 param_0) {
 }
 
 void dMeterMap_c::keyCheck() {
+#if PLATFORM_PC && PC_MOD
+    if ((dMw_LEFT_TRIGGER() || dMw_RIGHT_TRIGGER()) && !isEventRunCheck() &&
+        (dMeter2Info_getMapStatus() == 0 || dMeter2Info_getMapStatus() == 1) &&
+        cr::mod::api::interceptMenuOpen(cr::mod::api::Menu::Map))
+    {
+        return;
+    }
+#endif
     if (dMw_LEFT_TRIGGER() && !isEventRunCheck() &&
         (dMeter2Info_getMapStatus() == 0 || dMeter2Info_getMapStatus() == 1))
     {

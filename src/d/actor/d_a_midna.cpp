@@ -15,6 +15,10 @@
 #include "d/d_s_play.h"
 #include "d/d_debug_viewer.h"
 
+#if PC_MOD
+#include "cr/mod/api/dialog.hpp"
+#endif
+
 static f32 dummy_lit_3777(int idx, u8 foo) {
     Vec dummy_vec = {0.0f, 0.0f, 0.0f};
     switch (idx) {
@@ -3273,10 +3277,20 @@ int daMidna_c::execute() {
                     }
                 }
                 onStateFlg0(FLG0_UNK_8000);
+#if PLATFORM_PC && PC_MOD
+                if (!cr::mod::api::startMidnaDialog(this))
+#endif
                 mMsgFlow.init(this, 0xbb9, 0, NULL);
+#if PLATFORM_PC && PC_MOD
+            } else if (cr::mod::api::midnaDialogRunning() ? cr::mod::api::runMidnaDialog(this)
+                                                          : mMsgFlow.doFlow(this, NULL, 0)) {
+                int item_id;
+                u16 event_id = cr::mod::api::midnaDialogRunning() ? 0 : mMsgFlow.getEventId(&item_id);
+#else
             } else if (mMsgFlow.doFlow(this, NULL, 0)) {
                 int item_id;
                 u16 event_id = mMsgFlow.getEventId(&item_id);
+#endif
                 if (checkStateFlg0(FLG0_NO_DRAW)) {
                     if (field_0x84e == 3) {
                         field_0x84e = 4;
@@ -3315,9 +3329,15 @@ int daMidna_c::execute() {
 
                     dComIfGp_getEvent()->reset(this);
                     offStateFlg0(FLG0_UNK_8000);
+#if PLATFORM_PC && PC_MOD
+                    cr::mod::api::beginMidnaTurnBack(this);
+#endif
                 }
             }
         }
+#if PLATFORM_PC && PC_MOD
+    } else if (cr::mod::api::runMidnaTurnBack()) {
+#endif
     } else if (eventInfo.checkCommandDemoAccrpt() && !link->checkMetamorphose()) {
         dComIfGp_getEvent()->reset(this);
     }

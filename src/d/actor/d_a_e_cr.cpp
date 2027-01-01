@@ -9,6 +9,10 @@
 #include "d/d_cc_d.h"
 #include "f_op/f_op_actor_enemy.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_CR_HIO_c : public JORReflexible {
 public:
     daE_CR_HIO_c();
@@ -123,7 +127,11 @@ static void damage_check(e_cr_class* a_this) {
                 a_this->invulnerabilityTimer = 10;
             }
 
-            if (a_this->atInfo.mHitType == 16) {
+            if (a_this->atInfo.mHitType == 16
+#if PLATFORM_PC && PC_MOD
+                || cr::mod::api::enemySurvivesTouch(actor, a_this->atInfo, 1)
+#endif
+            ) {
                 a_this->action = ACTION_S_DAMAGE;
             } else {
                 a_this->action = ACTION_DAMAGE;

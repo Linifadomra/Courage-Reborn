@@ -8,6 +8,10 @@
 #include "f_op/f_op_actor_mng.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/holds.hpp"
+#endif
+
 static char* l_evtNameList[] = {
     NULL,
     "JUMP_DEMOSTAGE",
@@ -103,6 +107,11 @@ int daTag_Evt_c::execute() {
             if (mTriggerDelay == 0.0f) {
                 sp14 = daPy_getPlayerActorClass()->current.pos - current.pos;
                 if (sp14.absXZ() < scale.x && -scale.y < sp14.y && sp14.y < scale.y) {
+#if PLATFORM_PC && PC_MOD
+                    if (cr::mod::api::areaEventsHeld()) {
+                        return 1;
+                    }
+#endif
                     field_0x570 = 1;
                 }
             }

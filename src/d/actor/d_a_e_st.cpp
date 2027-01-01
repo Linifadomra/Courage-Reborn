@@ -11,6 +11,10 @@
 #include "Z2AudioLib/Z2Instances.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 enum E_st_RES_File_ID {
     /* BCK */
     /* 0x04 */ BCK_ST_ATTACK = 0x4,
@@ -2091,12 +2095,21 @@ static void e_st_g_chance(e_st_class* i_this) {
     enemy_a_this->setDownPos(&a_this->current.pos);
 
     if (enemy_a_this->checkCutDownHitFlg()) {
+#if PLATFORM_PC && PC_MOD
+        if (cr::mod::api::enemySurvivesFinisher(a_this)) {
+            enemy_a_this->offCutDownHitFlg();
+            i_this->mTimers[0] = 0;
+        } else {
+#endif
         i_this->mAction = ACTION_G_END;
         i_this->mActionPhase = PHASE_INIT;
         enemy_a_this->offCutDownHitFlg();
         enemy_a_this->offDownFlg();
         i_this->mDeathFlag = 1;
         daPy_getPlayerActorClass()->onEnemyDead();
+#if PLATFORM_PC && PC_MOD
+        }
+#endif
     }
 }
 
@@ -2226,7 +2239,11 @@ static void damage_check_g(e_st_class* i_this) {
         }
     }
 
-    if (a_this->health <= 10) {
+    if (a_this->health <= 10
+#if PLATFORM_PC && PC_MOD
+        && !cr::mod::api::healthManaged(a_this)
+#endif
+    ) {
         a_this->health = 0;
         i_this->mSph.SetTgHitMark(CcG_Tg_UNK_MARK_3);
     }
@@ -2656,6 +2673,11 @@ static void action(e_st_class* i_this) {
     }
 
     if (unk_flag_4 && water_check(i_this)) {
+#if PLATFORM_PC && PC_MOD
+        if (a_this->health > 0) {
+            cr::mod::api::enemyDefeated(a_this, "environment");
+        }
+#endif
         i_this->mAction = ACTION_WATER;
         i_this->mActionPhase = PHASE_INIT;
         a_this->current.pos.y = i_this->mGroundCross - (WREG_F(11) + 20.0f);
@@ -2864,6 +2886,12 @@ static int daE_ST_Execute(e_st_class* i_this) {
     }
 
     if (i_this->arg0 == 2 && a_this->home.pos.y - a_this->current.pos.y > 2000.0f) {
+#if PLATFORM_PC && PC_MOD
+        if (a_this->health > 0) {
+            cr::mod::api::enemyDefeated(a_this, "environment");
+            a_this->health = 0;
+        }
+#endif
         fopAcM_delete(a_this);
         if (i_this->mSwBit != 0xFF) {
             dComIfGs_onSwitch(i_this->mSwBit, fopAcM_GetRoomNo(a_this));

@@ -18,6 +18,10 @@
 #include "Z2AudioLib/Z2Instances.h"
 #include "SSystem/SComponent/c_counter.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 
 class daB_DR_HIO_c : public JORReflexible {
 public:
@@ -1818,6 +1822,9 @@ void daB_DR_c::executeWeekHit() {
 
             if (health <= 0 || player->getCutType() == daPy_py_c::CUT_TYPE_FINISH_STAB) {
                 health = 0;
+#if PLATFORM_PC && PC_MOD
+                cr::mod::api::enemyDefeated(this, "sword");
+#endif
                 mSound.startCollisionSE(Z2SE_HIT_SWORD, 0x20);
 
                 gravity = -1.0f;

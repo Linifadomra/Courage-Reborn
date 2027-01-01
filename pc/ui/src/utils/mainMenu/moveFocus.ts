@@ -3,15 +3,14 @@ import { EMenuZone } from "@/types/mainMenu";
 import type { TMenuFocus } from "@/types/mainMenu";
 import { BOTTOM_ITEMS } from "@/parts/mainMenu/buttons/MenuSecondary";
 import { CORNER_ITEMS } from "@/parts/mainMenu/buttons/MenuToggles";
-import { morePanelItems } from "@/parts/mainMenu/panels/MorePanel";
 
-export function moveFocus(focus: TMenuFocus, key: EMenuKey, mainCount: number): TMenuFocus {
+export function moveFocus(focus: TMenuFocus, key: EMenuKey, mainCount: number, moreCount: number): TMenuFocus {
   const { zone, index } = focus;
   const lastBottom = BOTTOM_ITEMS.length - 1;
 
   if (zone === EMenuZone.More) {
     if (key === EMenuKey.Up) return { zone, index: Math.max(0, index - 1) };
-    if (key === EMenuKey.Down) return { zone, index: Math.min(morePanelItems.length - 1, index + 1) };
+    if (key === EMenuKey.Down) return { zone, index: Math.min(moreCount - 1, index + 1) };
 
     return focus;
   }

@@ -17,6 +17,11 @@
 #include "delta_time.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#include "cr/mod/api/spawns.hpp"
+#endif
+
 class daE_S1_HIO_c {
 public:
     daE_S1_HIO_c();
@@ -359,6 +364,11 @@ static void damage_check(e_s1_class* i_this) {
                         i_this->field_0x6ac = TREG_F(0) + 20.0f;
                     } else if (i_this->mAtInfo.mAttackPower >= 60 && daPy_py_c::checkNowWolf()) {
                         i_this->field_0x6ac = 0.0f;
+#if PLATFORM_PC && PC_MOD
+                        if (a_this->health > 0) {
+                            cr::mod::api::enemyDefeatedBy(a_this, i_this->mAtInfo);
+                        }
+#endif
                         a_this->health = 0;
 
                         cXyz offset;
@@ -1311,7 +1321,11 @@ static void e_s1_wolfbite(e_s1_class* i_this) {
         anm_init(i_this, ANM_HANGED, 3.0f, 0, 1.0f);
         i_this->mMode = 1;
         i_this->mSound.startCreatureVoice(Z2SE_EN_NS_V_HANGED, -1);
+#if PLATFORM_PC && PC_MOD
+        cr::mod::api::enemyTakesHit(a_this, 5, "wolf");
+#else
         a_this->health -= 5;
+#endif
         i_this->field_0x6bb = 0;
         break;
     case 1:
@@ -1329,7 +1343,15 @@ static void e_s1_wolfbite(e_s1_class* i_this) {
             e_this->offWolfBiteDamage();
             anm_init(i_this, ANM_HANG_DAMAGE, 2.0f, 0, 1.0f);
             i_this->mSound.startCreatureVoice(Z2SE_EN_NS_V_HANGEDAMAGE, -1);
+#if PLATFORM_PC && PC_MOD
+            if (a_this->health > 0) {
+                cr::mod::api::enemyTakesHit(a_this, 5, "wolf");
+            } else {
+                a_this->health -= 5;
+            }
+#else
             a_this->health -= 5;
+#endif
 
             if (i_this->health <= 0) {
                 player->offWolfEnemyHangBite();
@@ -1617,6 +1639,12 @@ static void demo_camera(e_s1_class* i_this) {
     cXyz spE8;
 
     s8 sp8 = true;
+
+#if PLATFORM_PC && PC_MOD
+    if (i_this->mDemoMode == 1 && cr::mod::api::modSpawned(a_this)) {
+        i_this->mDemoMode = 0;
+    }
+#endif
 
     switch (i_this->mDemoMode) {
     case 1:

@@ -16,6 +16,10 @@
 #include "f_op/f_op_msg_mng.h"
 #include "Z2AudioLib/Z2Instances.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_FM_HIO_c : public JORReflexible {
 public:
     daE_FM_HIO_c();
@@ -1001,6 +1005,9 @@ static void e_fm_stop(e_fm_class* i_this) {
             dComIfGp_getVibration().StopQuake(0x1F);
             i_this->mAction = ACTION_DOWN;
             i_this->mMode = 0;
+#if PLATFORM_PC && PC_MOD
+            if (!cr::mod::api::healthManaged(i_this))
+#endif
             i_this->health = 50;
             i_this->mDownCnt++;
             i_this->mChain[i_this->field_0x808].field_0x6178 = 0.0f;
@@ -2144,14 +2151,27 @@ static void damage_check(e_fm_class* i_this) {
                     i_this->mDamageInvulnerabilityTimer = NREG_S(6) + 6;
                 }
 
-                if (daPy_getPlayerActorClass()->getCutType() == daPy_py_c::CUT_TYPE_MORTAL_DRAW_B) {
+                if (daPy_getPlayerActorClass()->getCutType() == daPy_py_c::CUT_TYPE_MORTAL_DRAW_B
+#if PLATFORM_PC && PC_MOD
+                    && !cr::mod::api::healthManaged(i_this)
+#endif
+                ) {
                     i_this->health = 0;
                 }
 
-                if (i_this->health <= 0 || daPy_getPlayerActorClass()->getCutCount() >= 4) {
+                if (i_this->health <= 0 || daPy_getPlayerActorClass()->getCutCount() >= 4
+#if PLATFORM_PC && PC_MOD
+                    || (cr::mod::api::healthManaged(i_this) &&
+                        (daPy_getPlayerActorClass()->getCutType() == daPy_py_c::CUT_TYPE_MORTAL_DRAW_B ||
+                         cr::mod::api::healthBelow(i_this, (3 - i_this->mDownCnt) / 3.0f, 150)))
+#endif
+                ) {
                     if (i_this->health <= 0 && i_this->mDownCnt >= 3) {
                         i_this->mAction = ACTION_END;
                         i_this->mMode = 0;
+#if PLATFORM_PC && PC_MOD
+                        cr::mod::api::enemyDefeated(i_this, "sword");
+#endif
                         carry_off(i_this, 2);
                         carry_off(i_this, 3);
                     } else {
@@ -2176,6 +2196,9 @@ static void damage_check(e_fm_class* i_this) {
                 if (i_this->field_0x804 >= 10) {
                     i_this->mDownCnt++;
                     i_this->mAction = ACTION_A_DOWN;
+#if PLATFORM_PC && PC_MOD
+                    if (!cr::mod::api::healthManaged(i_this))
+#endif
                     i_this->health = 50;
                     i_this->mDemoCamMode = 20;
                 } else {
@@ -2195,6 +2218,9 @@ static void damage_check(e_fm_class* i_this) {
         if (i_this->checkCutDownHitFlg()) {
             i_this->mAction = ACTION_END;
             i_this->mMode = 10;
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyDefeated(i_this, "sword");
+#endif
             carry_off(i_this, 2);
             carry_off(i_this, 3);
             i_this->offCutDownHitFlg();

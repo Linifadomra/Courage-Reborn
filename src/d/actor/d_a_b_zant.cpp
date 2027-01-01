@@ -19,6 +19,10 @@
 #include "JSystem/JAudio2/JAUSectionHeap.h"
 #include <cmath>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 enum Joint {
     /* 0x00 */ JNT_CENTER,
     /* 0x01 */ JNT_BACKBONE,
@@ -371,7 +375,13 @@ int daB_ZANT_c::checkDamageType() {
 }
 
 void daB_ZANT_c::setDamageSe(dCcD_Sph* i_hitSph, int i_dmgAmount) {
+#if PLATFORM_PC && PC_MOD
+    if (i_dmgAmount > 0) {
+        cr::mod::api::enemyTakesHit(this, i_dmgAmount, "sword");
+    }
+#else
     health -= i_dmgAmount;
+#endif
     if (health < 0) {
         health = 0;
     }
@@ -461,6 +471,9 @@ void daB_ZANT_c::damage_check() {
             }
 
             health = prev_hp;
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyHitUndone(this, mAtInfo);
+#endif
 
             if (!mAtInfo.mpCollider->ChkAtType(AT_TYPE_MASTER_SWORD)) {
                 dScnPly_c::setPauseTimer(0);
@@ -671,6 +684,9 @@ void daB_ZANT_c::ice_damage_check() {
 
                     int dmg_amount = prev_hp - health;
                     health = prev_hp;
+#if PLATFORM_PC && PC_MOD
+                    cr::mod::api::enemyHitUndone(this, mAtInfo);
+#endif
 
                     if (!mAtInfo.mpCollider->ChkAtType(AT_TYPE_MASTER_SWORD)) {
                         dScnPly_c::setPauseTimer(0);
@@ -4225,6 +4241,9 @@ void daB_ZANT_c::executeLastDamage() {
         if (health <= 0 || mFightCycle >= 3) {
             mSound.startCreatureVoice(Z2SE_EN_ZAN_V_DMG, -1);
             setActionMode(ACT_LAST_END_DEMO, 0);
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyDefeated(this, "sword");
+#endif
             return;
         }
 

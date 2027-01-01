@@ -15,6 +15,10 @@
 #include <cmath>
 #include "Z2AudioLib/Z2Instances.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 struct daE_YMB_HIO_c {
 public:
     daE_YMB_HIO_c();
@@ -397,6 +401,9 @@ void daE_YMB_c::setLastDamage() {
     field_0x6f4++;
     if (field_0x6f4 > 6) {
         health = 0;
+#if PLATFORM_PC && PC_MOD
+        cr::mod::api::enemyDefeated(this, "wolf");
+#endif
     }
 
     mSound.startCollisionSE(Z2SE_HIT_WOLFBITE, 0x20);

@@ -14,6 +14,23 @@
 #include "delta_time.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+
+static bool swarmKilled(e_bug_class* a_this) {
+    bool killed = false;
+    for (int i = 0; i < a_this->bug_num; i++) {
+        s8 state = a_this->Bug_s[i].field_0x50;
+        if (state == 4) {
+            killed = true;
+        } else if (state != 0) {
+            return false;
+        }
+    }
+    return killed;
+}
+#endif
+
 enum E_bug_RES_File_ID {
     /* BMDG */
     /* 0x3 */ BMDG_MU04 = 0x3,
@@ -612,6 +629,9 @@ static void bug_control(e_bug_class* a_this) {
     u8 sVar1 = 0;
     u8 sVar2 = 0;
     u8 uVar1 = 0;
+#if PLATFORM_PC && PC_MOD
+    bool wasKilled = swarmKilled(a_this);
+#endif
 
     for (int i = 0; i < a_this->bug_num; i++, i_this++) {
         if (i_this->field_0x50 != 0) {
@@ -664,6 +684,12 @@ static void bug_control(e_bug_class* a_this) {
             i_this->mSound.framework(0, dComIfGp_getReverb(l_roomNo));
         }
     }
+
+#if PLATFORM_PC && PC_MOD
+    if (!wasKilled && swarmKilled(a_this)) {
+        cr::mod::api::enemyDefeated(actor, "other");
+    }
+#endif
 
     if (sVar1 == 0) {
         fopAcM_delete(actor);

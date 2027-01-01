@@ -2,6 +2,9 @@
 #if PLATFORM_PC
 #include "cr/interp/interp.hpp"
 #endif
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/game.hpp"
+#endif
 
 #include "JSystem/JKernel/JKRExpHeap.h"
 #include "d/actor/d_a_player.h"
@@ -595,6 +598,11 @@ void dMw_c::key_wait_proc() {
                    dMeter2Info_isWindowAccept(3) &&
                    !dComIfGp_isEnableNextStage())
         {
+#if PLATFORM_PC && PC_MOD
+            if (cr::mod::api::interceptMenuOpen(cr::mod::api::Menu::Collection)) {
+                return;
+            }
+#endif
             dMsgObject_setKillMessageFlag();
 
             if (dComIfGp_isHeapLockFlag() == 5) {
@@ -645,6 +653,12 @@ void dMw_c::key_wait_proc() {
                    dMeter2Info_isItemOpenCheck() &&
                    !dComIfGp_isEnableNextStage())
         {
+#if PLATFORM_PC && PC_MOD
+            if (!dMeter2Info_isMenuInForce(2) &&
+                cr::mod::api::interceptMenuOpen(cr::mod::api::Menu::Items)) {
+                return;
+            }
+#endif
             dMsgObject_setKillMessageFlag();
 
             if (dComIfGp_isHeapLockFlag() == 5) {

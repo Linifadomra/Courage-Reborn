@@ -15,6 +15,10 @@
 #include "f_op/f_op_camera_mng.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 enum E_ZH_RES_File_ID {
     /* BCK */
     /* 0x05 */ BCK_ZH_ACT01 = 0x5,
@@ -702,9 +706,17 @@ void daE_ZH_c::damage_check() {
         if (mActionMode != ACTION_EXECUTE_DEAD_STOP && mActionMode != ACTION_EXECUTE_DAMAGE && mActionMode != ACTION_EXECUTE_OPEN_START &&
             !mAtInfo.mpCollider->ChkAtType(AT_TYPE_SLINGSHOT) && mAnm != BCK_ZH_OPEN && mAnm != BCK_ZH_START) {
             dComIfGp_setHitMark(1, this, &sp20, &local_28, NULL, 0);
+#if PLATFORM_PC && PC_MOD
+            const s16 handHealth = health;
+#endif
             cc_at_check(this, &mAtInfo);
             health = 1000;
             field_0x560 = 1000;
+#if PLATFORM_PC && PC_MOD
+            if (cr::mod::api::healthManaged(this)) {
+                health = handHealth;
+            }
+#endif
             field_0xa08.ClrTgHit();
             field_0xb40.ClrTgHit();
 

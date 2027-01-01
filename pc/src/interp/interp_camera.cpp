@@ -113,6 +113,11 @@ namespace {
         cr::freecam::apply(rView);
     }
 
+    void captureDrawnView(State& rState, camera_process_class* pCamera) {
+        std::memcpy(rState.camera.drawnProjView, pCamera->view.projViewMtx, sizeof(Mtx44));
+        rState.camera.drawnValid = true;
+    }
+
     void restoreCamera(State& rState, camera_process_class* pCamera) {
         view_class& rView = pCamera->view;
         const CameraBackup& rBackup = rState.camera.backup;
@@ -135,6 +140,7 @@ bool beginCameraDraw(State& rState, float alpha) {
     const CameraState& rCamera = rState.camera.track;
     if (pCamera != nullptr && cr::freecam::active()) {
         applyFreecam(rState, pCamera);
+        captureDrawnView(rState, pCamera);
         return true;
     }
     const bool cameraInterp =
@@ -142,6 +148,7 @@ bool beginCameraDraw(State& rState, float alpha) {
 
     if (cameraInterp) {
         applyCamera(rState, pCamera, alpha);
+        captureDrawnView(rState, pCamera);
     }
     return cameraInterp;
 }

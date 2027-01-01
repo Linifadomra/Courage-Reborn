@@ -23,6 +23,11 @@
 #include "SSystem/SComponent/c_counter.h"
 #include "Z2AudioLib/Z2Instances.h"
 #include <cmath>
+
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/world_actions.hpp"
+#endif
+
 #include <cstring>
 
 class dmg_rod_HIO_c : public JORReflexible {
@@ -2648,6 +2653,10 @@ static void lure_catch(dmg_rod_class* i_this) {
             }
 
             dComIfGs_onEventBit(dSv_event_flag_c::saveBitLabels[467]);
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::queueFishCaught(mgfish_a->current.pos, fopAcM_GetRoomNo(actor), "lure", fish_kind,
+                                          mgfish->mJointScale);
+#endif
 
             static u16 catch_msgn_20[] = {0x02CE, 0x02D1, 0x02CF, 0x02D0};
             static u16 catch_msgn_21[] = {0x02D2, 0x02D5, 0x02D3, 0x02D4};
@@ -4122,6 +4131,10 @@ static void uki_catch(dmg_rod_class* i_this) {
                 }
             } else {
                 dComIfGs_addFishNum(fish_kind);
+#if PLATFORM_PC && PC_MOD
+                cr::mod::api::queueFishCaught(mgfish_a->current.pos, fopAcM_GetRoomNo(actor), "bobber", fish_kind,
+                                              mgfish->mJointScale);
+#endif
                 if (i_this->field_0x14c0 != 0) {
                     dComIfGs_setFishSize(fish_kind, fishSizeCm);
                 }

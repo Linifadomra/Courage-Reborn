@@ -4,6 +4,7 @@
 #include <dolphin/dvd.h>
 
 #include <cstdint>
+#include <filesystem>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -22,6 +23,8 @@ namespace cr::mod::overrides {
 
     Bytes read(std::string_view gamePath);
 
+    Bytes readModFile(const std::filesystem::path &path);
+
     bool rawFilePath(std::string_view gamePath, std::string &out);
 
     BOOL fastOpen(s32 entryNum, DVDFileInfo *info);
@@ -35,6 +38,10 @@ namespace cr::mod::overrides {
     }
 
     inline Bytes load(std::string_view) {
+        return {};
+    }
+
+    inline Bytes readModFile(const std::filesystem::path &) {
         return {};
     }
 

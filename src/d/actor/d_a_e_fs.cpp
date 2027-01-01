@@ -18,6 +18,10 @@
 #include "Z2AudioLib/Z2Instances.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 class daE_Fs_HIO_c {
 public:
     daE_Fs_HIO_c();
@@ -454,7 +458,11 @@ static void damage_check(e_fs_class* i_this) {
             i_this->mMode = 0;
         }
 
-        if (a_this->health <= 10) {
+        if (a_this->health <= 10
+#if PLATFORM_PC && PC_MOD
+            && !cr::mod::api::healthManaged(a_this)
+#endif
+        ) {
             a_this->health = 0;
             i_this->mCcCyl.SetTgHitMark(CcG_Tg_UNK_MARK_3);
         }

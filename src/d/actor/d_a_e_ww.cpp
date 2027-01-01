@@ -14,6 +14,10 @@
 #include "delta_time.h"
 #include <cstring>
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 enum E_ww_RES_File_ID {
     /* BCK */
     /* 0x04 */ BCK_WW_APPEAR = 0x4,
@@ -322,7 +326,11 @@ void daE_WW_c::damage_check() {
 
         if (var_r29 != NULL) {
             mAtInfo.mpCollider = var_r29;
-            if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_IRON_BALL) != 0) {
+            if (mAtInfo.mpCollider->ChkAtType(AT_TYPE_IRON_BALL) != 0
+#if PLATFORM_PC && PC_MOD
+                && !cr::mod::api::healthManaged(this)
+#endif
+            ) {
                 if (fopAcM_GetName(dCc_GetAc(mAtInfo.mpCollider->GetAc())) == fpcNm_Obj_Carry_e) {
                     S16_ADD(health, 150);
                 } else if (dComIfGp_checkPlayerStatus0(0, 0x400) != 0) {

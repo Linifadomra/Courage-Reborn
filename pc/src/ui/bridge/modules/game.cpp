@@ -7,6 +7,7 @@
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
 
+#include "d/actor/d_a_alink.h"
 #include "d/d_com_inf_game.h"
 #include "f_pc/f_pc_manager.h"
 #include "f_pc/f_pc_name.h"
@@ -23,6 +24,7 @@ namespace cr::ui::bridge {
                 on("game/resume", &Game::resume);
                 on("game/title", &Game::title);
                 on("game/respawn", &Game::respawn);
+                on("game/force-respawn", &Game::forceRespawn);
                 on("game/exit", &Game::exit);
                 on("ui/fatal-error", &Game::uiCrashed);
             }
@@ -113,6 +115,17 @@ namespace cr::ui::bridge {
                 };
                 if (dComIfGp_event_runCheck())
                     dComIfGp_event_reset();
+                overlay().closeMenu();
+            }
+
+            static void forceRespawn(const Json &) {
+                if (phase() != Phase::Game || !fpcM_SearchByName(fpcNm_PLAY_SCENE_e) || !daAlink_getAlinkActorClass())
+                    return;
+
+                if (!dComIfGp_isEnableNextStage())
+                    daPy_py_c::forceRestartRoom(0, 5, 0xC9);
+                if (!dComIfGp_isEnableNextStage())
+                    LOG_WARN("game/force-respawn: player refused the room restart");
                 overlay().closeMenu();
             }
 

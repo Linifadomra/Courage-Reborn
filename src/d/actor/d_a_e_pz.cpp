@@ -15,6 +15,14 @@
 #include "f_op/f_op_actor_enemy.h"
 #include "f_op/f_op_camera_mng.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+
+static s16 lastHealth(const fopAc_ac_c* i_this) {
+    return cr::mod::api::healthManaged(i_this) ? 0 : 1;
+}
+#endif
+
 class daE_PZ_HIO_c : public JORReflexible {
 public:
     daE_PZ_HIO_c();
@@ -289,7 +297,11 @@ void daE_PZ_c::mSetFirePos() {
 }
 
 void daE_PZ_c::damage_check() {
+#if PLATFORM_PC && PC_MOD
+    if (field_0x7d1 != 0 || mAnm == 0x13 || mPzScale.y != l_HIO.body_model_size || health <= lastHealth(this)) {
+#else
     if (field_0x7d1 != 0 || mAnm == 0x13 || mPzScale.y != l_HIO.body_model_size || health <= 1) {
+#endif
         mBombArrowHit = false;
         return;
     }
@@ -322,7 +334,11 @@ void daE_PZ_c::damage_check() {
         cc_at_check(this, &mAtInfo);
         field_0x7d1 = 10;
 
+#if PLATFORM_PC && PC_MOD
+        if (health > lastHealth(this)) {
+#else
         if (health > 1) {
+#endif
             if (mCylCollider.GetTgHitObj()->ChkAtType(AT_TYPE_ARROW) || mCylCollider.GetTgHitObj()->ChkAtType(AT_TYPE_BOMB) || mCylCollider.GetTgHitObj()->ChkAtType(AT_TYPE_BOOMERANG) || mCylCollider.GetTgHitObj()->ChkAtType(AT_TYPE_HOOKSHOT)) {
                 field_0x848 = 0;
                 field_0x7d1 = 35;
@@ -359,6 +375,9 @@ void daE_PZ_c::damage_check() {
             }
         } else {
             health = 0;
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyDefeated(this, "other");
+#endif
 
             for (int i = 0; i < 25; i++) {
                 fopAc_ac_c* sp8;

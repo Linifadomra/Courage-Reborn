@@ -22,6 +22,10 @@
 #include "f_op/f_op_camera_mng.h"
 #include "Z2AudioLib/Z2Instances.h"
 
+#if PLATFORM_PC && PC_MOD
+#include "cr/mod/api/enemies.hpp"
+#endif
+
 #define WL_CUT_TYPE_SMALL 1
 #define WL_CUT_TYPE_JUMP 2
 #define WL_CUT_TYPE_LARGE 3
@@ -2780,9 +2784,18 @@ void daE_VA_c::executeOpaciDown() {
         break;
     case 5:
         field_0x1364 += field_0x1368;
+#if PLATFORM_PC && PC_MOD
+        health = 100 - (int)(100.0f * field_0x1364 / l_HIO.mDownHP);
+        if (health < 1) {
+            health = 1;
+        }
+#endif
 
         if ((f32)field_0x1364 > l_HIO.mDownHP || field_0x1384 >= 6) {
             setActionMode(ACTION_OPACI_DEATH_e, 0);
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyDefeated(this, "sword");
+#endif
             field_0x1381 = 1;
             return;
         }
@@ -2833,9 +2846,18 @@ void daE_VA_c::executeOpaciDownDamage() {
     case 2:
         speedF = 0.0f;
         field_0x1364 += field_0x1368;
+#if PLATFORM_PC && PC_MOD
+        health = 100 - (int)(100.0f * field_0x1364 / l_HIO.mDownHP);
+        if (health < 1) {
+            health = 1;
+        }
+#endif
 
         if ((f32)field_0x1364 > l_HIO.mDownHP) {
             setActionMode(ACTION_OPACI_DEATH_e, 0);
+#if PLATFORM_PC && PC_MOD
+            cr::mod::api::enemyDefeated(this, "sword");
+#endif
             field_0x1381 = 1;
             return;
         }
