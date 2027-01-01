@@ -51,6 +51,7 @@
 #include "cr/core/config/config.hpp"
 #include "rainfall/render/rf/render.hpp"
 #include "rainfall/render/rf/renderer.h"
+#include "rainfall/render/rf/post_process.h"
 bool g_inItem3DDrawMode = false;
 #endif
 
@@ -2122,6 +2123,10 @@ int mDoGph_Painter() {
                 fapGm_HIO_c::stopCpuTimer("飽和加算フィルター（レンダリング）");
 
                 fapGm_HIO_c::startCpuTimer();
+                #endif
+
+                #if PLATFORM_PC
+                rainfall::postprocess::endScene();
                 #endif
 
                 if (fapGmHIO_getParticle()) {
