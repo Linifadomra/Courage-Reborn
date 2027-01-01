@@ -7,7 +7,164 @@
 #include "JSystem/JParticle/JPAResourceManager.h"
 #include "JSystem/JMath/JMATrigonometric.h"
 #include <dolphin/mtx.h>
+#include <algorithm>
 #include <dolphin/gx.h>
+#if PLATFORM_PC
+#include <vector>
+
+namespace {
+struct BatchQuad {
+    float m[3][4];
+    GXColor prm;
+    GXColor env;
+};
+
+bool s_batchActive = false;
+const s8* s_batchPos = nullptr;
+const s8* s_batchCrd = nullptr;
+GXColor s_batchPrm = {255, 255, 255, 255};
+GXColor s_batchEnv = {255, 255, 255, 255};
+bool s_batchTwoStage = false;
+std::vector<BatchQuad> s_batchQuads;
+constexpr size_t kMaxQuadsPerDraw = 16000;
+}
+
+bool jpa_pc_batch::isActive() {
+    return s_batchActive;
+}
+
+void jpa_pc_batch::begin(const s8* pos, const s8* crd, bool twoStage) {
+    s_batchActive = true;
+    s_batchPos = pos;
+    s_batchCrd = crd;
+    s_batchTwoStage = twoStage;
+    s_batchPrm = {255, 255, 255, 255};
+    s_batchEnv = {255, 255, 255, 255};
+    s_batchQuads.clear();
+}
+
+void jpa_pc_batch::addQuad(const Mtx mtx) {
+    BatchQuad quad;
+    for (int r = 0; r < 3; r++) {
+        for (int c = 0; c < 4; c++) {
+            quad.m[r][c] = mtx[r][c];
+        }
+    }
+    quad.prm = s_batchPrm;
+    quad.env = s_batchEnv;
+    s_batchQuads.push_back(quad);
+}
+
+void jpa_pc_batch::setTevColor(GXTevRegID reg, GXColor color) {
+    if (s_batchActive && reg == GX_TEVREG0) {
+        s_batchPrm = color;
+    } else if (s_batchActive && reg == GX_TEVREG1) {
+        s_batchEnv = color;
+    } else {
+        GXSetTevColor(reg, color);
+    }
+}
+
+void jpa_pc_batch::flush() {
+    s_batchActive = false;
+    if (s_batchQuads.empty()) {
+        return;
+    }
+
+    Mtx identity;
+    MTXIdentity(identity);
+    GXLoadPosMtxImm(identity, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT1, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT1, GX_VA_CLR1, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    if (s_batchTwoStage) {
+        GXSetVtxDesc(GX_VA_CLR1, GX_DIRECT);
+    }
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    if (s_batchTwoStage) {
+        GXSetNumChans(2);
+        GXSetNumTevStages(2);
+        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR1A1);
+        GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    } else {
+        GXSetNumChans(1);
+        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    }
+
+    for (size_t first = 0; first < s_batchQuads.size(); first += kMaxQuadsPerDraw) {
+        const size_t count = std::min(kMaxQuadsPerDraw, s_batchQuads.size() - first);
+        GXBegin(GX_QUADS, GX_VTXFMT1, (u16)(count * 4));
+        for (size_t q = first; q < first + count; q++) {
+            const BatchQuad& quad = s_batchQuads[q];
+            for (int v = 0; v < 4; v++) {
+                const float x = s_batchPos[v * 3 + 0];
+                const float y = s_batchPos[v * 3 + 1];
+                const float z = s_batchPos[v * 3 + 2];
+                GXPosition3f32(quad.m[0][0] * x + quad.m[0][1] * y + quad.m[0][2] * z + quad.m[0][3],
+                               quad.m[1][0] * x + quad.m[1][1] * y + quad.m[1][2] * z + quad.m[1][3],
+                               quad.m[2][0] * x + quad.m[2][1] * y + quad.m[2][2] * z + quad.m[2][3]);
+                GXColor4u8(quad.prm.r, quad.prm.g, quad.prm.b, quad.prm.a);
+                if (s_batchTwoStage) {
+                    GXColor4u8(quad.env.r, quad.env.g, quad.env.b, quad.env.a);
+                }
+                GXTexCoord2f32(s_batchCrd[v * 2 + 0], s_batchCrd[v * 2 + 1]);
+            }
+        }
+        GXEnd();
+    }
+
+    s_batchQuads.clear();
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
+    GXSetVtxDesc(GX_VA_TEX0, GX_INDEX8);
+    GXSetNumChans(0);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+}
+
+bool JPABaseShape::setGXBatched(bool* pTwoStage) const {
+    const GXTevColorArg* colorArg = st_ca[(pBsd->mFlags >> 0x0F) & 0x07];
+    const GXTevAlphaArg* alphaArg = st_aa[(pBsd->mFlags >> 0x12) & 0x01];
+
+    bool usesEnv = false;
+    for (int i = 0; i < 4; i++) {
+        if (colorArg[i] == GX_CC_C1) {
+            usesEnv = true;
+        }
+    }
+
+    GXTevColorArg newColor[4];
+    GXTevAlphaArg newAlpha[4];
+    for (int i = 0; i < 4; i++) {
+        GXTevColorArg arg = colorArg[i];
+        if (arg == GX_CC_C0) {
+            arg = GX_CC_RASC;
+        } else if (arg == GX_CC_C1) {
+            arg = GX_CC_CPREV;
+        }
+        newColor[i] = arg;
+        newAlpha[i] = alphaArg[i] == GX_CA_A0 ? GX_CA_RASA : alphaArg[i];
+    }
+
+    const GXTevStageID stage = usesEnv ? GX_TEVSTAGE1 : GX_TEVSTAGE0;
+    if (usesEnv) {
+        GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_RASC);
+        GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+        GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevDirect(GX_TEVSTAGE0);
+    }
+    GXSetTevColorIn(stage, newColor[0], newColor[1], newColor[2], newColor[3]);
+    GXSetTevAlphaIn(stage, newAlpha[0], newAlpha[1], newAlpha[2], newAlpha[3]);
+    GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevDirect(stage);
+    *pTwoStage = usesEnv;
+    return true;
+}
+#endif
 #include "global.h"
 
 static s32 getParticleAnimFrame(const JPABaseParticle* i_particle) {
@@ -37,7 +194,11 @@ void JPARegistPrm(JPAEmitterWorkData* work) {
     prm.g = COLOR_MULTI(prm.g, emtr->mGlobalPrmClr.g);
     prm.b = COLOR_MULTI(prm.b, emtr->mGlobalPrmClr.b);
     prm.a = COLOR_MULTI(prm.a, emtr->mGlobalPrmClr.a);
+#if PLATFORM_PC
+    jpa_pc_batch::setTevColor(GX_TEVREG0, prm);
+#else
     GXSetTevColor(GX_TEVREG0, prm);
+#endif
 }
 
 void JPARegistEnv(JPAEmitterWorkData* work) {
@@ -46,7 +207,11 @@ void JPARegistEnv(JPAEmitterWorkData* work) {
     env.r = COLOR_MULTI(env.r, emtr->mGlobalEnvClr.r);
     env.g = COLOR_MULTI(env.g, emtr->mGlobalEnvClr.g);
     env.b = COLOR_MULTI(env.b, emtr->mGlobalEnvClr.b);
+#if PLATFORM_PC
+    jpa_pc_batch::setTevColor(GX_TEVREG1, env);
+#else
     GXSetTevColor(GX_TEVREG1, env);
+#endif
 }
 
 void JPARegistPrmEnv(JPAEmitterWorkData* work) {
@@ -60,8 +225,16 @@ void JPARegistPrmEnv(JPAEmitterWorkData* work) {
     env.r = COLOR_MULTI(env.r, emtr->mGlobalEnvClr.r);
     env.g = COLOR_MULTI(env.g, emtr->mGlobalEnvClr.g);
     env.b = COLOR_MULTI(env.b, emtr->mGlobalEnvClr.b);
+#if PLATFORM_PC
+    jpa_pc_batch::setTevColor(GX_TEVREG0, prm);
+#else
     GXSetTevColor(GX_TEVREG0, prm);
+#endif
+#if PLATFORM_PC
+    jpa_pc_batch::setTevColor(GX_TEVREG1, env);
+#else
     GXSetTevColor(GX_TEVREG1, env);
+#endif
 }
 
 void JPARegistAlpha(JPAEmitterWorkData* work, JPABaseParticle* ptcl) {
@@ -72,7 +245,11 @@ void JPARegistAlpha(JPAEmitterWorkData* work, JPABaseParticle* ptcl) {
     prm.b = COLOR_MULTI(prm.b, emtr->mGlobalPrmClr.b);
     prm.a = COLOR_MULTI(prm.a, emtr->mGlobalPrmClr.a);
     prm.a = COLOR_MULTI(prm.a, ptcl->mPrmColorAlphaAnm);
+#if PLATFORM_PC
+    jpa_pc_batch::setTevColor(GX_TEVREG0, prm);
+#else
     GXSetTevColor(GX_TEVREG0, prm);
+#endif
 }
 
 void JPARegistPrmAlpha(JPAEmitterWorkData* work, JPABaseParticle* ptcl) {
@@ -83,7 +260,11 @@ void JPARegistPrmAlpha(JPAEmitterWorkData* work, JPABaseParticle* ptcl) {
     prm.b = COLOR_MULTI(prm.b, emtr->mGlobalPrmClr.b);
     prm.a = COLOR_MULTI(prm.a, emtr->mGlobalPrmClr.a);
     prm.a = COLOR_MULTI(prm.a, ptcl->mPrmColorAlphaAnm);
+#if PLATFORM_PC
+    jpa_pc_batch::setTevColor(GX_TEVREG0, prm);
+#else
     GXSetTevColor(GX_TEVREG0, prm);
+#endif
 }
 
 void JPARegistPrmAlphaEnv(JPAEmitterWorkData* work, JPABaseParticle* ptcl) {
@@ -98,8 +279,16 @@ void JPARegistPrmAlphaEnv(JPAEmitterWorkData* work, JPABaseParticle* ptcl) {
     env.r = COLOR_MULTI(env.r, emtr->mGlobalEnvClr.r);
     env.g = COLOR_MULTI(env.g, emtr->mGlobalEnvClr.g);
     env.b = COLOR_MULTI(env.b, emtr->mGlobalEnvClr.b);
+#if PLATFORM_PC
+    jpa_pc_batch::setTevColor(GX_TEVREG0, prm);
+#else
     GXSetTevColor(GX_TEVREG0, prm);
+#endif
+#if PLATFORM_PC
+    jpa_pc_batch::setTevColor(GX_TEVREG1, env);
+#else
     GXSetTevColor(GX_TEVREG1, env);
+#endif
 }
 
 void JPARegistAlphaEnv(JPAEmitterWorkData* work, JPABaseParticle* ptcl) {
@@ -114,8 +303,16 @@ void JPARegistAlphaEnv(JPAEmitterWorkData* work, JPABaseParticle* ptcl) {
     env.r = COLOR_MULTI(env.r, emtr->mGlobalEnvClr.r);
     env.g = COLOR_MULTI(env.g, emtr->mGlobalEnvClr.g);
     env.b = COLOR_MULTI(env.b, emtr->mGlobalEnvClr.b);
+#if PLATFORM_PC
+    jpa_pc_batch::setTevColor(GX_TEVREG0, prm);
+#else
     GXSetTevColor(GX_TEVREG0, prm);
+#endif
+#if PLATFORM_PC
+    jpa_pc_batch::setTevColor(GX_TEVREG1, env);
+#else
     GXSetTevColor(GX_TEVREG1, env);
+#endif
 }
 
 void JPARegistEnv(JPAEmitterWorkData* work, JPABaseParticle* ptcl) {
@@ -124,7 +321,11 @@ void JPARegistEnv(JPAEmitterWorkData* work, JPABaseParticle* ptcl) {
     env.r = COLOR_MULTI(env.r, emtr->mGlobalEnvClr.r);
     env.g = COLOR_MULTI(env.g, emtr->mGlobalEnvClr.g);
     env.b = COLOR_MULTI(env.b, emtr->mGlobalEnvClr.b);
+#if PLATFORM_PC
+    jpa_pc_batch::setTevColor(GX_TEVREG1, env);
+#else
     GXSetTevColor(GX_TEVREG1, env);
+#endif
 }
 
 void JPACalcClrIdxNormal(JPAEmitterWorkData* work) {
@@ -444,6 +645,12 @@ void JPADrawBillboard(JPAEmitterWorkData* work, JPABaseParticle* param_1) {
     local_38[2][2] = 1.0f;
     local_38[2][3] = local_48.z;
     local_38[0][1] = local_38[0][2] = local_38[1][0] = local_38[1][2] = local_38[2][0] = local_38[2][1] = 0.0f;
+#if PLATFORM_PC
+    if (jpa_pc_batch::isActive()) {
+        jpa_pc_batch::addQuad(local_38);
+        return;
+    }
+#endif
     GXLoadPosMtxImm(local_38, 0);
     p_prj[work->mPrjType](work, local_38);
     GXCallDisplayList(jpa_dl, sizeof(jpa_dl));
@@ -471,6 +678,12 @@ void JPADrawRotBillboard(JPAEmitterWorkData* work, JPABaseParticle* param_1) {
     local_38[2][2] = 1.0f;
     local_38[2][3] = local_48.z;
     local_38[0][2] = local_38[1][2] = local_38[2][0] = local_38[2][1] = 0.0f;
+#if PLATFORM_PC
+    if (jpa_pc_batch::isActive()) {
+        jpa_pc_batch::addQuad(local_38);
+        return;
+    }
+#endif
     GXLoadPosMtxImm(local_38, 0);
     p_prj[work->mPrjType](work, local_38);
     GXCallDisplayList(jpa_dl, sizeof(jpa_dl));
