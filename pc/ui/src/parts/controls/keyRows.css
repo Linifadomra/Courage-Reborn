@@ -1,0 +1,5 @@
+.keyRow {
+  display: flex;
+  flex-direction: row;
+  pointer-events: none;
+}

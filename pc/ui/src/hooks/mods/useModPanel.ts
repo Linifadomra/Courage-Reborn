@@ -26,7 +26,7 @@ export function useModPanel(): TModPanelState {
       .then((loaded) => {
         if (!loaded) return;
 
-        setPanel({ modId, title: loaded.entry.title ?? modId, Panel: loaded.entry.Panel });
+        setPanel({ modId, title: loaded.entry.title ?? modId, Panel: loaded.entry.Panel, running: loaded.running });
         setState(loaded.state);
       })
       .catch((error) => {

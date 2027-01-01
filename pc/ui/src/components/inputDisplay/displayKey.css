@@ -1,0 +1,6 @@
+.displayKeyBadges {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  pointer-events: none;
+}

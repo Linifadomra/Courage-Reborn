@@ -8,6 +8,7 @@ import { useModPanel } from "@/hooks/mods/useModPanel";
 import { Backdrop } from "@/components/backgrounds/Backdrop";
 import { PageFrame } from "@/components/page/PageFrame";
 import { ScrollBar } from "@/components/lists/ScrollBar";
+import { EmptyState } from "@/components/panels/EmptyState";
 import { installModUi } from "@/utils/modUi/installModUi";
 import { setModUiLayout } from "@/utils/modUi/setModUiLayout";
 import { modPanelLayout } from "./modPanelLayout";
@@ -41,16 +42,20 @@ export function ModPanelHost() {
     <box className="modPanelShade" style={{ width: ui.screen.width, height: ui.screen.height }} onClick={(event) => event.stopPropagation()}>
       <Backdrop screen={ui.screen} />
       <PageFrame title={panel.title} legend={legend} onBack={close}>
-        <box className="modPanelContent" style={{ left: layout.box.left, top: layout.box.top, width: layout.box.width, height: layout.box.height }}>
-          <box className="modPanelScrollView" style={{ width: layout.viewWidth, height: layout.contentHeight }} ref={setScrollView}>
-            <box className="modPanelScrollContent" style={{ width: layout.viewWidth }}>
-              <panel.Panel modId={panel.modId} state={state} emit={emit} />
+        {panel.running ? (
+          <box className="modPanelContent" style={{ left: layout.box.left, top: layout.box.top, width: layout.box.width, height: layout.box.height }}>
+            <box className="modPanelScrollView" style={{ width: layout.viewWidth, height: layout.contentHeight }} ref={setScrollView}>
+              <box className="modPanelScrollContent" style={{ width: layout.viewWidth }}>
+                <panel.Panel modId={panel.modId} state={state} emit={emit} />
+              </box>
+            </box>
+            <box className="modPanelScrollBar" style={{ left: layout.viewWidth + layout.barGap, top: 0 }}>
+              <ScrollBar view={scrollView} width={layout.barWidth} height={layout.contentHeight} />
             </box>
           </box>
-          <box className="modPanelScrollBar" style={{ left: layout.viewWidth + layout.barGap, top: 0 }}>
-            <ScrollBar view={scrollView} width={layout.barWidth} height={layout.contentHeight} />
-          </box>
-        </box>
+        ) : (
+          <EmptyState box={layout.box} title="Mod Not Running" body="Turn this mod on in the mod list to use its menu. If it is already on, it could not start." />
+        )}
       </PageFrame>
     </box>
   );

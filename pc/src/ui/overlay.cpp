@@ -4,6 +4,7 @@
 #include "cr/core/input/setup.hpp"
 #include "cr/core/settings/settings.hpp"
 #include "cr/freecam/freecam.hpp"
+#include "cr/input/pad_display.hpp"
 #include "cr/report/screen.hpp"
 #include "cr/ui/collect_model.hpp"
 #include "cr/ui/game_images.hpp"
@@ -25,6 +26,7 @@ CR_FILENAME_LOGGER();
 #endif
 #include <creact/modules/svg_raster.hpp>
 
+#include <rainfall/dev/overlay.h>
 #include <rainfall/heap_diag.h>
 #include <rainfall/input/hooks.h>
 
@@ -228,11 +230,8 @@ namespace cr::ui {
             return ev->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN;
         }
 
-        void updateMouseCursor(const SDL_Event *ev) {
-            if (isMouseInput(ev))
-                SDL_ShowCursor();
-            else if (isControllerInput(ev))
-                SDL_HideCursor();
+        bool isKeyPress(const SDL_Event *ev) {
+            return ev->type == SDL_EVENT_KEY_DOWN && !ev->key.repeat;
         }
 
         creact_event pointerMoveEvent(const creact_scroll_event &scroll) {
@@ -367,7 +366,7 @@ namespace cr::ui {
         refreshFrameInterval();
         applySafeArea();
         router_->attach(host_.get());
-        host_->setOpen(visible_ || ::Config::display.fps_counter.value);
+        host_->setOpen(visible_ || ::Config::display.fps_counter.value || ::Config::display.input_display.value);
 
         LOG_INFO("creact overlay ready: backend={} assets={} logical={}x{} scale={:.2f}",
                  rainfall::renderer::getBackend(), config_.assetsRoot.string().c_str(), metrics_.logicalWidth,
@@ -452,12 +451,16 @@ namespace cr::ui {
             holdSeconds_ = seconds;
     }
 
+    bool Overlay::takesKeyboard() const {
+        return visible_ || textCapture_ || rainfall::dev::overlayWantsTextInput();
+    }
+
     bool Overlay::wantsHost() const {
         if (visible_)
             return true;
         if (phase() != Phase::Game)
             return false;
-        return holdSeconds_ > 0.0f || ::Config::display.fps_counter.value || mod::uiHasActivePopups() || freecam::active();
+        return holdSeconds_ > 0.0f || ::Config::display.fps_counter.value || ::Config::display.input_display.value || mod::uiHasActivePopups() || freecam::active();
     }
 
     bool Overlay::shouldRender() const {
@@ -684,12 +687,25 @@ namespace cr::ui {
         }
     }
 #else
+    void Overlay::trackDevice(void *sdlEvent) {
+        const SDL_Event *ev = static_cast<const SDL_Event *>(sdlEvent);
+        if (isMouseInput(ev)) {
+            SDL_ShowCursor();
+        } else if (isControllerInput(ev)) {
+            SDL_HideCursor();
+            keyboardUsedLast_ = false;
+        } else if (isKeyPress(ev) && !takesKeyboard()) {
+            keyboardUsedLast_ = true;
+            input::display::recordKey(ev->key.scancode);
+        }
+    }
+
     void Overlay::processEvent(void *sdlEvent) {
         const SDL_Event *ev = static_cast<const SDL_Event *>(sdlEvent);
         if (!ev)
             return;
 
-        updateMouseCursor(ev);
+        trackDevice(sdlEvent);
 
         if (isScreenshotEvent(ev)) {
             screenshots::capture();

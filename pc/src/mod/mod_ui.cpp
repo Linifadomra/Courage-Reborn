@@ -279,8 +279,7 @@ namespace cr::mod {
             std::vector<PendingEmit> emits;
             emits.swap(sEmits);
             for (const PendingEmit &emit: emits) {
-                const auto record = registry::find(emit.modId);
-                if (!record || !record->loaded || !record->info.enabled) {
+                if (!uiModRunning(emit.modId)) {
                     LOG_WARN("mod-ui: dropping emit {}:{}, the mod is not loaded", emit.modId, emit.action);
                     continue;
                 }
@@ -359,6 +358,11 @@ namespace cr::mod {
     std::string uiStateJson(std::string_view modId) {
         const std::string *state = modui::findState(modId);
         return state ? *state : modui::emptyState();
+    }
+
+    bool uiModRunning(std::string_view modId) {
+        const auto record = registry::find(modId);
+        return record && record->loaded && record->info.enabled;
     }
 
     std::vector<std::string> uiTakePendingShows() {

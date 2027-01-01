@@ -106,6 +106,8 @@ namespace cr::mod {
 
     std::string uiStateJson(std::string_view modId);
 
+    bool uiModRunning(std::string_view modId);
+
     std::vector<std::string> uiTakePendingShows();
 
     void uiShow(std::string_view modId);
@@ -181,6 +183,10 @@ namespace cr::mod {
     }
 
     inline bool uiReadBundle(std::string_view, bool, std::string &) {
+        return false;
+    }
+
+    inline bool uiModRunning(std::string_view) {
         return false;
     }
 

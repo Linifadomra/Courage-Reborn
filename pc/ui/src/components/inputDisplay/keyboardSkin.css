@@ -1,0 +1,19 @@
+.keyboardSkin {
+  position: relative;
+  pointer-events: none;
+  background-color: rgba(18, 16, 12, 0.72);
+  border-style: solid;
+  border-color: rgba(217, 207, 178, 0.3);
+}
+
+.keyboardSkinRows,
+.keyboardSkinSide {
+  position: absolute;
+  display: flex;
+  pointer-events: none;
+}
+
+.keyboardSkinRows {
+  flex-direction: column;
+  align-items: center;
+}

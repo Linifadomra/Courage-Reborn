@@ -1,4 +1,5 @@
 export { snapBox } from "./snapBox";
+export { growBox } from "./growBox";
 export { strokeWidth } from "./strokeWidth";
 export { centerBox } from "./centerBox";
 export { takeTop } from "./takeTop";

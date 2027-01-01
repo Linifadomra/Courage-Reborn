@@ -1,0 +1,5 @@
+.inputDisplay {
+  position: absolute;
+  display: flex;
+  pointer-events: none;
+}

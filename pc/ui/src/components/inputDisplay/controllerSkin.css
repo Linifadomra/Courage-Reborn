@@ -1,0 +1,11 @@
+.controllerSkin {
+  position: relative;
+  pointer-events: none;
+}
+
+.controllerSkinFrame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}

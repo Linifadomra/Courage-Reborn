@@ -641,6 +641,48 @@ const std::vector<MenuItem>& rootItems() {
                     .valuePtr = &Config::game.ui_form_factor.value,
                     .target = MenuTarget::Creact}},
             }},
+            MenuCategory{"Input Display", "", {
+                MenuOption{{
+                    .label = "Input Display",
+                    .description = "Show your inputs on screen",
+                    .boolPtr = &Config::display.input_display.value}},
+                MenuOption{{
+                    .label = "Input Display Layout",
+                    .description = "Auto follows the last used device",
+                    .type = OptionType::Cycle,
+                    .choices = {"Auto", "Controller", "Keyboard"},
+                    .rawValues = {0, 1, 2},
+                    .valuePtr = &Config::display.input_display_layout.value,
+                    .preview = true}},
+                MenuOption{{
+                    .label = "Input Display Position in Game",
+                    .description = "Corner of the screen the inputs are shown in",
+                    .type = OptionType::Cycle,
+                    .choices = {"Top Left", "Top Right", "Bottom Left", "Bottom Right"},
+                    .rawValues = {0, 1, 2, 3},
+                    .valuePtr = &Config::display.input_display_corner.value,
+                    .preview = true}},
+                MenuOption{{
+                    .label = "Input Display Size",
+                    .description = "Size of the shown inputs",
+                    .type = OptionType::Slider,
+                    .sliderMin = 0.5f,
+                    .sliderMax = 2.0f,
+                    .sliderStep = 0.1f,
+                    .fvaluePtr = &Config::display.input_display_size.value,
+                    .unit = OptionUnit::Times,
+                    .preview = true}},
+                MenuOption{{
+                    .label = "Input Display Opacity",
+                    .description = "How solid/transparent the shown inputs are",
+                    .type = OptionType::Slider,
+                    .sliderMin = 20,
+                    .sliderMax = 100,
+                    .sliderStep = 5,
+                    .valuePtr = &Config::display.input_display_opacity.value,
+                    .unit = OptionUnit::Percent,
+                    .preview = true}},
+            }, MenuTarget::Creact},
             MenuCategory{"Updates", {
                 MenuOption{{
                     .label = "Check For Updates",

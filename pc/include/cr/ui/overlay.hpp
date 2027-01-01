@@ -64,6 +64,10 @@ namespace cr::ui {
 
         bool visible() const { return visible_; }
 
+        bool keyboardUsedLast() const { return keyboardUsedLast_; }
+
+        bool takesKeyboard() const;
+
         bool textCapture() const { return textCapture_; }
 
         void setTextCapture(bool capture) { textCapture_ = capture; }
@@ -103,6 +107,8 @@ namespace cr::ui {
         bool wantsHost() const;
 
         void pushFreecamState(float dt);
+
+        void trackDevice(void *sdlEvent);
 
         void processEvent(void *sdlEvent);
 
@@ -146,6 +152,7 @@ namespace cr::ui {
         float frameInterval_ = 1.0f / 60.0f;
         std::uintptr_t collectTexture_ = 0;
         bool visible_ = false;
+        bool keyboardUsedLast_ = false;
         bool textCapture_ = false;
         int creactMode_ = -1;
         float fps_ = 0.0f;
