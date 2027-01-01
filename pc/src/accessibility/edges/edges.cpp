@@ -108,10 +108,13 @@ bool isDeep(cXyz spot, f32 deep) {
         ground.SetPos(&spot);
         collision.GroundCross(&ground);
         collision.GetTriPla(ground, &slope);
+        daAlink_c* link = daAlink_getAlinkActorClass();
         const int special = collision.GetSpecialCode(ground);
-        const bool isSteep = slope.mNormal.y < daAlink_getAlinkActorClass()->getSlideLimit();
+        const bool holdsFeet =
+            special == kHoldsFeet || (special == dBgW_SPCODE_HEAVY_SNOW && !link->checkWolf());
+        const bool isSteep = slope.mNormal.y < link->getSlideLimit();
         if (collision.GetGroundCode(ground) == kNeverSlides ||
-            (special != kAlwaysSlides && (special == kHoldsFeet || !isSteep)))
+            (special != kAlwaysSlides && (holdsFeet || !isSteep)))
         {
             return false;
         }
