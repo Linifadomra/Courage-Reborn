@@ -185,6 +185,11 @@ int addActor(void* process, void* data) {
     cXyz position = actor.current.pos;
     if (const Thing* thing = findThing(actor)) {
         const s8 room = fopAcM_GetRoomNo(&actor);
+        if (thing->cue == Cue::Enemy && actor.eyePos != actor.attention_info.position &&
+            actor.eyePos.abs2(from) < position.abs2(from))
+        {
+            position = actor.eyePos;
+        }
         position.y = std::clamp(from.y, position.y - thing->drop, position.y);
         places.push_back(
             {fopAcM_GetID(&actor), thing->cue, position, nameOf(actor, *thing), nullptr,
