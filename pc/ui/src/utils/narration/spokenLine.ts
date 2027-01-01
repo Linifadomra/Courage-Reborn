@@ -9,6 +9,7 @@ export function spokenLine(before: TScreenText, after: TScreenText): TSpokenLine
   if (!text) return null;
 
   const focusSpeaks = changes.some((change) => change.element === after.focus && change.parts.length > 0);
+  const isUrgent = changes.some((change) => change.parts.length > 0 && change.element.getAttribute("aria-live") === "assertive");
 
-  return { text, interrupt: focusSpeaks && (before.focus !== null || before.parts.size === 0) };
+  return { text, interrupt: isUrgent || (focusSpeaks && (before.focus !== null || before.parts.size === 0)) };
 }

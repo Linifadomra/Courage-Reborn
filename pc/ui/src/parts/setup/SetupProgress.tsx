@@ -19,7 +19,7 @@ export function SetupProgress({ width, progress, layout }: ISetupProgressProps) 
   return (
     <box className="setupProgress" style={{ width }}>
       <box className="setupProgressRow" style={{ width, marginBottom: px(14) }}>
-        <text key={progress.label} className="setupProgressLabel" aria-live="polite" style={{ fontSize: layout.progressFont }}>
+        <text key={progress.label} className="setupProgressLabel" style={{ fontSize: layout.progressFont }}>
           {progress.label}
         </text>
         {!busy && (
