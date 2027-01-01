@@ -5,6 +5,7 @@
 #include "cr/core/config/config.hpp"
 
 #include "aiming/aiming.hpp"
+#include "aiming/spinner.hpp"
 #include "aiming/timing.hpp"
 #include "descriptions/descriptions.hpp"
 #include "edges/edges.hpp"
@@ -28,6 +29,7 @@ void tick() {
     nearby::tick();
     aiming::tick();
     aiming::timing::tick();
+    aiming::spinner::tick();
     edges::tick();
     goats::tick();
     descriptions::tick();

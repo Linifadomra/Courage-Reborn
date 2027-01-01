@@ -52,6 +52,7 @@ States s_states;
 fpc_ProcID s_block = fpcM_ERROR_PROCESS_ID_e;
 bool s_isHolding = false;
 bool s_isMoving = false;
+bool s_wasRiding = false;
 std::string s_blockLine;
 std::string s_names;
 std::vector<u8> s_items;
@@ -91,6 +92,13 @@ void readBlock(daAlink_c& link) {
     } else if (block && wasMoving && !s_isMoving) {
         const bool isFree = static_cast<dBgS_MoveBgActor*>(block)->mpBgW->ChkPushPullOk();
         s_blockLine += isFree ? "Block stopped. " : "Block in place. ";
+    }
+}
+
+void readTrack(daAlink_c& link) {
+    const bool isRiding = link.getSpinnerActor() && (s_wasRiding || link.checkSpinnerPathMove());
+    if (!std::exchange(s_wasRiding, isRiding) && isRiding && Config::accessibility.aiming.value) {
+        s_blockLine = "When you hear the sound, press A to jump to another track. ";
     }
 }
 
@@ -210,6 +218,7 @@ void tick() {
     daAlink_c& link = *daAlink_getAlinkActorClass();
     const States states = readStates(link);
     readBlock(link);
+    readTrack(link);
     if (std::exchange(s_link, fopAcM_GetID(&link)) != fopAcM_GetID(&link)) {
         s_states = states;
         s_names.clear();
