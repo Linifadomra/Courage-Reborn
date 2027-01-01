@@ -13,6 +13,19 @@
 #include "JSystem/JParticle/JPAParticle.h"
 #include "JSystem/JParticle/JPAResourceManager.h"
 #include <dolphin/gx.h>
+#if PLATFORM_PC
+#include "d/d_particle.h"
+
+static bool jpaPcCallbackDraws(JPAParticleCallBack* pCallback) {
+    if (pCallback == NULL) {
+        return false;
+    }
+    return dynamic_cast<dPa_modelPcallBack*>(pCallback) != NULL ||
+           dynamic_cast<dPa_light8PcallBack*>(pCallback) != NULL ||
+           dynamic_cast<dPa_gen_b_light8PcallBack*>(pCallback) != NULL ||
+           dynamic_cast<dPa_gen_d_light8PcallBack*>(pCallback) != NULL;
+}
+#endif
 #include "global.h"
 
 JPAResource::JPAResource() {
@@ -832,6 +845,36 @@ void JPAResource::drawP(JPAEmitterWorkData* work) {
     work->mpAlivePtcl = &work->mpEmtr->mAlivePtclBase;
     setPTev();
 
+#if PLATFORM_PC
+    bool pcBatching = false;
+    if (pBsp->getType() == 2 && pCsp == NULL && pEts == NULL && work->mPrjType == 0 &&
+        !jpaPcCallbackDraws(work->mpEmtr->getParticleCallBackPtr()) && !pBsp->isNoDrawParent())
+    {
+        typedef void (*EnvFunc)(JPAEmitterWorkData*, JPABaseParticle*);
+        bool allowed = true;
+        for (int i = 0; i < mpDrawParticleFuncListNum; i++) {
+            ParticleFunc func = mpDrawParticleFuncList[i];
+            if (func == &JPADrawBillboard || func == &JPADrawRotBillboard ||
+                func == &JPADrawParticleCallBack || func == &JPARegistAlpha ||
+                func == &JPARegistPrmAlpha || func == &JPARegistAlphaEnv ||
+                func == &JPARegistPrmAlphaEnv || func == (EnvFunc)&JPARegistEnv)
+            {
+                continue;
+            }
+            allowed = false;
+            break;
+        }
+
+        bool twoStage = false;
+        if (allowed && pBsp->setGXBatched(&twoStage)) {
+            const int center_offset = pEsp != NULL ? (pEsp->getScaleCenterX() + 3 * pEsp->getScaleCenterY()) * 0xC : 0x30;
+            const int crd_offset = (pBsp->getTilingS() + 2 * pBsp->getTilingT()) * 8;
+            jpa_pc_batch::begin((const s8*)(jpa_pos + center_offset), (const s8*)(jpa_crd + crd_offset), twoStage);
+            pcBatching = true;
+        }
+    }
+#endif
+
     for (int i = mpDrawEmitterFuncListNum - 1; i >= 0; i--) {
         (*mpDrawEmitterFuncList[i])(work);
     }
@@ -857,6 +900,12 @@ void JPAResource::drawP(JPAEmitterWorkData* work) {
             }
         }
     }
+
+#if PLATFORM_PC
+    if (pcBatching) {
+        jpa_pc_batch::flush();
+    }
+#endif
 
     GXSetMisc(GX_MT_XF_FLUSH, 0);
 

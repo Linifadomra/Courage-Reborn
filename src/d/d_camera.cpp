@@ -9760,6 +9760,12 @@ bool dCamera_c::rideCamera(s32 param_0) {
     f32 sp164 = 8.0f;
     var_f31 *= wk->field_0x80;
     f32 sp160 = 0.05f;
+#if PLATFORM_PC
+    if (Config::enhancements.hd_cam_enabled.value) {
+        f32 yawSign = Config::enhancements.hd_cam_invert_x.value ? -1.0f : 1.0f;
+        sp164 *= Config::enhancements.hd_cam_sensitivity_x.value * yawSign;
+    }
+#endif
     if (!mCamParam.Flag(param_0, 0x40) && (fabsf(sp174) > sp160 || wk->field_0x90 != 0)) {
         cSAngle sp8C = mViewCache.mDirection.U() + (cSAngle)(sp164 * dCamMath::rationalBezierRatio(sp174, 0.5f) * DELTA_TIME);
         var_f31 = fabsf(sp174) - sp160;
@@ -10194,7 +10200,18 @@ bool dCamera_c::observeCamera(s32 param_0) {
             sp50[1] = dCamMath::rationalBezierRatio(mPadInfo.mMainStick.mLastPosY * (4.0f / 3.0f), curveWeight);
         }
 
-        if (dComIfGs_getOptCameraControl() != 0) {
+#if PLATFORM_PC
+        if (Config::input.invert_x_aiming) {
+            sp50[0] = -sp50[0];
+        }
+#endif
+        bool invert_aim_y = dComIfGs_getOptCameraControl() != 0;
+#if PLATFORM_PC
+        if (Config::input.invert_y_aiming) {
+            invert_aim_y = !invert_aim_y;
+        }
+#endif
+        if (invert_aim_y) {
             sp50[1] = -sp50[1];
         }
     }

@@ -40,6 +40,18 @@ struct JPABaseShapeData {
     /* 0x30 */ u8 mTexAnmRndmMask;
 };  // Size: 0x34
 
+#if PLATFORM_PC
+namespace jpa_pc_batch {
+
+bool isActive();
+void begin(const s8* pos, const s8* crd, bool twoStage);
+void addQuad(const Mtx mtx);
+void flush();
+void setTevColor(GXTevRegID reg, GXColor color);
+
+}
+#endif
+
 /**
  * @ingroup jsystem-jparticle
  * 
@@ -48,6 +60,9 @@ struct JPABaseShape {
 public:
     JPABaseShape(u8 const*, JKRHeap*);
     void setGX(JPAEmitterWorkData*) const;
+#if PLATFORM_PC
+    bool setGXBatched(bool* pTwoStage) const;
+#endif
 
     static GXBlendMode st_bm[3];
     static GXBlendFactor st_bf[10];

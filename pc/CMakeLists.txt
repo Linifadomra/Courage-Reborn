@@ -300,6 +300,17 @@ target_compile_options(courage PRIVATE
     >
 )
 
+target_compile_options(courage PRIVATE
+    $<$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang>:-finline-hint-functions>)
+
+set(_hot_sources ${GAME_SOURCES} ${PORT_SOURCES})
+list(FILTER _hot_sources INCLUDE REGEX "/libs/JSystem/|/src/SSystem/|/src/d/d_bg[^/]*\\.cpp$|/pc/src/interp/")
+set_source_files_properties(${_hot_sources} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+set_property(SOURCE ${_hot_sources} APPEND PROPERTY COMPILE_OPTIONS
+    "$<$<CXX_COMPILER_ID:Clang,AppleClang>:-finline-functions>")
+
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/inline_helpers.cmake)
+
 if(MSVC)
     target_compile_options(courage PRIVATE
         /permissive
@@ -412,33 +423,6 @@ foreach(_runtime_dep dxcompiler dxildll)
             VERBATIM)
     endif()
 endforeach()
-
-# The Windows SDK ships a dxcompiler.dll without a SPIR-V backend, which SDL_shadercross
-# needs for Vulkan. Prefer an override DLL when one is available.
-if(WIN32 AND NOT CR_DXC_RUNTIME_DLL)
-    if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-        set(_cr_dxc_arch_dir "x64")
-    else()
-        set(_cr_dxc_arch_dir "x86")
-    endif()
-    set(_cr_dxc_bundled "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/dxc/${_cr_dxc_arch_dir}/dxcompiler.dll")
-    if(EXISTS "${_cr_dxc_bundled}")
-        set(CR_DXC_RUNTIME_DLL "${_cr_dxc_bundled}" CACHE FILEPATH
-            "dxcompiler.dll deployed next to the executable (must support SPIR-V)")
-    elseif(DEFINED ENV{VULKAN_SDK} AND EXISTS "$ENV{VULKAN_SDK}/Bin/dxcompiler.dll")
-        set(CR_DXC_RUNTIME_DLL "$ENV{VULKAN_SDK}/Bin/dxcompiler.dll" CACHE FILEPATH
-            "dxcompiler.dll deployed next to the executable (must support SPIR-V)")
-    else()
-        message(WARNING
-            "No SPIR-V capable dxcompiler.dll found - the Vulkan backend will fail to "
-            "compile shaders at runtime (OpenGL is unaffected; run with --backend opengl).\n"
-            "Fix by any one of:\n"
-            "  - install the Vulkan SDK (provides Bin/dxcompiler.dll)\n"
-            "  - drop a SPIR-V capable dxcompiler.dll in "
-            "pc/thirdparty/dxc/${_cr_dxc_arch_dir}/ (from the DirectXShaderCompiler releases)\n"
-            "  - configure with -DCR_DXC_RUNTIME_DLL=<path to dxcompiler.dll>")
-    endif()
-endif()
 
 if(WIN32 AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.21)
     add_custom_command(TARGET courage POST_BUILD

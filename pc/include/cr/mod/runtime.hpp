@@ -105,6 +105,8 @@ namespace cr::mod {
 
     void requestSetEnabled(std::string_view id, bool enabled);
 
+    bool disableBeforeStart(std::string_view id);
+
     void requestUninstall(std::string_view id);
 
     void requestReplace(std::string_view id, const std::filesystem::path &stagedFile, std::string_view fileName);
@@ -177,6 +179,9 @@ namespace cr::mod {
     }
 
     inline void requestSetEnabled(std::string_view, bool) {
+    }
+    inline bool disableBeforeStart(std::string_view) {
+        return false;
     }
     inline void requestUninstall(std::string_view) {
     }
