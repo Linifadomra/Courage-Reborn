@@ -1,5 +1,6 @@
 #include "edges.hpp"
 
+#include "SSystem/SComponent/c_bg_w.h"
 #include "SSystem/SComponent/c_math.h"
 #include "d/actor/d_a_alink.h"
 #include "d/d_bg_s_gnd_chk.h"
@@ -9,6 +10,7 @@
 #include "../places.hpp"
 #include "cr/core/config/config.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <optional>
@@ -36,12 +38,24 @@ constexpr f32 kLongest = 400.0f;
 constexpr f32 kLoudest = 0.6f;
 constexpr f32 kQuietest = 0.25f;
 constexpr f32 kLook = 100.0f;
+constexpr f32 kLongSlide = 1000.0f;
+constexpr int kNeverSlides = 8;
+constexpr int kAlwaysSlides = 1;
+constexpr int kHoldsFeet = 2;
+constexpr int kWeakJumpStage = 3;
 
 struct Edge {
     Cue cue;
     cXyz position;
     f32 distance;
     bool isGap = false;
+};
+
+struct Jump {
+    f32 speed;
+    s16 tilt;
+    f32 gravity;
+    f32 fastestFall;
 };
 
 Clock::time_point s_nextLook;
@@ -55,6 +69,83 @@ bool isBlocked(const cXyz& from, const cXyz& to, dBgS_LinkLinChk& line) {
 
 f32 floorAt(const cXyz& position, f32 rise) {
     return places::floorBelow({position.x, position.y + rise, position.z});
+}
+
+bool isWater(const cXyz& position, f32 floor) {
+    dBgS_LinkGndChk ground;
+    ground.SetPos(&position);
+    return dComIfG_Bgsp().GroundCross(&ground) < floor;
+}
+
+Jump nextJump() {
+    const daAlink_c& link = *daAlink_getAlinkActorClass();
+    const auto& human = daAlinkHIO_autoJump_c0::m;
+    const auto& wolf = daAlinkHIO_wlAutoJump_c0::m;
+    if (!link.checkWolf()) {
+        return {human.mMaxJumpSpeed * human.mJumpSpeedRate, human.mJumpAngle, human.mGravity,
+                human.mMaxFallSpeed};
+    }
+    if (link.checkWolfDashMode() && link.field_0x2fc7 != kWeakJumpStage) {
+        return {wolf.mJumpMaxSpeed * wolf.mJumpSpeedRate, wolf.mJumpAngle, wolf.mGravity,
+                wolf.mMaxFallSpeed};
+    }
+    return {wolf.mWeakJumpMaxSpeed * wolf.mWeakJumpSpeedRate, wolf.mWeakJumpAngle, wolf.mGravity,
+            wolf.mMaxFallSpeed};
+}
+
+bool isDeep(cXyz spot, f32 deep) {
+    dBgS& collision = dComIfG_Bgsp();
+    dBgS_LinkGndChk ground;
+    cM3dGPla slope;
+    for (f32 slid = 0.0f; slid < kLongSlide; slid += kStep) {
+        const f32 floor = floorAt(spot, 0.0f);
+        if (isWater(spot, floor)) {
+            return false;
+        }
+        if (floor <= deep) {
+            return true;
+        }
+        ground.SetPos(&spot);
+        collision.GroundCross(&ground);
+        collision.GetTriPla(ground, &slope);
+        const int special = collision.GetSpecialCode(ground);
+        const bool isSteep = slope.mNormal.y < daAlink_getAlinkActorClass()->getSlideLimit();
+        if (collision.GetGroundCode(ground) == kNeverSlides ||
+            (special != kAlwaysSlides && (special == kHoldsFeet || !isSteep)))
+        {
+            return false;
+        }
+        cXyz downhill(slope.mNormal.x, 0.0f, slope.mNormal.z);
+        spot += downhill.normalizeZP() * kStep;
+    }
+    return true;
+}
+
+bool isJumpHarmful(const cXyz& edge, s16 angle, f32 deep) {
+    const Jump jump = nextJump();
+    const f32 across = jump.speed * cM_scos(jump.tilt);
+    cXyz speed(cM_ssin(angle) * across, jump.speed * cM_ssin(jump.tilt), cM_scos(angle) * across);
+    dBgS_LinkLinChk line;
+    cXyz from = edge;
+    while (true) {
+        speed.y = std::max(speed.y + jump.gravity, jump.fastestFall);
+        const cXyz to = from + speed;
+        const f32 floor = floorAt(from, 0.0f);
+        line.Set(&from, &to, nullptr);
+        const bool isHit = dComIfG_Bgsp().LineCross(&line);
+        const bool isWall = isHit && !cBgW_CheckBGround(dBgS_GetNY(line));
+        if ((isWall || floor > to.y) && isWater(from, floor)) {
+            return false;
+        }
+        if (isHit) {
+            const cXyz spot = isWall ? from : line.GetCross() + cXyz(0.0f, kRise, 0.0f);
+            return isDeep(spot, deep);
+        }
+        if (to.y <= deep && floor == -G_CM3D_F_INF) {
+            return true;
+        }
+        from = to;
+    }
 }
 
 bool isGap(const cXyz& edge, const cXyz& step) {
@@ -98,10 +189,8 @@ std::optional<Edge> find(cXyz here, s16 angle, f32 reach) {
         if (drop > kDrop) {
             const f32 safe = isWolf ? daAlinkHIO_wlDamFall_c0::m.mSmallDamageHeight :
                                       daAlinkHIO_damFall_c0::m.mSmallDmgHeight;
-            dBgS_LinkGndChk ground;
-            ground.SetPos(&next);
-            const bool isWater = dComIfG_Bgsp().GroundCross(&ground) < floor;
-            const bool hurts = drop + kJumpRise >= safe * kMeter && !isWater;
+            const f32 deep = here.y + kJumpRise - safe * kMeter;
+            const bool hurts = isDeep(next, deep) || isJumpHarmful(next, angle, deep);
             return Edge{hurts ? Cue::Danger : Cue::Drop, next, distance,
                         canJump && isGap(next, step)};
         }
