@@ -26,6 +26,7 @@ static int ios_main(int argc, char *argv[]);
 #include <cstdlib>
 
 #include "cr/accessibility/accessibility.hpp"
+#include "cr/accessibility/voice.hpp"
 #include "cr/audio/volume.hpp"
 #include "cr/boot/arguments.hpp"
 #include "cr/utility/log.hpp"
@@ -639,7 +640,7 @@ int main(int argc, char *argv[]) {
 #if CR_UI_CREACT && PC_MOD
     cr::modbrowser::shutdown();
 #endif
-    cr::accessibility::shutdown();
+    cr::accessibility::voice::shutdown();
     cr::discord::shutdown();
     cr::texpack::shutdown();
 

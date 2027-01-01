@@ -19,7 +19,7 @@ export function PackPreview({ box, pack, enabled }: IPackPreviewProps) {
   const subFont = Math.round(Math.min(px(16), stage.width * 0.032));
 
   return (
-    <box className="packPreview" aria-live="polite" style={{ left: box.left, top: box.top, width: box.width, height: box.height, borderWidth: border, borderRadius: px(10) }}>
+    <box className="packPreview" style={{ left: box.left, top: box.top, width: box.width, height: box.height, borderWidth: border, borderRadius: px(10) }}>
       <box key={pack.id} className="packPreviewStage" style={{ ...stage, borderRadius: px(5) }}>
         <image className="packPreviewImage" src={`texturepacks/${pack.id}/preview.png`} style={{ width: stage.width, height: stage.height }} />
         {/* workaround. creact doesnt support grayscale yet :( */}

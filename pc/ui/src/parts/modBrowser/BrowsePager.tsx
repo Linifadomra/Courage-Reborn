@@ -22,7 +22,6 @@ export function BrowsePager({ box, font, buttonWidth, gap, listing, focus, onHov
   const compact = formFactor === EFormFactor.Phone;
   const page = listing?.page ?? 1;
   const totalPages = Math.max(1, listing?.totalPages ?? 1);
-  const pageText = `Page ${page} of ${totalPages}`;
 
   return (
     <box className="browsePager" style={{ left: box.left, top: box.top, width: box.width, height: box.height }}>
@@ -36,8 +35,8 @@ export function BrowsePager({ box, font, buttonWidth, gap, listing, focus, onHov
         onHover={() => onHover(EPagerItem.Previous)}
         onPress={() => onTurn(-1)}
       />
-      <text className="browsePagerText" aria-live={listing?.total ? "polite" : undefined} aria-label={pageText} style={{ fontSize: font, marginLeft: gap, marginRight: gap }}>
-        {compact ? `${page} / ${totalPages}` : pageText}
+      <text className="browsePagerText" style={{ fontSize: font, marginLeft: gap, marginRight: gap }}>
+        {compact ? `${page} / ${totalPages}` : `Page ${page} of ${totalPages}`}
       </text>
       <FrameButton
         width={buttonWidth}

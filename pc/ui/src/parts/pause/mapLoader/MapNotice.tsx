@@ -12,7 +12,7 @@ export function MapNotice({ box, font }: IMapNoticeProps) {
   const { current } = useMapLoader();
 
   return (
-    <box className="mapNotice" aria-live="polite" style={box}>
+    <box className="mapNotice" style={box}>
       <text className="mapNoticeWarning" style={{ fontSize: font }}>
         Loading a stage or cutscene may break your game
       </text>

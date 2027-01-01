@@ -86,7 +86,6 @@ services:
           /build/windows-x64/augment.bin \
           /opt/dxc/windows/bin/x64/dxcompiler.dll \
           /opt/dxc/windows/bin/x64/dxil.dll \
-          /build/windows-x64/prism.dll \
           /out/ &&
         rm -rf /out/ui && cp -R /build/windows-x64/ui /out/ &&
         find /build/windows-x64/_deps -maxdepth 3 -name "*.dll" -exec cp -f {} /out/ \;

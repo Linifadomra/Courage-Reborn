@@ -15,7 +15,9 @@
     "isolatedModules": true,
     "noEmit": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "react": ["./node_modules/@types/react"],
+      "@getcreact/creact": ["./node_modules/@getcreact/creact"]
     },
     "types": ["vite/client"]
   },

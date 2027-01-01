@@ -24,7 +24,6 @@ export function MapSearch({ box, value, placeholder, font, onChange }: IMapSearc
   return (
     <box
       className={focused ? "mapSearch mapSearchFocused" : "mapSearch"}
-      aria-live={focused ? "polite" : undefined}
       style={{ ...box, paddingLeft: px(14), paddingRight: px(14), borderRadius: px(6) }}
       onClick={() => setFocus(inputRef.current)}
     >

@@ -27,7 +27,7 @@ export function UpdatePromptPanel({ layout, state, buttons, focus, onFocus, onPr
 
   return (
     <Panel box={layout.panel} title="Update Available">
-      <box className="updatePromptHead" aria-live="polite" style={head}>
+      <box className="updatePromptHead" style={head}>
         <text className="updatePromptTitle" style={{ fontSize: layout.titleFont }}>
           {headline.title}
         </text>

@@ -25,7 +25,6 @@ export function CategoryRailItem({ category, width, height, font, active, focuse
     <box
       ref={scrollRef}
       className={className}
-      aria-selected={focused}
       style={{ width, height, paddingLeft: px(18), paddingRight: px(18) }}
       onPointerEnter={onHover}
       onClick={onSelect}

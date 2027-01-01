@@ -112,7 +112,7 @@ export function ThemesTab({ tab, active, onSelectTab, onSwitchTab, onExit }: TMo
   const activeCount = list.filter((t) => t.active).length;
 
   return (
-    <box aria-hidden={!active} style={{ display: active ? undefined : "none" }}>
+    <box style={{ display: active ? undefined : "none" }}>
       <ModsPacksFrame tab={tab} legend={legend} onSelectTab={onSelectTab} onBack={onExit}>
         {layout.showSummary && (
           <box className="themesHeadSummary" style={{ left: layout.summary.left, top: layout.summary.top, width: layout.summary.width, height: layout.summary.height }}>

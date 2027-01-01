@@ -68,7 +68,6 @@ export function SetupPanel({ layout, setup, locked, onAction }: ISetupPanelProps
     <text
       key={`${setup.step}${setup.error ?? ""}`}
       className={subtitleClass}
-      aria-live="assertive"
       style={{ fontSize: subtitleFont, width, lineHeight: `${Math.round(subtitleFont * 1.45)}px` }}
     >
       {setupSubtitle(setup)}

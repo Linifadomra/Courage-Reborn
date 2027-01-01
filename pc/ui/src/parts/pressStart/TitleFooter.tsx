@@ -29,7 +29,7 @@ export function TitleFooter({ layout, leaving, promptVisible }: ITitleFooterProp
   return (
     <box className={leaving ? "titleFooter titleFooterOut" : "titleFooter titleFooterIn"}>
       {promptVisible && (
-        <box className="titleFooterPromptWrap" aria-live="polite" aria-label={tapToStart ? "Tap to start" : `Press ${confirm.text || confirm.kind} to start`} style={{ top: layout.promptTop, width: screen.width }}>
+        <box className="titleFooterPromptWrap" aria-label={tapToStart ? "Tap to start" : `Press ${confirm.text || confirm.kind} to start`} style={{ top: layout.promptTop, width: screen.width }}>
           <box
             className={leaving ? "titleFooterPrompt titleFooterPromptFlash" : "titleFooterPrompt titleFooterPromptPulse"}
             style={{ paddingLeft: spacing }}

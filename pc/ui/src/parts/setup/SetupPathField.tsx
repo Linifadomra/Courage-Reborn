@@ -22,7 +22,7 @@ export function SetupPathField({ width, path, failed, layout }: ISetupPathFieldP
         className={failed ? "setupPathFieldBox setupPathFieldBoxFailed" : "setupPathFieldBox"}
         style={{ width, height: layout.fieldHeight, borderRadius: px(6), paddingLeft: pad, paddingRight: pad }}
       >
-        <text className={path ? "setupPathFieldValue" : "setupPathFieldValue setupPathFieldEmpty"} aria-live="polite" aria-label={path.split(/[\\/]/).filter(Boolean).at(-1) || "No disc image chosen"} style={{ fontSize: layout.fieldFont, width: width - pad * 2 }}>
+        <text className={path ? "setupPathFieldValue" : "setupPathFieldValue setupPathFieldEmpty"} style={{ fontSize: layout.fieldFont, width: width - pad * 2 }}>
           {path || "No disc image chosen"}
         </text>
       </box>

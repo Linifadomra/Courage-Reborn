@@ -26,7 +26,6 @@ export function MapRow({ width, height, font, detailFont, label, detail, selecte
   return (
     <box
       className="mapRow"
-      aria-selected={focused}
       ref={scrollRef}
       style={{ width, height, paddingLeft: px(14), paddingRight: px(14) }}
       onClick={() => {

@@ -198,7 +198,6 @@ export function ControlsScreen({ controls, values, onSet, onClose }: IControlsSc
             <box
               key={item.id}
               className="deadzone"
-              aria-selected={selected}
               style={{
                 left: (deadzone.left + index * (deadzone.width + deadzone.gap)) * scale,
                 top: deadzone.top * scale,

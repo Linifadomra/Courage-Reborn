@@ -12,8 +12,8 @@ import { returnFocus } from "@/utils/mainMenu/returnFocus";
 export function useMenuFocus(items: readonly TMenuEntry[], initial?: EMenuItem): TMenuNavigation {
   const sound = useUiSound();
   const { formFactor } = useUiScale();
-  const [moved, setFocus] = useState<TMenuFocus | null>(null);
-  const focus = moved ?? returnFocus(items, initial);
+  const [movedFocus, setFocus] = useState<TMenuFocus | null>(null);
+  const focus = movedFocus ?? returnFocus(items, initial);
 
   const isFocused = (zone: EMenuZone, index: number): boolean => focus.zone === zone && focus.index === index;
 

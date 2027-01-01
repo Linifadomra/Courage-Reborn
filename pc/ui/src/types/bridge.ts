@@ -5,7 +5,6 @@ import type { EPlayStyle } from "./firstRun";
 import type { TPlayTime } from "./pause";
 import type { TCatalogQuery, TModBrowserState } from "./modBrowser";
 import type { TMod } from "./mods";
-import type { TSpokenLine } from "./narration";
 import type { EReportKind, TBugReport, TCrashReport, TReportFacts, TReportState } from "./report";
 import type { TCollectModel, TSaveFile } from "./saves";
 import type { TScreenshot } from "./screenshots";
@@ -32,7 +31,6 @@ export enum EDispatchType {
   AudioPlay = "audio/play",
   AudioStop = "audio/stop",
   AudioSound = "audio/sound",
-  NarrationSay = "narration/say",
   GameStart = "game/start",
   GameExit = "game/exit",
   GameResume = "game/resume",
@@ -225,7 +223,6 @@ export type TCommand =
   | { type: EDispatchType.GameResume }
   | { type: EDispatchType.GameRespawn }
   | { type: EDispatchType.GameTitle }
-  | ({ type: EDispatchType.NarrationSay } & TSpokenLine)
   | { type: EDispatchType.FreecamSet; enabled: boolean }
   | { type: EDispatchType.FreecamToggle }
   | { type: EDispatchType.FreecamMenu }

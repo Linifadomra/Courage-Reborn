@@ -59,7 +59,7 @@ export function SettingRow({ item, value, width, height, font, selected, followe
   );
 
   return (
-    <box className="settingRow" aria-selected={selected} style={{ width, height }} onPointerEnter={onHover} onPointerDown={selectOnPress} ref={attach}>
+    <box className="settingRow" style={{ width, height }} onPointerEnter={onHover} onPointerDown={selectOnPress} ref={attach}>
       {selected && <box className="settingRowGlow" style={{ width, height, borderRadius: px(6) }} />}
       {selected && <box className="settingRowLine" style={{ top: height - 1, width }} />}
       <box className="settingRowLabelBox" style={{ width: geometry.labelWidth, paddingLeft: geometry.padLeft }}>

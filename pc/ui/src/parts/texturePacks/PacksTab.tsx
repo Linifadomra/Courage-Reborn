@@ -97,7 +97,7 @@ export function PacksTab({ tab, active, onSelectTab, onSwitchTab, onExit }: TMod
   };
 
   return (
-    <box aria-hidden={!active} style={{ display: active ? undefined : "none" }}>
+    <box style={{ display: active ? undefined : "none" }}>
       <ModsPacksFrame tab={tab} legend={packsLegend(focus)} onSelectTab={onSelectTab} onBack={onExit}>
         {state && (
           <>

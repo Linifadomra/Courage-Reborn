@@ -48,7 +48,7 @@ export function ModSidebar({ box, mod, status, installed, install, ready, gameVe
 
   return (
     <box className="modSidebar" style={{ left: box.left, top: box.top, width: box.width, height: box.height, padding: pad, borderRadius: px(12) }}>
-      <text className="modSidebarHeading" aria-live="polite" style={{ fontSize: small, letterSpacing: px(3) }}>
+      <text className="modSidebarHeading" style={{ fontSize: small, letterSpacing: px(3) }}>
         {catalogStatusNames[status].toUpperCase()}
       </text>
       {!ready && (
@@ -72,12 +72,12 @@ export function ModSidebar({ box, mod, status, installed, install, ready, gameVe
         </box>
       )}
       {manual && (
-        <text className="modSidebarNote" aria-live="polite" style={{ fontSize: small, marginTop: px(10) }}>
+        <text className="modSidebarNote" style={{ fontSize: small, marginTop: px(10) }}>
           This mod was installed by hand, so it can't be updated from here. Remove it from the Mods tab if you want to reinstall it.
         </text>
       )}
       {compatibility === ECompatibility.NeedsNewerGame && (
-        <text className="modSidebarWarning" aria-live="polite" style={{ fontSize: small, marginTop: px(10) }}>
+        <text className="modSidebarWarning" style={{ fontSize: small, marginTop: px(10) }}>
           {`Needs Courage Reborn ${version?.gameVersion} or newer. You have ${gameVersion}.`}
         </text>
       )}

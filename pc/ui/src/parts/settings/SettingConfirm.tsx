@@ -62,11 +62,11 @@ export function SettingConfirm({ label, onKeep, onRevert }: ISettingConfirmProps
       <box className="settingConfirmCard" style={{ left: box.left, top: box.top, width: box.width, height: box.height }}>
         <PanelFrame width={box.width} height={box.height} />
         <box className="settingConfirmBody" style={{ width: box.width, height: box.height, padding: pad }}>
-          <text className="settingConfirmTitle" aria-live="polite" style={{ fontSize: px(26) }}>
+          <text className="settingConfirmTitle" style={{ fontSize: px(26) }}>
             Keep these settings?
           </text>
           <box className="settingConfirmRule" style={{ width: Math.round(box.width * 0.6), marginTop: px(10), marginBottom: px(12) }} />
-          <text className="settingConfirmText" aria-live="polite" aria-label={`${label} reverts in ${confirmMS / tickMS}s`} style={{ fontSize: px(19) }}>
+          <text className="settingConfirmText" aria-label={`${label} reverts in ${confirmMS / tickMS}s`} style={{ fontSize: px(19) }}>
             {`${label} reverts in ${secondsLeft}s`}
           </text>
           <ButtonRow

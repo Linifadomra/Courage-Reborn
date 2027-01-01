@@ -30,7 +30,6 @@ function MenuToggle({ entry, index, on, icon: Icon, layout }: IMenuToggleProps) 
   return (
     <box
       className={focused ? "menuToggle menuToggleFocused" : "menuToggle"}
-      aria-selected={focused}
       aria-label={entry.label}
       aria-checked={on}
       style={{ width: layout.button, height: layout.button, borderRadius: layout.button, marginLeft: index === 0 ? 0 : layout.gap }}

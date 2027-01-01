@@ -67,7 +67,7 @@ export function FileRail({
         <box className="fileRailArrow" style={arrowZone} onClick={onPrev}>
           <ArrowButton direction={EArrowDirection.Left} size={arrowSize} dim={!switchable} onPress={onPrev} />
         </box>
-        <text className="fileRailCount" aria-live="polite" style={{ fontSize: rail.countFont }}>
+        <text className="fileRailCount" style={{ fontSize: rail.countFont }}>
           {`File ${index + 1} of ${total}`}
         </text>
         <box className="fileRailArrow" style={arrowZone} onClick={onNext}>

@@ -23,7 +23,7 @@ export function PageHint({ text, delay = 0, aside }: IPageHintProps) {
     >
       <box className="pageHintLeft" style={{ paddingLeft: frame.gutterLeft }}>
         <box className="pageHintDiamond" style={{ width: diamond, height: diamond, marginRight: px(14) }} />
-        <text key={text} className="pageHintText" aria-live="polite" style={{ fontSize: frame.hintFont }}>
+        <text key={text} className="pageHintText" style={{ fontSize: frame.hintFont }}>
           {text}
         </text>
       </box>

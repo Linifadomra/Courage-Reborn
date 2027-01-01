@@ -21,7 +21,7 @@ export function CheckRow({ width, height, font, label, detail, leading = false, 
   const markSize = boxSize - borderWidth * 2;
 
   return (
-    <box className={leading ? "checkRow checkRowLeading" : "checkRow"} aria-selected={focused} aria-checked={checked} style={{ width, height }} onPointerEnter={onHover} onClick={onToggle}>
+    <box className={leading ? "checkRow checkRowLeading" : "checkRow"} style={{ width, height }} onPointerEnter={onHover} onClick={onToggle}>
       {focused && <box className="checkRowGlow" style={{ width, height, borderRadius: px(6) }} />}
       {focused && <box className="checkRowLine" style={{ top: height - 1, width }} />}
       <box

@@ -44,7 +44,7 @@ export function ScreenshotViewer({ layout, screenshot, position, total, onClose,
           onDelete={onDelete}
         />
       ) : (
-        <box className="screenshotViewerCaption" aria-live="polite" style={{ left: viewerCaption.left, top: viewerCaption.top, width: viewerCaption.width, height: viewerCaption.height }}>
+        <box className="screenshotViewerCaption" style={{ left: viewerCaption.left, top: viewerCaption.top, width: viewerCaption.width, height: viewerCaption.height }}>
           <text className="screenshotViewerText" style={{ fontSize: captionFont }}>
             {screenshotCaption(screenshot, position, total)}
           </text>

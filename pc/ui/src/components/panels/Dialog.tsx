@@ -53,7 +53,7 @@ export function Dialog({ title, body, confirmLabel, cancelLabel = "Cancel", dang
     <box className="dialogShade" style={{ width: screen.width, height: screen.height }} onClick={(event) => event.stopPropagation()}>
       <box className="dialogCard" style={{ left: box.left, top: box.top, width: box.width, height: box.height }}>
         <PanelFrame width={box.width} height={box.height} />
-        <box className="dialogBody" aria-live="polite" style={{ width: box.width, height: box.height, paddingTop: pad, paddingBottom: pad, paddingLeft: pad, paddingRight: pad }}>
+        <box className="dialogBody" style={{ width: box.width, height: box.height, paddingTop: pad, paddingBottom: pad, paddingLeft: pad, paddingRight: pad }}>
           <text className={danger ? "dialogTitle dialogTitleDanger" : "dialogTitle"} style={{ fontSize: px(30) }}>
             {title}
           </text>

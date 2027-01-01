@@ -149,7 +149,7 @@ export function Crash() {
   return (
     <box className="crash">
       <EmberField />
-      <box className="crashColumn" aria-live="polite" style={{ ...layout.column, transform: `translateY(${shift}px)` }}>
+      <box className="crashColumn" style={{ ...layout.column, transform: `translateY(${shift}px)` }}>
         <CrashHeadline layout={layout} phase={phase} progress={state.progress} question={question} note={notes[phase]} />
         {idle && <CrashFields layout={layout} text={text} zone={focus.zone} onZone={focus.focus} />}
         {idle && (

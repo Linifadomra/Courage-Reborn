@@ -1,3 +1,8 @@
+if(CR_UI_STAMP)
+    file(GLOB _narration_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/accessibility/ui/*.ts")
+    add_custom_command(OUTPUT "${CR_UI_STAMP}" APPEND DEPENDS ${_narration_sources})
+endif()
+
 if(BUILD_SWITCH OR ANDROID OR IOS OR (WIN32 AND NOT CMAKE_SIZEOF_VOID_P EQUAL 8))
     return()
 endif()
@@ -20,6 +25,7 @@ FetchContent_MakeAvailable(prism)
 
 if(WIN32)
     include("${prism_SOURCE_DIR}/dynamic/release/share/prism/prism-config.cmake")
+    file(COPY "${prism_SOURCE_DIR}/dynamic/release/bin/prism.dll" DESTINATION "${prism_SOURCE_DIR}")
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_link_options(courage PRIVATE "LINKER:--push-state,--no-as-needed,-lgcc_s,--pop-state")
 endif()

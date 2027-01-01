@@ -16,7 +16,7 @@ export function ChoiceColumns({ columns, subtitle, subtitleFont, cards, children
   return (
     <box className="choiceColumns">
       <box className="choiceColumnsText" style={{ left: text.left, top: text.top, width: text.width, height: text.height }}>
-        <text className="choiceColumnsSubtitle" aria-live="polite" style={{ fontSize: subtitleFont, width: text.width, lineHeight: `${Math.round(subtitleFont * 1.35)}px` }}>
+        <text className="choiceColumnsSubtitle" style={{ fontSize: subtitleFont, width: text.width, lineHeight: `${Math.round(subtitleFont * 1.35)}px` }}>
           {subtitle}
         </text>
         <box className="choiceColumnsControls">{children}</box>

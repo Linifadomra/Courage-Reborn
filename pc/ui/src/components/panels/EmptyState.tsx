@@ -16,7 +16,7 @@ export function EmptyState({ box, title, body, children }: IEmptyStateProps) {
   const bodyFont = px(21);
 
   return (
-    <box className="emptyState" aria-live="polite" style={{ left: box.left, top: box.top, width: box.width, height: box.height }}>
+    <box className="emptyState" style={{ left: box.left, top: box.top, width: box.width, height: box.height }}>
       <image className="emptyStateCrest" src="images/wolf.png" style={{ width: crestSize, height: crestSize, marginBottom: px(18) }} />
       <text className="emptyStateTitle" style={{ fontSize: px(30) }}>
         {title}

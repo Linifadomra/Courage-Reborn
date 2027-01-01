@@ -26,7 +26,6 @@ export function CategoryBar({ box, font, categories, selected, focus, onHover, o
           <box
             key={category.slug || "all"}
             className={className}
-            aria-selected={focus === index}
             style={{ height: box.height, paddingLeft: px(12), paddingRight: px(12) }}
             onPointerEnter={() => onHover(index)}
             onClick={() => onSelect(category.slug)}

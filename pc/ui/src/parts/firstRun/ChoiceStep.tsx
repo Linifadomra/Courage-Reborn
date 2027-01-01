@@ -42,7 +42,7 @@ export function ChoiceStep<TValue>({ layout, subtitle, cards, focus, chosen, onF
 
   return (
     <box className="choiceStep">
-      <text className="choiceStepSubtitle" aria-live="polite" style={{ fontSize: layout.subtitleFont, marginBottom: layout.subtitleGap }}>
+      <text className="choiceStepSubtitle" style={{ fontSize: layout.subtitleFont, marginBottom: layout.subtitleGap }}>
         {subtitle}
       </text>
       <box className="choiceStepCards">{cardNodes}</box>

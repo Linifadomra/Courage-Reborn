@@ -66,9 +66,6 @@ public:
 
     u8 getModelType() { return fopAcM_GetParamBit(this, 8, 4); }
     u8 getItemNo() { return fopAcM_GetParamBit(this, 0, 8); }
-#if PLATFORM_PC
-    bool isClosed() const { return !mNoDraw && mAction != ACTION_WAIT_e; }
-#endif
 
 private:
     /* 0x718 */ u8 mReturnRupee;

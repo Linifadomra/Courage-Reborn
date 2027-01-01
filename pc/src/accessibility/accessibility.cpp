@@ -1,20 +1,9 @@
 #include "cr/accessibility/accessibility.hpp"
 
-#include "cr/accessibility/status.hpp"
 #include "cr/accessibility/voice.hpp"
 #include "cr/core/config/config.hpp"
 
-#include "aiming/aiming.hpp"
-#include "aiming/epona.hpp"
-#include "aiming/spinner.hpp"
-#include "aiming/timing.hpp"
-#include "descriptions/descriptions.hpp"
-#include "edges/edges.hpp"
-#include "goats/goats.hpp"
-#include "narration/dialogue.hpp"
-#include "narration/title.hpp"
-#include "nearby/nearby.hpp"
-#include "place_list/place_list.hpp"
+#include "features.hpp"
 
 namespace cr::accessibility {
 
@@ -34,15 +23,11 @@ void tick() {
     aiming::spinner::tick();
     edges::tick();
     goats::tick();
-    descriptions::tick();
 #ifdef CR_VOICE
+    descriptions::tick();
     placelist::tick();
     status::tick();
 #endif
-}
-
-void shutdown() {
-    voice::shutdown();
 }
 
 }  // namespace cr::accessibility

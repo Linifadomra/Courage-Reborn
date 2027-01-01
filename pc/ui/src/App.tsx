@@ -3,11 +3,11 @@ import { FpsCounter } from "@/components/fps/FpsCounter";
 import { ModPanelHost } from "@/components/modPanel/ModPanelHost";
 import { ModPopupHost } from "@/components/modPopup/ModPopupHost";
 import { GameToasts } from "@/components/toasts/GameToasts";
-import { Narrator } from "@/components/narration/Narrator";
 import { StartFailedToast } from "@/components/panels/StartFailedToast";
 import { MusicProvider } from "@/engine/MusicProvider";
 import { UiScaleProvider } from "@/engine/UiScaleProvider";
 import { Router } from "@/router/Router";
+import { Narrator } from "../../src/accessibility/ui/Narrator";
 
 export function App() {
   return (

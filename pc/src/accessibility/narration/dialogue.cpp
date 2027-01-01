@@ -1,23 +1,22 @@
-#include "dialogue.hpp"
-
 #include "cr/accessibility/voice.hpp"
 #include "cr/core/config/config.hpp"
+
 #include "d/d_msg_class.h"
 #include "d/d_msg_object.h"
 
-#include "../message_reader.hpp"
+#include "message_reader.hpp"
 
 #include <optional>
 
 namespace cr::accessibility::narration::dialogue {
 namespace {
 
-constexpr u16 kOpening = 2;
-constexpr u16 kWriting = 6;
-constexpr u16 kChoosing2 = 8;
-constexpr u16 kChoosing3 = 9;
-constexpr u16 kFloating = 11;
-constexpr u16 kChoosingInline = 20;
+constexpr u16 kStatusOpening = 2;
+constexpr u16 kStatusWriting = 6;
+constexpr u16 kStatusTwoChoices = 8;
+constexpr u16 kStatusThreeChoices = 9;
+constexpr u16 kStatusFloating = 11;
+constexpr u16 kStatusInlineChoices = 20;
 
 struct State {
     u16 status = 0;
@@ -29,11 +28,12 @@ struct State {
 State s_state;
 
 bool isShowing(u16 status) {
-    return status == kOpening || status == kWriting || status == kFloating;
+    return status == kStatusOpening || status == kStatusWriting || status == kStatusFloating;
 }
 
 bool isChoosing(u16 status) {
-    return status == kChoosing2 || status == kChoosing3 || status == kChoosingInline;
+    return status == kStatusTwoChoices || status == kStatusThreeChoices ||
+           status == kStatusInlineChoices;
 }
 
 void sayChoice(u8 position) {

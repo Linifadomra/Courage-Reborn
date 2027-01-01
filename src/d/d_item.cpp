@@ -10,10 +10,6 @@
 #include "d/d_meter2_info.h"
 #include <cstring>
 
-#if PLATFORM_PC
-#include "cr/accessibility/status.hpp"
-#endif
-
 static void (*item_func_ptr[256])() = {
     item_func_HEART,
     item_func_GREEN_RUPEE,
@@ -280,9 +276,6 @@ inline void getItemFunc(u8 i_itemNo) {
 
 void execItemGet(u8 i_itemNo) {
     getItemFunc(i_itemNo);
-#if PLATFORM_PC
-    cr::accessibility::status::pickUp(i_itemNo);
-#endif
 }
 
 static int (*item_getcheck_func_ptr[256])() = {

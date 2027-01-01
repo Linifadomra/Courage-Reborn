@@ -37,7 +37,6 @@ export function GoldSlab({
   return (
     <box
       className="goldSlabHit"
-      aria-selected={selected}
       style={{ width, height, animationDelay: `${delay}ms` }}
       onPointerEnter={onHover}
       onClick={onPress}

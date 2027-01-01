@@ -11,5 +11,6 @@ struct Message {
     std::vector<std::string> options;
 };
 
+void appendCharacter(std::string& out, int code);
 [[nodiscard]] Message readMessage(dMsgObject_c& object);
 }  // namespace cr::accessibility

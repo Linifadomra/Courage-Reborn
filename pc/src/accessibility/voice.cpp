@@ -55,6 +55,13 @@ void pickBackend() {
     }
 }
 
+void dropBackend(PrismError error) {
+    LOG_WARN("narration failed: {}", prism_error_string(error));
+    prism_backend_free(s_backend);
+    s_backend = nullptr;
+    s_backendsChanged = true;
+}
+
 }  // namespace
 
 void open() {
@@ -79,8 +86,7 @@ void say(const std::string& text, Mode mode) {
     }
     const PrismError error = prism_backend_output(s_backend, text.c_str(), mode == Mode::Interrupt);
     if (error != PRISM_OK) {
-        LOG_WARN("narration failed: {}", prism_error_string(error));
-        s_backendsChanged = true;
+        dropBackend(error);
     }
 }
 
@@ -94,8 +100,15 @@ void stop() {
 }
 
 bool isSpeaking() {
+    if (!s_backend) {
+        return false;
+    }
     bool speaking = false;
-    return s_backend && prism_backend_is_speaking(s_backend, &speaking) == PRISM_OK && speaking;
+    const PrismError error = prism_backend_is_speaking(s_backend, &speaking);
+    if (error != PRISM_OK && error != PRISM_ERROR_NOT_IMPLEMENTED) {
+        dropBackend(error);
+    }
+    return speaking;
 }
 
 bool hasScreenReader() {
@@ -125,8 +138,6 @@ void shutdown() {
     prism_shutdown(s_context);
     s_backend = nullptr;
     s_context = nullptr;
-    s_backendsChanged = true;
-    s_hasOpened = false;
 }
 
 }  // namespace cr::accessibility::voice

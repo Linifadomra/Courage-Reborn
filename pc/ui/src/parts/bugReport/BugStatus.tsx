@@ -24,7 +24,7 @@ export function BugStatus({ layout, state, buttons, focus, onFocus }: IBugStatus
   const note = failed ? joinFacts([state.error, keptNote]) : joinFacts([state.reportId]);
 
   return (
-    <box className="bugStatus" aria-live="polite" style={status}>
+    <box className="bugStatus" style={status}>
       <ReportCrest size={crestSize} broken={failed} />
       <text className="bugStatusTitle" style={{ fontSize: Math.round(font * 1.6), marginTop: px(28) }}>
         {bugStatusTitles[state.phase]}

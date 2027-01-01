@@ -1,4 +1,5 @@
-import type { TScreenText, TSpokenLine } from "@/types/narration";
+import type { TScreenText, TSpokenLine } from "./types";
+import { urgentTextSelector } from "./menuRules";
 
 export function spokenLine(before: TScreenText, after: TScreenText): TSpokenLine | null {
   const changes = [...after.parts].map(([element, parts]) => ({
@@ -9,7 +10,7 @@ export function spokenLine(before: TScreenText, after: TScreenText): TSpokenLine
   if (!text) return null;
 
   const focusSpeaks = changes.some((change) => change.element === after.focus && change.parts.length > 0);
-  const isUrgent = changes.some((change) => change.parts.length > 0 && change.element.getAttribute("aria-live") === "assertive");
+  const isUrgent = changes.some((change) => change.parts.length > 0 && change.element.matches(urgentTextSelector));
 
   return { text, interrupt: isUrgent || (focusSpeaks && (before.focus !== null || before.parts.size === 0)) };
 }

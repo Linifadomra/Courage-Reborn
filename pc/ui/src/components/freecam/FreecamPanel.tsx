@@ -57,7 +57,7 @@ export function FreecamPanel({ settings, focus, hint, onFly, onTurnOff, onSettin
           <FrameButton width={settingsButton.width} height={settingsButton.height} font={layout.settingsFont} label="Settings" selected={false} onPress={onSettings} />
         </box>
       ) : (
-        <text className="freecamHint" aria-live="polite" style={{ left: 0, top: layout.hintTop, fontSize: layout.hintFont }}>
+        <text className="freecamHint" style={{ left: 0, top: layout.hintTop, fontSize: layout.hintFont }}>
           {hint}
         </text>
       )}

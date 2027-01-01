@@ -1,4 +1,4 @@
-#include "things.hpp"
+#include "actors.hpp"
 
 #include "d/d_com_inf_game.h"
 
@@ -44,9 +44,9 @@ namespace {
 
 constexpr u8 kRalisInBed = 2;
 constexpr u16 kChestHidden = 0x41;
-constexpr u32 kTargets = fopAc_AttnFlags_LOCK | fopAc_AttnFlags_ACTION;
+constexpr u32 kTargetFlags = fopAc_AttnFlags_LOCK | fopAc_AttnFlags_ACTION;
 
-constexpr Thing kThings[] = {
+constexpr ActorInfo kActors[] = {
     {Cue::Enemy, "Armos", {fpcNm_E_AI_e}},
     {Cue::Enemy, "Keese", {fpcNm_E_BA_e}},
     {Cue::Enemy, "Bees", {fpcNm_E_BEE_e}},
@@ -261,7 +261,7 @@ constexpr Thing kThings[] = {
     {Cue::Obstacle, "Rock wall", {fpcNm_BkyRock_e}, "Rock wall broken"},
 };
 
-constexpr std::pair<int, const char*> kItems[] = {
+constexpr std::pair<int, const char*> kItemNames[] = {
     {dItemNo_HEART_e, "Heart"},
     {dItemNo_TRIPLE_HEART_e, "Three hearts"},
     {dItemNo_KAKERA_HEART_e, "Piece of heart"},
@@ -294,17 +294,28 @@ constexpr std::pair<int, const char*> kItems[] = {
     {dItemNo_LIGHT_DROP_e, "Tear of light"},
 };
 
-constexpr auto kByProc = [] {
-    std::array<const Thing*, fpcNm_MAX_NUM> things{};
-    for (const Thing& thing : kThings) {
-        for (const s16 proc : thing.procs) {
-            things[proc] = &thing;
+constexpr auto kActorsByProc = [] {
+    std::array<const ActorInfo*, fpcNm_MAX_NUM> actors{};
+    for (const ActorInfo& info : kActors) {
+        for (const s16 proc : info.procs) {
+            actors[proc] = &info;
         }
     }
-    return things;
+    return actors;
 }();
 
-int switchOf(fopAc_ac_c& actor) {
+bool isClosed(const daTbox2_c& chest);
+
+template <u8 daTbox2_c::* Action, bool daTbox2_c::* IsHidden>
+struct ChestReader {
+    friend bool isClosed(const daTbox2_c& chest) {
+        return !(chest.*IsHidden) && chest.*Action != daTbox2_c::ACTION_WAIT_e;
+    }
+};
+
+template struct ChestReader<&daTbox2_c::mAction, &daTbox2_c::mNoDraw>;
+
+int getSwitchNo(fopAc_ac_c& actor) {
     return fopAcM_GetParamBit(&actor, 0, 8);
 }
 
@@ -312,7 +323,7 @@ bool isLit(fopAc_ac_c& torch) {
     if (fopAcM_GetName(&torch) == fpcNm_Obj_Lv2Candle_e) {
         return static_cast<daLv2Candle_c&>(torch).isSwitch();
     }
-    const bool isOn = fopAcM_isSwitch(&torch, switchOf(torch));
+    const bool isOn = fopAcM_isSwitch(&torch, getSwitchNo(torch));
     const u8 type = fopAcM_GetParamBit(&torch, 8, 8);
     const bool hasType = fopAcM_GetName(&torch) != fpcNm_Obj_FireWood_e;
     return isOn != (hasType && type != 0 && type != 0xFF);
@@ -333,49 +344,49 @@ bool hasBomb() {
 
 }  // namespace
 
-const Thing* findThing(fopAc_ac_c& actor) {
-    return kByProc[fopAcM_GetName(&actor)];
+const ActorInfo* findActorInfo(fopAc_ac_c& actor) {
+    return kActorsByProc[fopAcM_GetName(&actor)];
 }
 
 const char* itemName(int number) {
-    const auto* item = std::ranges::find(kItems, number, &std::pair<int, const char*>::first);
-    return item != std::end(kItems) ? item->second : nullptr;
+    const auto* item = std::ranges::find(kItemNames, number, &std::pair<int, const char*>::first);
+    return item != std::end(kItemNames) ? item->second : nullptr;
 }
 
-const char* nameOf(fopAc_ac_c& actor, const Thing& thing) {
+const char* actorName(fopAc_ac_c& actor, const ActorInfo& info) {
     switch (fopAcM_GetName(&actor)) {
     case fpcNm_E_RD_e:
-        return reinterpret_cast<e_rd_class&>(actor).actor_set != 0 ? "King Bulblin" : thing.name;
+        return reinterpret_cast<e_rd_class&>(actor).actor_set != 0 ? "King Bulblin" : info.name;
     case fpcNm_NPC_KOLINB_e:
         return static_cast<daNpc_Kolinb_c&>(actor).getType() == kRalisInBed ? "Prince Ralis" :
-                                                                              thing.name;
+                                                                              info.name;
     case fpcNm_ITEM_e:
     case fpcNm_Obj_LifeContainer_e: {
         const char* name = itemName(static_cast<daItemBase_c&>(actor).getItemNo());
-        return name ? name : thing.name;
+        return name ? name : info.name;
     }
     case fpcNm_E_DF_e:
         return hasBomb() && static_cast<daE_DF_c&>(actor).mEatObjType != daE_DF_c::EAT_TYPE_BOMB ?
                    "Deku Like, mouth open" :
-                   thing.name;
+                   info.name;
     case fpcNm_E_GB_e:
         return hasBomb() && isOpen(reinterpret_cast<e_gb_class&>(actor)) ? "Big Baba, mouth open" :
-                                                                           thing.name;
+                                                                           info.name;
     case fpcNm_Obj_FireWood_e:
     case fpcNm_Obj_FireWood2_e:
     case fpcNm_Obj_Lv1Cdl00_e:
     case fpcNm_Obj_Lv2Candle_e:
-        return isLit(actor) ? "Lit torch" : thing.name;
+        return isLit(actor) ? "Lit torch" : info.name;
     case fpcNm_Obj_IceBlock_e:
-        return isFrozen(static_cast<daObjIceBlk_c&>(actor)) ? "Block frozen in ice" : thing.name;
+        return isFrozen(static_cast<daObjIceBlk_c&>(actor)) ? "Block frozen in ice" : info.name;
     case fpcNm_Obj_Swpropeller_e:
-        return isInReach(actor) ? "Propeller switch in reach" : thing.name;
+        return isInBoomerangRange(actor) ? "Propeller switch in reach" : info.name;
     default:
-        return thing.name;
+        return info.name;
     }
 }
 
-bool isInReach(fopAc_ac_c& actor) {
+bool isInBoomerangRange(fopAc_ac_c& actor) {
     daAlink_c& link = *daAlink_getAlinkActorClass();
     if (fopAcM_GetName(&actor) != fpcNm_Obj_Swpropeller_e || daPy_py_c::checkNowWolf() ||
         !checkItemGet(dItemNo_BOOMERANG_e, TRUE) ||
@@ -387,7 +398,7 @@ bool isInReach(fopAc_ac_c& actor) {
     return !dComIfG_Bgsp().LineCross(&link.mBoomerangLinChk);
 }
 
-bool isMissing(fopAc_ac_c& actor, const Thing& thing) {
+bool isInactive(fopAc_ac_c& actor, const ActorInfo& info) {
     if (fpcM_IsCreating(fopAcM_GetID(&actor))) {
         return true;
     }
@@ -409,7 +420,7 @@ bool isMissing(fopAc_ac_c& actor, const Thing& thing) {
         return !isShown || (actor.health <= 0 && !isDown);
     }
     case fpcNm_E_GB_e:
-        return (actor.attention_info.flags & kTargets) == 0 &&
+        return (actor.attention_info.flags & kTargetFlags) == 0 &&
                !isOpen(reinterpret_cast<e_gb_class&>(actor));
     case fpcNm_E_WB_e:
         return daAlink_getAlinkActorClass()->checkBoarRideOwn(&actor);
@@ -436,7 +447,7 @@ bool isMissing(fopAc_ac_c& actor, const Thing& thing) {
     case fpcNm_Obj_FireWood2_e:
     case fpcNm_Obj_Lv1Cdl00_e:
     case fpcNm_Obj_Lv2Candle_e:
-        return switchOf(actor) == 0xFF;
+        return getSwitchNo(actor) == 0xFF;
     case fpcNm_Obj_Movebox_e:
         return !static_cast<dBgS_MoveBgActor&>(actor).mpBgW->ChkPushPullOk();
     case fpcNm_Obj_IceBlock_e: {
@@ -449,10 +460,12 @@ bool isMissing(fopAc_ac_c& actor, const Thing& thing) {
     }
     case fpcNm_Obj_Stone_e:
         return static_cast<daObjStone_c&>(actor).getType() != OBJ_STONE_TYPE_BIG;
+    case fpcNm_Obj_HeavySw_e:
+    case fpcNm_Obj_Swpush5_e:
     case fpcNm_Obj_SyRock_e:
     case fpcNm_Obj_TaFence_e:
     case fpcNm_Obj_Lv5FBoard_e:
-        return fopAcM_isSwitch(&actor, switchOf(actor));
+        return fopAcM_isSwitch(&actor, getSwitchNo(actor));
     case fpcNm_BkyRock_e: {
         auto& rock = static_cast<daBkyRock_c&>(actor);
         return fopAcM_isSwitch(&rock, rock.getSwBit0()) ||
@@ -469,7 +482,7 @@ bool isMissing(fopAc_ac_c& actor, const Thing& thing) {
         return chest.checkOpen() || chest.flagCheck(kChestHidden) != 0;
     }
     case fpcNm_TBOX2_e:
-        return !static_cast<daTbox2_c&>(actor).isClosed();
+        return !isClosed(static_cast<daTbox2_c&>(actor));
     case fpcNm_Obj_poTbox_e: {
         daPoTbox_c& chest = static_cast<daPoTbox_c&>(actor);
         return chest.getStat() != 0 || fopAcM_isSwitch(&chest, chest.getSw());
@@ -491,9 +504,6 @@ bool isMissing(fopAc_ac_c& actor, const Thing& thing) {
         daSwhit0_c& eye = static_cast<daSwhit0_c&>(actor);
         return eye.getType() == 0 && fopAcM_isSwitch(&eye, eye.getSwNo());
     }
-    case fpcNm_Obj_HeavySw_e:
-    case fpcNm_Obj_Swpush5_e:
-        return fopAcM_isSwitch(&actor, fopAcM_GetParamBit(&actor, 0, 8));
     case fpcNm_Obj_Swpush_e:
         return static_cast<daObjSwpush::Act_c&>(actor).mMode == daObjSwpush::Act_c::MODE_LOWER;
     case fpcNm_OBJ_KEYHOLE_e:
@@ -512,8 +522,8 @@ bool isMissing(fopAc_ac_c& actor, const Thing& thing) {
         return isMoved || !shutter.mpBgW->ChkUsed();
     }
     default: {
-        const bool isTarget = (actor.attention_info.flags & kTargets) != 0;
-        return (thing.cue == Cue::Enemy || thing.cue == Cue::Person) && !isTarget;
+        const bool isTarget = (actor.attention_info.flags & kTargetFlags) != 0;
+        return (info.cue == Cue::Enemy || info.cue == Cue::Person) && !isTarget;
     }
     }
 }
