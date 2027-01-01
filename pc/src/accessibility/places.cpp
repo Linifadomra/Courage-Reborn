@@ -27,6 +27,7 @@
 #include <cmath>
 #include <cstring>
 #include <iterator>
+#include <span>
 #include <string_view>
 #include <utility>
 
@@ -43,6 +44,9 @@ constexpr f32 kDepth = 5.0f;
 constexpr f32 kMeter = 100.0f;
 constexpr f32 kSwimDepth = 140.0f;
 constexpr f32 kTunnel = 300.0f;
+constexpr int kAlwaysSlides = 1;
+constexpr int kHoldsFeet = 2;
+constexpr int kNeverSlides = 8;
 
 constexpr const char* kDirections[] = {"ahead",  "ahead left",   "left",  "behind left",
                                        "behind", "behind right", "right", "ahead right"};
@@ -155,7 +159,7 @@ std::vector<Way> readRoom(int room) {
     return ways;
 }
 
-cXyz closest(const cXyz& from, const std::vector<cM3dGTri>& triangles) {
+cXyz closest(const cXyz& from, std::span<const cM3dGTri> triangles) {
     cXyz nearest = triangles[0].mA;
     const auto take = [&](const cXyz& point) {
         if (from.abs2(point) < from.abs2(nearest)) {
@@ -177,6 +181,14 @@ cXyz closest(const cXyz& from, const std::vector<cM3dGTri>& triangles) {
         }
     }
     return nearest;
+}
+
+bool isOutside(const cM3dGTri& mouth) {
+    const cXyz front = (cXyz(mouth.mA) + mouth.mB + mouth.mC) / 3.0f + cXyz(mouth.mNormal) * kGap;
+    dBgS_LinkGndChk ground;
+    ground.SetPos(&front);
+    return dComIfG_Bgsp().GroundCross(&ground) != -G_CM3D_F_INF &&
+           dComIfG_Bgsp().GetExitId(ground) == kNoExit;
 }
 
 int addActor(void* process, void* data) {
@@ -296,7 +308,9 @@ std::vector<Place> findFrom(const cXyz& from) {
         for (Way& way : room.ways) {
             Place& place = way.place;
             const bool isClimb = place.cue == Cue::Ladder || place.cue == Cue::Wall;
-            if (isClimb && daPy_py_c::checkNowWolf()) {
+            if ((isClimb && daPy_py_c::checkNowWolf()) ||
+                (place.cue == Cue::Crawl && !isOutside(way.triangles[0])))
+            {
                 continue;
             }
             const bool isAbove = isClimb && from.y > (way.box.GetMinY() + way.box.GetMaxY()) / 2.0f;
@@ -332,6 +346,41 @@ std::vector<Place> find() {
         }
     }
     return places;
+}
+
+std::vector<Climb> climbsNear(const cXyz& from, f32 reach) {
+    std::vector<Climb> climbs;
+    if (daPy_py_c::checkNowWolf()) {
+        return climbs;
+    }
+    cM3dGAab around;
+    around.Set(&from, &from);
+    around.PlusR(reach);
+    for (const Room& room : s_rooms) {
+        for (const Way& way : room.ways) {
+            const bool isLadder = way.place.cue == Cue::Ladder;
+            if ((!isLadder && way.place.cue != Cue::Wall) || !around.Cross(&way.box)) {
+                continue;
+            }
+            const cXyz middle = (way.box.mMin + way.box.mMax) * 0.5f;
+            for (const cM3dGTri& triangle : way.triangles) {
+                climbs.push_back({isLadder ? middle : closest(from, {&triangle, 1}),
+                                  triangle.mNormal, way.box.GetMinY(), way.box.GetMaxY(),
+                                  way.names});
+            }
+        }
+    }
+    return climbs;
+}
+
+bool isSlide(const cBgS_PolyInfo& face) {
+    dBgS& collision = dComIfG_Bgsp();
+    daAlink_c* link = daAlink_getAlinkActorClass();
+    const int special = collision.GetSpecialCode(face);
+    const bool holdsFeet =
+        special == kHoldsFeet || (special == dBgW_SPCODE_HEAVY_SNOW && !link->checkWolf());
+    return collision.GetGroundCode(face) != kNeverSlides &&
+           (special == kAlwaysSlides || (!holdsFeet && dBgS_GetNY(face) < link->getSlideLimit()));
 }
 
 }  // namespace cr::accessibility::places

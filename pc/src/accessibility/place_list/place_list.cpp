@@ -8,6 +8,7 @@
 #include "cr/core/config/config.hpp"
 #include "cr/core/input/setup.hpp"
 #include "cr/freecam/freecam.hpp"
+#include "route.hpp"
 
 #include <rainfall/input/backend/input_backend.h>
 #include <rainfall/input/hooks.h>
@@ -72,6 +73,10 @@ constexpr float kVolume = 0.6f;
 struct Goal {
     u64 id;
     std::string name;
+    cXyz position;
+    Cue cue;
+    const char* climb = nullptr;
+    bool isWarned = false;
 };
 
 bool s_wasDown = false;
@@ -147,7 +152,8 @@ void start() {
         return;
     }
     s_isOpen = false;
-    s_goal = {s_choice, places::nameOf(*choice)};
+    s_goal = {s_choice, places::nameOf(*choice), choice->position, choice->cue};
+    route::clear();
     s_nextBeep = {};
     answer("Going to " + places::describe(*choice));
 }
@@ -180,7 +186,20 @@ void lead() {
         return;
     }
     const Clock::time_point now = Clock::now();
-    if (now < s_nextBeep || !places::hasControl() || freecam::active()) {
+    if (!places::hasControl() || freecam::active()) {
+        return;
+    }
+    const route::Next next = route::follow(s_goal->position, s_goal->cue);
+    if (next.climb && next.climb != s_goal->climb) {
+        answer(std::string("Climb here. ") + next.climb);
+    }
+    s_goal->climb = next.climb;
+    if (next.isPartial && !std::exchange(s_goal->isWarned, true)) {
+        voice::say("No clear path found. The sound leads as close as it can, then points straight "
+                   "at it.",
+                   voice::Mode::Queue);
+    }
+    if (now < s_nextBeep) {
         return;
     }
     const std::vector<Place> places = places::find();
@@ -192,6 +211,7 @@ void lead() {
     if (goal->isMissing) {
         return;
     }
+    s_goal->position = goal->position;
     const cXyz way = goal->position - dComIfGp_getPlayer(0)->current.pos;
     const float distance = way.absXZ();
     if (distance < kArrived && std::abs(way.y) < kArrivedHeight) {
@@ -199,10 +219,10 @@ void lead() {
         stop("You have reached your destination");
         return;
     }
-    const float far = std::clamp((distance - kNear) / (kFar - kNear), 0.0f, 1.0f);
+    const float far = std::clamp((next.distance - kNear) / (kFar - kNear), 0.0f, 1.0f);
     s_nextBeep = now + std::chrono::milliseconds(
                            std::lround(std::lerp(kShortestWait, kLongestWait, std::sqrt(far))));
-    cues::play(Cue::Beacon, kVolume, places::turnTo(*goal));
+    cues::play(Cue::Beacon, kVolume, places::turnTo({.position = next.position}));
 }
 
 }  // namespace

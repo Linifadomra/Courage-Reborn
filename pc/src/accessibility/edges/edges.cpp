@@ -39,9 +39,6 @@ constexpr f32 kLoudest = 0.6f;
 constexpr f32 kQuietest = 0.25f;
 constexpr f32 kLook = 100.0f;
 constexpr f32 kLongSlide = 1000.0f;
-constexpr int kNeverSlides = 8;
-constexpr int kAlwaysSlides = 1;
-constexpr int kHoldsFeet = 2;
 constexpr int kWeakJumpStage = 3;
 
 struct Edge {
@@ -108,14 +105,7 @@ bool isDeep(cXyz spot, f32 deep) {
         ground.SetPos(&spot);
         collision.GroundCross(&ground);
         collision.GetTriPla(ground, &slope);
-        daAlink_c* link = daAlink_getAlinkActorClass();
-        const int special = collision.GetSpecialCode(ground);
-        const bool holdsFeet =
-            special == kHoldsFeet || (special == dBgW_SPCODE_HEAVY_SNOW && !link->checkWolf());
-        const bool isSteep = slope.mNormal.y < link->getSlideLimit();
-        if (collision.GetGroundCode(ground) == kNeverSlides ||
-            (special != kAlwaysSlides && (holdsFeet || !isSteep)))
-        {
+        if (!places::isSlide(ground)) {
             return false;
         }
         cXyz downhill(slope.mNormal.x, 0.0f, slope.mNormal.z);
