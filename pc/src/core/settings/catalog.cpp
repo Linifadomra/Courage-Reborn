@@ -670,7 +670,7 @@ const std::vector<MenuItem>& rootItems() {
                 .boolPtr = &Config::accessibility.nearby.value}},
             MenuOption{{
                 .label = "Aiming Sounds",
-                .description = "Play a sound that leads your aim to the nearest target, and another when a shot would hit, a fish bites, or it is time to jump from a swinging monkey",
+                .description = "Play a sound that leads your aim to the nearest target, and another when a shot, your sword or your wolf bite would hit, a fish bites, or it is time to jump from a swinging monkey",
                 .boolPtr = &Config::accessibility.aiming.value}},
             MenuOption{{
                 .label = "Edge Sounds",

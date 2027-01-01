@@ -1,6 +1,10 @@
 #include "aiming.hpp"
 
 #include "d/actor/d_a_alink.h"
+#include "d/actor/d_a_e_dd.h"
+#include "d/actor/d_a_e_mf.h"
+#include "d/actor/d_a_e_sf.h"
+#include "d/actor/d_a_e_st.h"
 #include "d/actor/d_a_horse.h"
 #include "d/d_com_inf_game.h"
 #include "f_op/f_op_actor_iter.h"
@@ -8,8 +12,8 @@
 #include "f_pc/f_pc_name.h"
 
 #include "../cues.hpp"
+#include "../places.hpp"
 #include "cr/core/config/config.hpp"
-#include "cr/core/frames/vdt.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -35,6 +39,19 @@ constexpr f32 kHawkGrab = 150.0f;
 constexpr f32 kHawkAbove = 30.0f;
 constexpr f32 kArrowRadius = 5.0f;
 constexpr f32 kStoneRadius = 8.0f;
+constexpr u32 kSwings = AT_TYPE_NORMAL_SWORD | AT_TYPE_WOLF_ATTACK;
+constexpr f32 kSwingReach = 230.0f;
+constexpr f32 kSwingRadius = 45.0f;
+constexpr f32 kSwingHeight = 105.0f;
+constexpr int kField = 0x109;
+constexpr int kSpiderOnGround = 2;
+constexpr int kSpiderFights = 0x33;
+constexpr int kSpiderGuards = 2;
+constexpr f32 kAfterEnemies = 1000.0f;
+constexpr int kFightRun = 3;
+constexpr int kGuard = 7;
+constexpr int kNoShield = 0xFF;
+constexpr int kFaceToFace = 0x6000;
 
 constexpr int kRays = 1024;
 constexpr int kRaysPerTick = 32;
@@ -43,6 +60,9 @@ constexpr f32 kNearestHold = 300.0f;
 constexpr float kReadyWait = 0.1f;
 constexpr float kShortestWait = 0.16f;
 constexpr float kLongestWait = 0.9f;
+constexpr float kSwingWait = 0.8f;
+constexpr float kLow = 0.5f;
+constexpr float kFieldStep = 1.0f / 6.0f;
 constexpr float kFarOff = std::numbers::pi_v<float> / 3.0f;
 constexpr float kOctave = std::numbers::pi_v<float> / 6.0f;
 constexpr float kVolume = 0.6f;
@@ -64,13 +84,24 @@ struct Shot {
 
 Clock::time_point s_lastSound;
 bool s_wasAiming = false;
+const fopAc_ac_c* s_inReach = nullptr;
+bool s_isEnemyInReach = false;
+int s_caught = 0;
+bool s_isFieldFull = false;
 std::optional<cXyz> s_hold;
 int s_ray = 0;
 
 std::optional<Shot> findShot(daAlink_c& link) {
-    if (link.getAtnActor() || dComIfGp_isPauseFlag() || vdt::isPaused() ||
-        dComIfGp_event_runCheck() || dComIfGp_isEnableNextStage())
+    const bool isBiting = link.checkWolf() && link.mEquipItem != kField;
+    if ((isBiting || link.checkItemSwordEquip()) && !link.checkHorseRide() &&
+        !link.checkPlayerFly())
     {
+        const u32 type = isBiting ? AT_TYPE_WOLF_ATTACK : AT_TYPE_NORMAL_SWORD;
+        const cXyz start = link.current.pos + cXyz(0.0f, kSwingHeight, 0.0f);
+        const csXyz ahead(0, link.shape_angle.y, 0);
+        return Shot{type, kSwingReach, start, link.mLinkLinChk, ahead, kSwingRadius};
+    }
+    if (link.getAtnActor()) {
         return std::nullopt;
     }
     csXyz angle(link.mBodyAngle.x, link.shape_angle.y + link.mBodyAngle.y, 0);
@@ -113,6 +144,40 @@ std::optional<Shot> findShot(daAlink_c& link) {
     return std::nullopt;
 }
 
+bool isEnemy(const fopAc_ac_c* actor) {
+    return fopAcM_GetGroup(actor) == fopAc_ENEMY_e;
+}
+
+bool isGuarding(const daAlink_c& link, fopAc_ac_c& actor, const cCcD_Obj& collider) {
+    const s16 turned = actor.shape_angle.y - link.shape_angle.y;
+    const bool isFacing = std::abs(turned) >= kFaceToFace;
+    switch (fopAcM_GetName(&actor)) {
+    case fpcNm_E_ST_e: {
+        const auto& spider = reinterpret_cast<const e_st_class&>(actor);
+        return spider.arg0 == kSpiderOnGround && spider.mAction == kSpiderFights &&
+               spider.mActionPhase == kSpiderGuards;
+    }
+    case fpcNm_E_DD_e:
+        return &collider != &reinterpret_cast<const e_dd_class&>(actor).field_0xa74[2];
+    case fpcNm_E_MF_e:
+        return isFacing && reinterpret_cast<const e_mf_class&>(actor).mAction == kFightRun;
+    case fpcNm_E_SF_e: {
+        const auto& stalfos = reinterpret_cast<const e_sf_class&>(actor);
+        const int guardsFrom = link.checkWolf() ? kGuard : kFightRun;
+        return isFacing && stalfos.arg3 != kNoShield && stalfos.mAction >= guardsFrom &&
+               stalfos.mAction <= kGuard;
+    }
+    default:
+        return false;
+    }
+}
+
+bool isOpen(const daAlink_c& link, fopAc_ac_c& actor, cCcD_Obj& collider) {
+    return fopAcM_GetGroup(&actor) != fopAc_NPC_e &&
+           !static_cast<dCcD_GObjInf*>(collider.GetGObjInf())->ChkTgShield() &&
+           !isGuarding(link, actor, collider);
+}
+
 bool isWanted(const Shot& shot, fopAc_ac_c& actor, u32 weapons) {
     if (shot.type == AT_TYPE_HOOKSHOT && !fopAcM_CheckStatus(&actor, kCanBeCaught)) {
         return false;
@@ -153,15 +218,16 @@ bool consider(Shot& shot, const cXyz& point, const fopAc_ac_c* actor) {
     return true;
 }
 
-bool findHittable(daAlink_c& link, Shot& shot, cXyz end) {
+fopAc_ac_c* findHittable(daAlink_c& link, Shot& shot, cXyz end) {
     if (hitsWall(shot, end, &link)) {
         end = shot.line.GetCross();
     }
     cCcD_CpsAttr path;
     path.Set(shot.start, end, shot.radius);
     const f32 growsFrom = link.getArrowIncAtMaxStart();
+    const bool isSwing = (shot.type & kSwings) != 0;
     f32 nearest = std::numeric_limits<f32>::max();
-    bool isLinedUp = false;
+    fopAc_ac_c* first = nullptr;
     for (cCcD_Obj*& entry : dComIfG_Ccsp()->mpObjTg) {
         cCcD_Obj* collider = std::exchange(entry, nullptr);
         if (!collider || !collider->ChkTgSet() || (collider->GetTgType() & shot.type) == 0) {
@@ -172,7 +238,8 @@ bool findHittable(daAlink_c& link, Shot& shot, cXyz end) {
             continue;
         }
         cCcD_ShapeAttr& shape = *collider->GetShapeAttr();
-        const bool wanted = isWanted(shot, *actor, collider->GetTgType());
+        const bool wanted = isSwing ? isOpen(link, *actor, *collider) :
+                                      isWanted(shot, *actor, collider->GetTgType());
         cXyz center, hit;
         shape.GetWorkAab().CalcCenter(&center);
         const f32 away = shot.start.abs(center);
@@ -181,15 +248,16 @@ bool findHittable(daAlink_c& link, Shot& shot, cXyz end) {
                 (away - shot.speed - growsFrom) / (link.getArrowIncAtMax() - growsFrom);
             path.SetR(shot.radius + std::clamp(grown, 0.0f, 1.0f) * link.getArrowIncAtR());
         }
-        if (shape.CrossAtTg(path, &hit) && shot.start.abs(hit) < nearest) {
-            nearest = shot.start.abs(hit);
-            isLinedUp = wanted;
+        const f32 behind = isSwing && !isEnemy(actor) ? kAfterEnemies : 0.0f;
+        if (shape.CrossAtTg(path, &hit) && shot.start.abs(hit) + behind < nearest) {
+            nearest = shot.start.abs(hit) + behind;
+            first = wanted ? actor : nullptr;
         }
-        if (wanted) {
+        if (wanted && !isSwing) {
             consider(shot, center, actor);
         }
     }
-    return isLinedUp;
+    return first;
 }
 
 int considerFetchable(void* process, void* data) {
@@ -223,18 +291,61 @@ void findHolds(daAlink_c& link, Shot& shot) {
     }
 }
 
+void playReach(const fopAc_ac_c* target) {
+    if (!target) {
+        s_inReach = nullptr;
+        return;
+    }
+    const bool isFoe = isEnemy(target);
+    const std::chrono::duration<float> since = Clock::now() - s_lastSound;
+    const bool isSame = s_inReach && (isFoe ? s_isEnemyInReach : target == s_inReach);
+    if (isSame ? isFoe && since.count() >= kSwingWait : since.count() >= kShortestWait) {
+        cues::play(Cue::Ready, kVolume, 0, isFoe ? 1.0f : kLow);
+        s_inReach = target;
+        s_isEnemyInReach = isFoe;
+        s_lastSound = Clock::now();
+    }
+}
+
+void playField(daAlink_c& link) {
+    const int caught = link.mEquipItem == kField ? link.mWolfLockNum : 0;
+    s_caught = std::min(s_caught, caught);
+    s_isFieldFull = s_isFieldFull && caught > 0;
+    const std::chrono::duration<float> since = Clock::now() - s_lastSound;
+    if (caught == 0 || since.count() < kShortestWait) {
+        return;
+    }
+    if (s_caught < caught) {
+        const fopAc_ac_c* enemy = link.mWolfLockAcKeep[caught - s_caught - 1].getActor();
+        const s16 turn = enemy ? places::turnTo({.position = enemy->current.pos}) : 0;
+        cues::play(Cue::Ready, kVolume, turn, std::exp2(s_caught * kFieldStep));
+        s_caught++;
+        s_isFieldFull = false;
+        s_lastSound = Clock::now();
+    } else if (!s_isFieldFull && link.getSearchBallScale() >= daAlinkHIO_wlAtLock_c0::m.mMaxRadius)
+    {
+        cues::play(Cue::Arrival, kVolume, 0);
+        s_isFieldFull = true;
+        s_lastSound = Clock::now();
+    }
+}
+
 }  // namespace
 
 void tick() {
     daAlink_c* link = daAlink_getAlinkActorClass();
-    std::optional<Shot> shot =
-        Config::accessibility.aiming.value && link ? findShot(*link) : std::nullopt;
+    const bool isOn = Config::accessibility.aiming.value && link && places::hasControl();
+    if (isOn) {
+        playField(*link);
+    }
+    std::optional<Shot> shot = isOn ? findShot(*link) : std::nullopt;
     const bool wasAiming = std::exchange(s_wasAiming, shot.has_value());
     if (!shot) {
         return;
     }
     if (!wasAiming) {
         s_hold.reset();
+        s_inReach = nullptr;
         std::ranges::fill(dComIfG_Ccsp()->mpObjTg, nullptr);
         return;
     }
@@ -255,8 +366,12 @@ void tick() {
         fopAcIt_Executor(considerFetchable, &*shot);
         isLinedUp = shot->off < kFarOff && std::hypot(shot->aim.x, shot->aim.y) <= kHawkGrab;
     }
-    const bool hits = findHittable(*link, *shot, end);
-    isLinedUp |= hits && shot->type != AT_TYPE_HOOKSHOT;
+    const fopAc_ac_c* target = findHittable(*link, *shot, end);
+    if (shot->type & kSwings) {
+        playReach(target);
+        return;
+    }
+    isLinedUp |= target && shot->type != AT_TYPE_HOOKSHOT;
 
     const std::chrono::duration<float> since = Clock::now() - s_lastSound;
     const float wait = std::lerp(kShortestWait, kLongestWait, std::min(1.0f, shot->off / kFarOff));
