@@ -54,6 +54,7 @@ bool s_isHolding = false;
 bool s_isMoving = false;
 bool s_wasRiding = false;
 std::string s_blockLine;
+std::string s_moveLine;
 std::string s_names;
 std::vector<u8> s_items;
 bool s_isCounted = true;
@@ -88,7 +89,11 @@ void readBlock(daAlink_c& link) {
         if (fopAcM_GetName(block) == fpcNm_Obj_IceBlock_e) {
             angle = block->current.angle.y;
         }
-        s_blockLine = fmt::format("Block moves {}. ", wayOf(angle));
+        const std::string line = fmt::format("Block moves {}. ", wayOf(angle));
+        if (std::exchange(s_moveLine, line) != line || !s_blockLine.starts_with("Block")) {
+            voice::say(line, voice::Mode::Interrupt);
+        }
+        s_blockLine.clear();
     } else if (block && wasMoving && !s_isMoving) {
         const bool isFree = static_cast<dBgS_MoveBgActor*>(block)->mpBgW->ChkPushPullOk();
         s_blockLine += isFree ? "Block stopped. " : "Block in place. ";

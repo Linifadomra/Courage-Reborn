@@ -29,6 +29,7 @@ constexpr float kQuietest = 0.15f;
 constexpr float kForgetRatio = 1.4f;
 constexpr u8 kObjectsRemoved = 8;
 constexpr float kHerdReach = 8000.0f;
+constexpr u32 kPushing = 0x4000000;
 
 struct Reach {
     float sound;
@@ -132,6 +133,9 @@ void tick() {
         if (place.isInReach && !place.isMissing) {
             sayName({place, place.position.abs(dComIfGp_getPlayer(0)->current.pos)});
         }
+    }
+    if (dComIfGp_checkPlayerStatus0(0, kPushing)) {
+        found[static_cast<size_t>(Cue::Obstacle)] = {};
     }
     size_t next = kCueCount;
     Clock::time_point longest = now;
