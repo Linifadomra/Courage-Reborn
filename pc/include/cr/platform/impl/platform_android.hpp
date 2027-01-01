@@ -13,7 +13,6 @@ namespace cr::platform::impl {
 
         std::string GetName() const override;
 
-        const char* GetDefaultGpuDriver() const override;
         bool SupportsProcessRelaunch() const override;
         bool SupportsOpenGLBackend() const override;
         float MinRenderScale() const override;

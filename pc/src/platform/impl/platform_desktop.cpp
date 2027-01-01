@@ -50,37 +50,17 @@ namespace cr::platform::impl {
             } else {
                 config.backendChoice = rainfall::backend::Choice::Opengl;
             }
-        } else if (backend == "sdl3gpu") {
-            config.backendChoice = rainfall::backend::Choice::Sdl3gpu;
-            ApplyDefaultGpuDriverHint();
+        } else if (backend == "vulkan") {
+            config.backendChoice = rainfall::backend::Choice::Vulkan;
             SDL_SetHint(SDL_HINT_HIDAPI_IGNORE_DEVICES, "0x1e71/0x0000");
+        } else if (backend == "d3d12") {
+            config.backendChoice = rainfall::backend::Choice::D3d12;
         } else if (backend == "auto") {
             config.backendChoice = rainfall::backend::Choice::Auto;
-            ApplyDefaultGpuDriverHint();
         } else {
             LOG_INFO("[GPU] Unknown backend: {}", backend);
         }
         return config;
-    }
-
-    void PlatformDesktop::ApplyDefaultGpuDriverHint() {
-        const char* current = SDL_GetHint(SDL_HINT_GPU_DRIVER);
-        if (current && current[0] != 0) {
-            LOG_INFO("[GPU] Using driver override: {}", current);
-            return;
-        }
-
-        const char* driver = GetDefaultGpuDriver();
-        if (!driver) {
-            return;
-        }
-
-        SDL_SetHint(SDL_HINT_GPU_DRIVER, driver);
-        LOG_INFO("[GPU] Requesting driver: {}", driver);
-    }
-
-    const char* PlatformDesktop::GetDefaultGpuDriver() const {
-        return nullptr;
     }
 
     bool PlatformDesktop::SupportsProcessRelaunch() const {
@@ -112,11 +92,6 @@ namespace cr::platform::impl {
 
     void PlatformDesktop::WriteSdlGameState(FILE* log) {
         fprintf(log, "\nGame State:\n");
-        const char* gpuDriver = SDL_GetHint(SDL_HINT_GPU_DRIVER);
-        if (gpuDriver) {
-            fprintf(log, "  GPU Driver: %s\n", gpuDriver);
-        }
-
         fprintf(log, "  SDL Version: %d.%d.%d\n",
                 SDL_MAJOR_VERSION, SDL_MINOR_VERSION, SDL_MICRO_VERSION);
     }

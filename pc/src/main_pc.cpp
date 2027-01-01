@@ -136,15 +136,14 @@ namespace {
     }
 
     const char *backendName(int choice) {
-#if defined(__ANDROID__) && HAS_OPENGL_BACKEND
-        return "opengl";
-#endif
         switch (choice) {
-            case BackendChoice::SDL3_GPU:
-                return "sdl3gpu";
-#if HAS_OPENGL_BACKEND
+            case BackendChoice::VULKAN:
+                return "vulkan";
             case BackendChoice::OPENGL:
                 return "opengl";
+#if defined(_WIN32)
+            case BackendChoice::D3D12:
+                return "d3d12";
 #endif
             default:
                 return "auto";
@@ -299,7 +298,7 @@ namespace {
     }
 #endif
 
-#if CR_UI_CREACT && !PLATFORM_IOS && !PLATFORM_ANDROID
+#if CR_UI_CREACT
     bool runSetupScreen(cr::platform::IPlatform &platform, const std::string &discLocation) {
         if (!discLocation.empty()) {
             cr::ui::setup::extract(discLocation);
@@ -309,7 +308,7 @@ namespace {
 #endif
 
     bool installGameData(cr::platform::IPlatform &platform, const std::string &discLocation) {
-#if CR_UI_CREACT && !PLATFORM_IOS && !PLATFORM_ANDROID
+#if CR_UI_CREACT
         if (cr::ui::overlay().opened() && cr::ui::phase() == cr::ui::Phase::Boot) {
             return runSetupScreen(platform, discLocation);
         }
@@ -560,7 +559,7 @@ int main(int argc, char *argv[]) {
     }
 #endif
 
-#if CR_UI_CREACT && !PLATFORM_IOS && !PLATFORM_ANDROID
+#if CR_UI_CREACT
     if (readiness == cr::assets::Readiness::NeedsDisc && Config::game.creact_mode.value == CREACT_FULL) {
         cr::ui::setup::begin();
     }

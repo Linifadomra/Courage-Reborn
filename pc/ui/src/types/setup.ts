@@ -47,6 +47,7 @@ export type TSetupState = {
   step: ESetupStep;
   path: string;
   isFolder: boolean;
+  filesOnly: boolean;
   done: number;
   total: number;
   error: ESetupError | null;

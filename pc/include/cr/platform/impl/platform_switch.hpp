@@ -23,7 +23,6 @@ namespace cr::platform::impl {
         void PumpEvents() override;
         bool InitVideo() override;
 
-        const char* GetDefaultGpuDriver() const override;
         bool SupportsProcessRelaunch() const override;
         bool SupportsOpenGLBackend() const override;
         float MinRenderScale() const override;

@@ -49,7 +49,7 @@ if(UI_SHADER_DIR AND EXISTS "${UI_SHADER_DIR}")
     endforeach()
     if(_staged EQUAL 0)
         message(WARNING
-            "courage: no usable shader blobs in ${UI_SHADER_DIR}. The creact SDL3 GPU "
-            "backend will build no pipelines and the overlay will stay blank.")
+            "courage: no usable shader blobs in ${UI_SHADER_DIR}. The overlay "
+            "will stay blank.")
     endif()
 endif()

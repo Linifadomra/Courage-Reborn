@@ -215,18 +215,24 @@ const std::vector<MenuItem>& rootItems() {
                     .valuePtr = &Config::display.shadow_quality.value,
                     .preview = true,
                     .onChange = applyShadowQuality}},
-#if !defined(__SWITCH__) && !defined(__ANDROID__)
+#if !defined(__SWITCH__)
                 MenuOption{{
                     .label = "Graphics Backend",
                     .description = "Which GPU API the renderer runs on",
                     .note = kRestartNote,
                     .type = OptionType::Cycle,
-#if HAS_OPENGL_BACKEND
+#if defined(__APPLE__)
+                    .choices = {"Metal"},
+                    .rawValues = {0},
+#elif defined(__ANDROID__)
+                    .choices = {"Automatic", "Vulkan", "OpenGL ES"},
+                    .rawValues = {0, 1, 2},
+#elif defined(_WIN32)
+                    .choices = {"Automatic", "Vulkan", "OpenGL", "Direct3D 12"},
+                    .rawValues = {0, 1, 2, 3},
+#else
                     .choices = {"Automatic", "Vulkan", "OpenGL"},
                     .rawValues = {0, 1, 2},
-#else
-                    .choices = {"Automatic", "Vulkan"},
-                    .rawValues = {0, 1},
 #endif
                     .valuePtr = &Config::display.backend.value}},
 #endif

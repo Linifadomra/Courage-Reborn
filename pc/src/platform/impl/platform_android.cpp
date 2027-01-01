@@ -22,10 +22,6 @@ namespace cr::platform::impl {
         return "Android (SDL)";
     }
 
-    const char* PlatformAndroid::GetDefaultGpuDriver() const {
-        return nullptr;
-    }
-
     bool PlatformAndroid::SupportsProcessRelaunch() const {
         return false;
     }

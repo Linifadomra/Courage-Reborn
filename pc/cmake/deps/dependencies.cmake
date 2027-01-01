@@ -99,32 +99,19 @@ endif()
 
 if(NOT SDL3_FOUND AND NOT BUILD_SWITCH)
     message(STATUS "SDL3 not found via find_package; fetching it locally (via CPM).")
-    if(CMAKE_SYSTEM_NAME STREQUAL "Android")
-        CPMAddPackage(
-            NAME SDL3
-            GITHUB_REPOSITORY libsdl-org/SDL
-            GIT_TAG release-3.4.20
-            PATCH_COMMAND ${CMAKE_COMMAND} -DSDL3_SOURCE_DIR=<SOURCE_DIR> -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/patches/sdl3_vulkan_maintenance1.cmake"
-        )
-    else()
-        CPMAddPackage(
-            NAME SDL3
-            GITHUB_REPOSITORY libsdl-org/SDL
-            GIT_TAG release-3.4.20
-        )
-    endif()
+    CPMAddPackage(
+        NAME SDL3
+        GITHUB_REPOSITORY libsdl-org/SDL
+        GIT_TAG release-3.4.20
+    )
 endif()
 
 if(CMAKE_SYSTEM_NAME MATCHES "^(iOS|Android)$")
     set(SDL_SHARED OFF CACHE BOOL "" FORCE)
     set(SDL_STATIC ON CACHE BOOL "" FORCE)
-    set(RAINFALL_SHADERCROSS_CLI OFF CACHE BOOL "" FORCE)
-    set(SDLSHADERCROSS_DXC OFF CACHE BOOL "" FORCE)
-else()
-    set(RAINFALL_SHADERCROSS_CLI ON CACHE BOOL "" FORCE)
 endif()
 
-set(RAINFALL_POST_PROCESSING OFF CACHE BOOL "" FORCE)
+set(RAINFALL_POST_PROCESSING ON CACHE BOOL "" FORCE)
 
 set(RAINFALL_INCLUDE_AUDIO ON CACHE BOOL "" FORCE)
 set(RAINFALL_INCLUDE_MOVIE ON CACHE BOOL "" FORCE)
@@ -132,15 +119,6 @@ set(RAINFALL_HOST_USES_SSYSTEM ON CACHE BOOL "" FORCE)
 set(RAINFALL_HOST_USES_JSYSTEM ON CACHE BOOL "" FORCE)
 
 set(RAINFALL_USE_INICPP ON CACHE BOOL "" FORCE)
-
-if(CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND CMAKE_CROSSCOMPILING)
-    set(SDLSHADERCROSS_DXC_VENDORED OFF CACHE BOOL "" FORCE)
-endif()
-
-# NOTE: this was fixed in SPIRV-Tools issue #6805 , we just need to wait for the bump in SDL shadercross
-set(SPIRV_WERROR OFF CACHE BOOL "" FORCE)
-
-include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/mobile_shaders.cmake")
 
 include(CMakeDependentOption)
 cmake_dependent_option(COURAGE_DEV_MENU "Enable ImGui dev menu" ON "NOT CMAKE_BUILD_TYPE STREQUAL Release" OFF)
@@ -172,11 +150,9 @@ target_compile_definitions(rainfall PUBLIC
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     cmake_policy(SET CMP0079 NEW)
     target_compile_definitions(rainfall PUBLIC PLATFORM_IOS=1)
-    target_link_libraries(rainfall PUBLIC vkd3d_shader)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Android")
     cmake_policy(SET CMP0079 NEW)
     target_compile_definitions(rainfall PUBLIC PLATFORM_ANDROID=1)
-    target_link_libraries(rainfall PUBLIC vkd3d_shader SPIRV-Tools-opt SPIRV-Tools-static)
 endif()
 
 if(USE_TRACY)
@@ -208,7 +184,6 @@ if(NOT TARGET fmt::fmt)
     )
 endif()
 
-include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/dxc.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/creact.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/modding.cmake)
 

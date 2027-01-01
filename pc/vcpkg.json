@@ -4,7 +4,6 @@
   "dependencies": [
     "xxhash",
     "sdl3",
-    "sdl3-shadercross",
     "spdlog",
     "zlib",
     "libffi",

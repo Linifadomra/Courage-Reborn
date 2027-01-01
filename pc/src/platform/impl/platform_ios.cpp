@@ -11,10 +11,6 @@ namespace cr::platform::impl {
         return "iOS (SDL)";
     }
 
-    const char* PlatformIOS::GetDefaultGpuDriver() const {
-        return nullptr;
-    }
-
     bool PlatformIOS::SupportsProcessRelaunch() const {
         return false;
     }

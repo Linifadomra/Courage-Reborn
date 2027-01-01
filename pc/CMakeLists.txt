@@ -219,13 +219,20 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/setup/arch.cmake)
 # Dependencies
 # =============================================================================
 
-set(RAINFALL_SHADERCROSS_FROM_SOURCE ON CACHE BOOL "" FORCE)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps/dependencies.cmake)
+
+get_property(_cr_slang_runtime GLOBAL PROPERTY STRATUS_SLANG_RUNTIME)
+if((APPLE OR WIN32) AND _cr_slang_runtime)
+    add_custom_command(TARGET courage POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${_cr_slang_runtime} "$<TARGET_FILE_DIR:courage>"
+        VERBATIM)
+endif()
 
 if(CR_UI_CREACT)
     target_link_libraries(courage PRIVATE creact creact::module_svg_raster ZLIB::ZLIB)
-    if(BUILD_SWITCH)
-        target_link_libraries(courage PRIVATE creact::nx)
+    if(TARGET creact_stratus)
+        target_link_libraries(courage PRIVATE creact::stratus)
+        target_compile_definitions(courage PRIVATE CR_UI_STRATUS=1)
     endif()
     target_compile_definitions(courage PRIVATE CR_UI_CREACT=1)
     target_include_directories(courage PRIVATE ${nlohmann_json_SOURCE_DIR}/include)
@@ -253,7 +260,6 @@ if(CR_UI_CREACT)
     set(_cr_stage_ui_command ${CMAKE_COMMAND}
         -DUI_DIST_DIR=${CR_UI_DIST_DIR}
         -DUI_TARGET_DIR=${_cr_ui_target_dir}
-        -DUI_SHADER_DIR=${CREACT_STAGED_SHADER_DIR}
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/stage_ui.cmake)
 
     if(_cr_stage_ui_without_link)
@@ -262,14 +268,11 @@ if(CR_UI_CREACT)
             OUTPUT "${_cr_ui_staged_stamp}"
             COMMAND ${_cr_stage_ui_command}
             COMMAND ${CMAKE_COMMAND} -E touch "${_cr_ui_staged_stamp}"
-            DEPENDS "${CR_UI_STAMP}" ${CREACT_SHADER_FILES} "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/stage_ui.cmake"
+            DEPENDS "${CR_UI_STAMP}" "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/stage_ui.cmake"
             COMMENT "courage: staging the creact UI"
             VERBATIM)
         add_custom_target(cr_stage_ui DEPENDS "${_cr_ui_staged_stamp}")
         add_dependencies(cr_stage_ui cr_creact_ui_dist)
-        if(TARGET ${CREACT_SHADER_TARGET})
-            add_dependencies(cr_stage_ui ${CREACT_SHADER_TARGET})
-        endif()
         add_dependencies(courage cr_stage_ui)
     else()
         add_custom_command(TARGET courage POST_BUILD COMMAND ${_cr_stage_ui_command} VERBATIM)
@@ -382,7 +385,6 @@ if(APPLE)
         "-framework CoreFoundation"
         "-framework Metal"
         "-framework Foundation"
-        "-weak_framework MetalFX"
     )
     if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
         target_link_libraries(courage PRIVATE
@@ -415,53 +417,10 @@ configure_file(
 # Post-Build Assets & Dynamic Libraries Copying
 # =============================================================================
 
-foreach(_runtime_dep dxcompiler dxildll)
-    if(TARGET ${_runtime_dep})
-        add_custom_command(TARGET courage POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                "$<TARGET_FILE:${_runtime_dep}>" "$<TARGET_FILE_DIR:courage>"
-            VERBATIM)
-    endif()
-endforeach()
-
 if(WIN32 AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.21)
     add_custom_command(TARGET courage POST_BUILD
         COMMAND "$<$<BOOL:$<TARGET_RUNTIME_DLLS:courage>>:${CMAKE_COMMAND};-E;copy_if_different;$<TARGET_RUNTIME_DLLS:courage>;$<TARGET_FILE_DIR:courage>>"
         COMMAND_EXPAND_LISTS)
-endif()
-
-if(NOT APPLE AND TARGET DirectXShaderCompiler::dxcompiler)
-    foreach(_dxc_imported DirectXShaderCompiler::dxcompiler DirectXShaderCompiler::dxil)
-        if(TARGET ${_dxc_imported})
-            get_target_property(_dxc_imported_loc ${_dxc_imported} IMPORTED_LOCATION)
-            if(_dxc_imported_loc AND _dxc_imported_loc MATCHES "\.(dll|so|dylib)$")
-                add_custom_command(TARGET courage POST_BUILD
-                    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                        "${_dxc_imported_loc}" "$<TARGET_FILE_DIR:courage>"
-                    VERBATIM)
-            endif()
-        endif()
-    endforeach()
-endif()
-
-# Runs last so it wins over any dxcompiler.dll copied by the rules above.
-if(WIN32 AND CR_DXC_RUNTIME_DLL)
-    add_custom_command(TARGET courage POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${CR_DXC_RUNTIME_DLL}" "$<TARGET_FILE_DIR:courage>"
-        VERBATIM)
-endif()
-
-if(APPLE AND TARGET DirectXShaderCompiler::dxcompiler)
-    get_target_property(_dxc_loc DirectXShaderCompiler::dxcompiler IMPORTED_LOCATION)
-    if(_dxc_loc)
-        get_filename_component(_dxc_dir "${_dxc_loc}" DIRECTORY)
-        set_property(TARGET courage APPEND PROPERTY BUILD_RPATH "${_dxc_dir}")
-        add_custom_command(TARGET courage POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                "${_dxc_loc}" "$<TARGET_FILE_DIR:courage>"
-            VERBATIM)
-    endif()
 endif()
 
 if(USE_TRACY)

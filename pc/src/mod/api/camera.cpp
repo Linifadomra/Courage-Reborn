@@ -36,7 +36,7 @@ namespace cr::mod {
                 return 1;
             }
             const lookat_class &lookat = camera->view.lookat;
-            lua_createtable(L, 0, 5);
+            lua_createtable(L, 0, 7);
             setVector(L, "eye", lookat.eye);
             setVector(L, "target", lookat.center);
             setVector(L, "up", lookat.up);
@@ -44,6 +44,10 @@ namespace cr::mod {
             lua_setfield(L, -2, "angle_y");
             lua_pushnumber(L, camera->view.fovy);
             lua_setfield(L, -2, "fovy");
+            lua_pushnumber(L, camera->view.near);
+            lua_setfield(L, -2, "near");
+            lua_pushnumber(L, camera->view.far);
+            lua_setfield(L, -2, "far");
             return 1;
         }
     }

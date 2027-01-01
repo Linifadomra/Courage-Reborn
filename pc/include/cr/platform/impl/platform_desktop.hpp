@@ -22,7 +22,6 @@ namespace cr::platform::impl {
         void PumpEvents() override;
         bool InitVideo() override;
 
-        const char* GetDefaultGpuDriver() const override;
         bool SupportsProcessRelaunch() const override;
         bool SupportsOpenGLBackend() const override;
         float MinRenderScale() const override;
@@ -32,7 +31,6 @@ namespace cr::platform::impl {
         bool ShowSimpleMessageBox(MessageBoxFlags flags, const char* title, const char* message, void* window) override;
 
     protected:
-        void ApplyDefaultGpuDriverHint();
 
         virtual void InstallEmergencyExit();
         virtual void OnInitialized() {}

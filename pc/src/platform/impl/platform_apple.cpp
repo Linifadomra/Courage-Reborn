@@ -20,10 +20,6 @@ namespace cr::platform::impl {
         return "macOS (SDL)";
     }
 
-    const char* PlatformApple::GetDefaultGpuDriver() const {
-        return nullptr;
-    }
-
     size_t PlatformApple::GetMemoryFootprint() const {
         task_vm_info_data_t info;
         mach_msg_type_number_t count = TASK_VM_INFO_COUNT;

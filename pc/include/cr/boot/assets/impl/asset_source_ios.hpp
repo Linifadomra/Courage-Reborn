@@ -3,9 +3,13 @@
 #include "cr/boot/assets/iasset_source.hpp"
 #include "cr/platform/iplatform.hpp"
 
+#include <functional>
 #include <string>
 
 namespace cr::boot::assets::impl {
+    bool pickDiscImage(std::function<void(const char *)> done);
+    void releaseDiscImage(const std::string &path);
+
     class AssetSourceIOS : public cr::boot::assets::IAssetSource {
     public:
         explicit AssetSourceIOS(cr::platform::IPlatform& platform);
@@ -15,9 +19,6 @@ namespace cr::boot::assets::impl {
         bool AcquireDiscImage(std::string& outPath) override;
 
     private:
-        void ReleaseScopedAccess();
-
         cr::platform::IPlatform& mPlatform;
-        void* mScopedUrl = nullptr;
     };
 }

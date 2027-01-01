@@ -3,7 +3,14 @@ import type { TSetupButton, TSetupState } from "@/types/setup";
 
 const quit: TSetupButton = { action: ESetupAction.Quit, label: "Quit", danger: true };
 
-export function setupButtons({ step, path, isFolder }: TSetupState): readonly TSetupButton[] {
+export function setupButtons({ step, path, isFolder, filesOnly }: TSetupState): readonly TSetupButton[] {
+  const offered = allButtons(step, path, isFolder);
+  if (!filesOnly) return offered;
+
+  return offered.filter(({ action }) => action !== ESetupAction.BrowseFolder && action !== ESetupAction.ModeDisc);
+}
+
+function allButtons(step: ESetupStep, path: string, isFolder: boolean): readonly TSetupButton[] {
   if (step === ESetupStep.Pick) {
     return [
       { action: ESetupAction.Browse, label: "Browse Disc" },

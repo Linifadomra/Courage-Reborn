@@ -27,9 +27,10 @@ enum AspectRatio {
 };
 
 enum BackendChoice {
-    AUTO     = 0,
-    SDL3_GPU = 1,
-    OPENGL   = 2
+    AUTO   = 0,
+    VULKAN = 1,
+    OPENGL = 2,
+    D3D12  = 3
 };
 
 enum CreactMode {

@@ -3,12 +3,14 @@
 #include "cr/mod/context.hpp"
 #include "cr/utility/log.hpp"
 #include <rainfall/render/gpu/gpu_pipeline.h>
+#include <rainfall/render/rf/post_process.h>
 
 #include <lua.h>
 #include <lualib.h>
 #include <sol/sol.hpp>
 
 #include <algorithm>
+#include <cstring>
 #include <shared_mutex>
 #include <string>
 #include <unordered_map>
@@ -28,6 +30,55 @@ void reindexNames() {
     for (size_t i = 0; i < s_shaders.size(); ++i) {
         s_shaderByName[s_shaders[i].name] = i;
     }
+}
+
+struct PostEffect {
+    rainfall::postprocess::EffectID id;
+    std::string modId;
+    std::string name;
+};
+
+std::vector<PostEffect> s_postEffects;
+
+template <class Predicate>
+bool removePostEffects(Predicate matches) {
+    return std::erase_if(s_postEffects, [&](const PostEffect& effect) {
+        if (!matches(effect)) return false;
+        rainfall::postprocess::unregisterEffect(effect.id);
+        return true;
+    }) > 0;
+}
+
+bool ownsPostEffect(rainfall::postprocess::EffectID id) {
+    const auto& modId = activeModId();
+    return std::any_of(s_postEffects.begin(), s_postEffects.end(), [&](const PostEffect& effect) {
+        return effect.id == id && effect.modId == modId;
+    });
+}
+
+sol::optional<int> registerPostEffect(const char* name, const char* source) {
+    if (!name || !source) return sol::nullopt;
+    const std::string modId = activeModId();
+    removePostEffects([&](const PostEffect& effect) { return effect.modId == modId && effect.name == name; });
+
+    const rainfall::postprocess::EffectDesc desc{source, rainfall::postprocess::kMaxUniformSize, name};
+    const auto id = rainfall::postprocess::registerEffect(&desc);
+    if (!id) return sol::nullopt;
+    s_postEffects.push_back({id, modId, name});
+    return static_cast<int>(id);
+}
+
+bool setPostEffectParams(int id, const sol::table& values) {
+    if (!ownsPostEffect(id)) return false;
+    float params[rainfall::postprocess::kMaxUniformSize / sizeof(float)] = {};
+    const size_t count = std::min(values.size(), std::size(params));
+    for (size_t i = 0; i < count; ++i) {
+        params[i] = values.get_or(i + 1, 0.0f);
+    }
+    void* uniforms = rainfall::postprocess::effectGetUniforms(id);
+    if (!uniforms) return false;
+    std::memcpy(uniforms, params, sizeof(params));
+    return true;
 }
 
 } // namespace
@@ -145,6 +196,7 @@ int ShaderManager::registerSource(std::string_view modId, const char *name, cons
 
 void ShaderManager::releaseMod(std::string_view modId) {
     if (modId.empty()) return;
+    removePostEffects([modId](const PostEffect& effect) { return effect.modId == modId; });
     bool hadActive = false;
     {
         std::unique_lock lock(s_shaderMutex);
@@ -164,6 +216,7 @@ void ShaderManager::releaseMod(std::string_view modId) {
 }
 
 void ShaderManager::shutdown() {
+    removePostEffects([](const PostEffect&) { return true; });
     {
         std::unique_lock lock(s_shaderMutex);
         s_shaders.clear();
@@ -225,6 +278,22 @@ int openCourageShaders(lua_State *L) {
             list[i + 1] = item;
         }
         return list;
+    };
+
+    shaders["register_post"] = registerPostEffect;
+
+    shaders["set_post_enabled"] = [](int id, bool enabled) -> bool {
+        if (!ownsPostEffect(id)) return false;
+        rainfall::postprocess::setEnabled(id, enabled);
+        return true;
+    };
+
+    shaders["set_post_params"] = setPostEffectParams;
+
+    shaders["remove_post"] = [](int id) -> bool {
+        return ownsPostEffect(id) && removePostEffects([id](const PostEffect& effect) {
+            return effect.id == static_cast<rainfall::postprocess::EffectID>(id);
+        });
     };
 
     sol::stack::push(L, shaders);

@@ -13,7 +13,6 @@ APP_BUNDLE="$BUILD_DIR/CourageReborn.app"
 MACOS_DIR="$APP_BUNDLE/Contents/MacOS"
 RESOURCES_DIR="$APP_BUNDLE/Contents/Resources"
 DEPS_DIR="$BUILD_DIR/_deps"
-DXC_LIB_DIR="/opt/mac/dxc-macos/lib"
 SYMBOL_DIR="$BUILD_DIR/CourageReborn.dSYM"
 SYMBOL_FILE="$BUILD_DIR/CourageReborn-macos-arm64-dSYM.zip"
 
@@ -32,20 +31,6 @@ if [[ -d "$DEPS_DIR" ]]; then
     find "$DEPS_DIR" -maxdepth 2 -name 'lib*.0.dylib' \
         -exec cp -Lf {} "$MACOS_DIR/" \;
 fi
-
-if ! compgen -G "$RESOURCES_DIR/ui/shaders/*.msl" >/dev/null; then
-    echo "Error: no Metal UI shaders in $RESOURCES_DIR/ui/shaders"
-    exit 1
-fi
-
-echo "==> Copying shader compiler..."
-for library in libdxcompiler.dylib libdxil.dylib; do
-    if [[ ! -f "$DXC_LIB_DIR/$library" ]]; then
-        echo "Error: required file not found: $DXC_LIB_DIR/$library"
-        exit 1
-    fi
-    cp -Lf "$DXC_LIB_DIR/$library" "$MACOS_DIR/"
-done
 
 if [[ -d "$MACOS_DIR/CourageReborn.dSYM" ]]; then
     rm -rf "$SYMBOL_DIR"

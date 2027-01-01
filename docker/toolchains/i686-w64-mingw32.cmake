@@ -21,9 +21,3 @@ set(ENV{PKG_CONFIG_LIBDIR} "/opt/llvm-mingw/${MINGW_PREFIX}/lib/pkgconfig")
 set(ENV{PKG_CONFIG_SYSROOT_DIR} "/opt/llvm-mingw/${MINGW_PREFIX}")
 
 set(PC_32BIT OFF CACHE BOOL "Build 32-bit" FORCE)
-
-# DXC paths for Windows cross-compile (pre-populated to bypass find_package root-path restrictions)
-set(DirectXShaderCompiler_INCLUDE_PATH "/opt/dxc/windows/inc" CACHE PATH "")
-set(DirectXShaderCompiler_dxcompiler_BINARY "/opt/dxc/windows/bin/x86/dxcompiler.dll" CACHE FILEPATH "")
-set(DirectXShaderCompiler_dxcompiler_LIBRARY "/opt/dxc/windows/lib/x86/dxcompiler.lib" CACHE FILEPATH "")
-set(DirectXShaderCompiler_dxil_BINARY "/opt/dxc/windows/bin/x86/dxil.dll" CACHE FILEPATH "")

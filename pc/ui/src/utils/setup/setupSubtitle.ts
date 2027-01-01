@@ -19,7 +19,10 @@ export function setupSubtitle(setup: TSetupState): string {
     if (setup.isFolder) {
       return "Swap Statically (recommended) runs best but uses more storage. Keep Unswapped uses less storage but lowers performance.";
     }
-    return "Extract & Swap (recommended) runs best but uses the most storage. Extract (Unswapped) uses less storage but lowers performance. Use Disc Directly uses the least storage but has the lowest performance.";
+    const extracting = "Extract & Swap (recommended) runs best but uses the most storage. Extract (Unswapped) uses less storage but lowers performance.";
+    if (setup.filesOnly) return extracting;
+    return `${extracting} Use Disc Directly uses the least storage but has the lowest performance.`;
   }
+  if (setup.step === ESetupStep.Pick && setup.filesOnly) return "Courage Reborn needs a copy of your own Twilight Princess disc to begin.";
   return subtitles[setup.step];
 }
