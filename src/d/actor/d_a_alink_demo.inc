@@ -1236,6 +1236,12 @@ BOOL daAlink_c::checkFinalBattle() {
 }
 
 BOOL daAlink_c::checkRestartDead(int i_dmgAmount, BOOL i_checkZoraMag) {
+#if PLATFORM_PC
+    if (Config::cheats.infinite_health.value) {
+        return FALSE;
+    }
+#endif
+
     i_dmgAmount *= (int)damageMagnification(i_checkZoraMag, 1);
 
     if (mProcID != PROC_DEAD && i_dmgAmount >= dComIfGs_getLife() && !checkMagicArmorNoDamage() &&
@@ -2234,6 +2240,13 @@ void daAlink_c::setGetSubBgm(int i_itemNo) {
 
 BOOL daAlink_c::checkTreasureRupeeReturn(int i_itemNo) const {
     static const int dummy = 0;
+
+#if PLATFORM_PC
+    // The wallet is always full, so Link would put every chest's rupees back
+    if (Config::cheats.infinite_rupees.value) {
+        return false;
+    }
+#endif
 
     if (i_itemNo == dItemNo_LINKS_SAVINGS_e) {
         i_itemNo = dItemNo_PURPLE_RUPEE_e;

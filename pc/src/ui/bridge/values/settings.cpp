@@ -24,6 +24,16 @@ namespace cr::ui::bridge {
                 };
             }
 
+            if (option.type == OptionType::Action) {
+                return Json{
+                    {"kind", "action"},
+                    {"id", option.actionId},
+                    {"label", option.label},
+                    {"description", option.description},
+                    {"note", option.note},
+                };
+            }
+
             const settings::Entry *entry = settings::findByTarget(option.valueAddress());
             if (entry == nullptr)
                 return std::nullopt;
@@ -124,6 +134,8 @@ namespace cr::ui::bridge {
                     for (int slot = 0; slot < 2; slot++)
                         result[bindingSettingId(action, slot)] = bindingName(action, slot);
                 }
+                for (const MenuOption *option: settings::actions())
+                    result[option->actionId] = option->actionStatus();
                 return result;
             }
         };

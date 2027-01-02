@@ -1,6 +1,7 @@
 #include "cr/core/settings/catalog.hpp"
 
 #include "cr/audio/volume.hpp"
+#include "cr/cheats/cheats.hpp"
 #include "cr/core/config/config.hpp"
 #include "cr/core/frames/vdt.hpp"
 #include "cr/core/render/render.hpp"
@@ -145,6 +146,17 @@ std::vector<MenuItem> nativeOnly(const std::vector<MenuItem>& items) {
         }
     }
     return out;
+}
+
+void collectActions(const std::vector<MenuItem>& items, std::vector<const MenuOption*>& out) {
+    for (const MenuItem& item : items) {
+        if (const auto* option = std::get_if<MenuOption>(&item)) {
+            if (option->type == OptionType::Action && option->actionId[0] != '\0')
+                out.push_back(option);
+        } else if (const auto* category = std::get_if<MenuCategory>(&item)) {
+            collectActions(category->contents, out);
+        }
+    }
 }
 
 }  // namespace
@@ -586,6 +598,65 @@ const std::vector<MenuItem>& rootItems() {
                     .boolPtr = &Config::enhancements.disable_lament_battle_music.value}},
             }},
         }},
+        MenuCategory{"Cheats", "Infinite items and instant collections", {
+            MenuCategory{"Survival", {
+                MenuOption{{
+                    .label = "Infinite Health",
+                    .description = "Your hearts stay full",
+                    .boolPtr = &Config::cheats.infinite_health.value}},
+                MenuOption{{
+                    .label = "Infinite Oxygen",
+                    .description = "Link never runs out of air underwater",
+                    .boolPtr = &Config::cheats.infinite_oxygen.value}},
+            }},
+            MenuCategory{"Epona", {
+                MenuOption{{
+                    .label = "Infinite Epona Boost",
+                    .description = "Epona's spurs never run out",
+                    .boolPtr = &Config::cheats.infinite_epona_boost.value}},
+            }},
+            MenuCategory{"Items", {
+                MenuOption{{
+                    .label = "Infinite Rupees",
+                    .description = "Your wallet stays full",
+                    .note = "Saving keeps the full wallet, even after you turn this off",
+                    .boolPtr = &Config::cheats.infinite_rupees.value}},
+                MenuOption{{
+                    .label = "Infinite Lantern Oil",
+                    .description = "The lantern never runs out of oil",
+                    .boolPtr = &Config::cheats.infinite_oil.value}},
+                MenuOption{{
+                    .label = "Infinite Arrows",
+                    .description = "Your quiver stays full",
+                    .boolPtr = &Config::cheats.infinite_arrows.value}},
+                MenuOption{{
+                    .label = "Infinite Bombs",
+                    .description = "Bomb bags that hold bombs stay full",
+                    .boolPtr = &Config::cheats.infinite_bombs.value}},
+                MenuOption{{
+                    .label = "Infinite Slingshot Seeds",
+                    .description = "The slingshot never runs out of seeds",
+                    .boolPtr = &Config::cheats.infinite_seeds.value}},
+            }},
+            MenuCategory{"Collection", {
+                MenuOption{{
+                    .label = "All Insects",
+                    .description = "Catch all 24 golden insects, ready to give to Agitha",
+                    .note = "Saving makes this permanent",
+                    .type = OptionType::Action,
+                    .actionId = "action.collect_insects",
+                    .actionStatus = cheats::insectsStatus,
+                    .onChange = [](float) { cheats::collectInsects(); }}},
+                MenuOption{{
+                    .label = "All Poe Souls",
+                    .description = "Get all 60 Poe souls, ready to show to Jovani",
+                    .note = "Saving makes this permanent",
+                    .type = OptionType::Action,
+                    .actionId = "action.collect_poes",
+                    .actionStatus = cheats::poesStatus,
+                    .onChange = [](float) { cheats::collectPoes(); }}},
+            }},
+        }},
         MenuCategory{"Freecam", "Fly the camera around freely", {
             MenuOption{{
                 .label = "Control Camera",
@@ -688,6 +759,15 @@ const std::vector<MenuItem>& rootItems() {
 const std::vector<MenuItem>& nativeItems() {
     static const std::vector<MenuItem> kNativeItems = nativeOnly(rootItems());
     return kNativeItems;
+}
+
+const std::vector<const MenuOption*>& actions() {
+    static const std::vector<const MenuOption*> kActions = [] {
+        std::vector<const MenuOption*> out;
+        collectActions(rootItems(), out);
+        return out;
+    }();
+    return kActions;
 }
 
 }  // namespace cr::settings

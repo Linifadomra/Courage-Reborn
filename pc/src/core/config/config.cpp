@@ -26,6 +26,7 @@ AudioConfig Config::audio;
 CosmeticsConfig Config::cosmetics;
 UpdaterConfig Config::updater;
 FreecamConfig Config::freecam;
+CheatsConfig Config::cheats;
 
 static const std::string& configDir() {
     static const std::string dir = [] {
@@ -64,7 +65,7 @@ bool Config::ConfigExists() {
 
 const void Config::ParseConfig() {
     parseConfiguration(configDir() + CONFIG_FILENAME, meta, paths, display, enhancements, input, game,
-                       audio, cosmetics, updater, freecam);
+                       audio, cosmetics, updater, freecam, cheats);
 }
 
 static bool readOnly = false;
@@ -77,7 +78,7 @@ const void Config::WriteConfig() {
     if (readOnly)
         return;
     std::string path = configDir() + CONFIG_FILENAME;
-    writeConfiguration(path, meta, paths, display, enhancements, input, game, audio, cosmetics, updater, freecam);
+    writeConfiguration(path, meta, paths, display, enhancements, input, game, audio, cosmetics, updater, freecam, cheats);
 #ifndef _WIN32
     int fd = open(path.c_str(), O_RDONLY);
     if (fd >= 0) {

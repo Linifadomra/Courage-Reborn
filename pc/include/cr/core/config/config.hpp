@@ -386,6 +386,33 @@ struct FreecamConfig {
     }
 };
 
+/* Cheats */
+// Kept out of EnhancementConfig so that quality-of-life presets never touch them
+struct CheatsConfig {
+    const char* header = "cheats";
+    ConfigEntry<bool> infinite_health      = CONFIG_ENTRY_BOOLEAN("infinite_health");
+    ConfigEntry<bool> infinite_oxygen      = CONFIG_ENTRY_BOOLEAN("infinite_oxygen");
+    ConfigEntry<bool> infinite_epona_boost = CONFIG_ENTRY_BOOLEAN("infinite_epona_boost");
+    ConfigEntry<bool> infinite_rupees      = CONFIG_ENTRY_BOOLEAN("infinite_rupees");
+    ConfigEntry<bool> infinite_oil         = CONFIG_ENTRY_BOOLEAN("infinite_oil");
+    ConfigEntry<bool> infinite_arrows      = CONFIG_ENTRY_BOOLEAN("infinite_arrows");
+    ConfigEntry<bool> infinite_bombs       = CONFIG_ENTRY_BOOLEAN("infinite_bombs");
+    ConfigEntry<bool> infinite_seeds       = CONFIG_ENTRY_BOOLEAN("infinite_seeds");
+
+    auto entries() {
+        return std::tie(
+            infinite_health,
+            infinite_oxygen,
+            infinite_epona_boost,
+            infinite_rupees,
+            infinite_oil,
+            infinite_arrows,
+            infinite_bombs,
+            infinite_seeds
+        );
+    }
+};
+
 /* Cosmetics */
 struct CosmeticsConfig {
     const char* header = "cosmetics";
@@ -468,6 +495,7 @@ public:
     static CosmeticsConfig cosmetics;
     static UpdaterConfig updater;
     static FreecamConfig freecam;
+    static CheatsConfig cheats;
     
     /* Enum <-> String Helpers */
     static WindowMode strWindowMode(const char* windowMode);    // Throws runtime_error if not valid windowMode

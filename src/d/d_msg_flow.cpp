@@ -15,6 +15,10 @@
 #include "SSystem/SComponent/c_math.h"
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/core/config/config.hpp"
+#endif
+
 #if PC_MOD
 #include "cr/mod/bmg.hpp"
 #endif
@@ -890,6 +894,12 @@ u16 dMsgFlow_c::query004(mesg_flow_node_branch* i_flowNode_p, fopAc_ac_c* i_spea
 
     if (prm0 == 0) {
         ret = dComIfGs_getRupee() < dComIfGs_getRupeeMax();
+#if PLATFORM_PC
+        // Never report a full wallet, or characters would refuse to pay Link
+        if (Config::cheats.infinite_rupees.value) {
+            ret = true;
+        }
+#endif
     } else {
         ret = dComIfGs_getRupee() < prm0;
     }

@@ -1122,6 +1122,8 @@ void dMenuCust_Settings_c::processOptionListInput() {
         if (opt.type == OptionType::Action) {
             seConfirm();
             commitOption(opt, 0);
+            if (opt.actionStatus)
+                updateAllSlotText();
         } else if (opt.type == OptionType::Rebind) {
             seConfirm();
             openRebindDialog(opt);
@@ -1554,8 +1556,9 @@ void dMenuCust_Settings_c::updateSlotText(int slot, const MenuOption* opt, bool 
             break;
         }
         case OptionType::Action: {
+            const char* text = opt->actionStatus ? opt->actionStatus() : opt->actionText.c_str();
             for (int j = 0; j < 2; j++)
-                mpValueTb[slot][j]->setString(0x40, opt->actionText.c_str());
+                mpValueTb[slot][j]->setString(0x40, text);
             break;
         }
         case OptionType::Rebind: {

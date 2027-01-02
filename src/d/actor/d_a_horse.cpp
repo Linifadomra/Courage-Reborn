@@ -20,6 +20,10 @@
 #include <cmath>
 #include <cstring>
 
+#if PLATFORM_PC
+#include "cr/core/config/config.hpp"
+#endif
+
 
 #define ANM_HS_BACK_WALK           6
 #define ANM_HS_WALK_START          7
@@ -3329,13 +3333,25 @@ void daHorse_c::resetNeckAnime() {
 }
 
 void daHorse_c::setLashCnt() {
+#if PLATFORM_PC
+    const bool infiniteBoost = Config::cheats.infinite_epona_boost.value;
+    if (infiniteBoost) {
+        m_lashCnt = 6;
+        m_lashRecoverTime = 0;
+    }
+#else
+    const bool infiniteBoost = false;
+#endif
+
     if (checkEndResetStateFlg0(ERFLG0_UNK_8) && checkStateFlg0(FLG0_UNK_1)) {
         dComIfGp_getVibration().StartShock(VIBMODE_S_POWER4, 1, cXyz(0.0f, 1.0f, 0.0f));
 
         if (checkStateFlg0(FLG0_PLAYER_BACK_RIDE_LASH) || m_lashCnt > 0) {
             mDoAud_seStart(Z2SE_WHIP_HORSE, NULL, 0, 0);
 
-            if (!checkStateFlg0(FLG0_PLAYER_BACK_RIDE_LASH)) {
+            if (infiniteBoost) {
+                offStateFlg0(FLG0_PLAYER_BACK_RIDE_LASH);
+            } else if (!checkStateFlg0(FLG0_PLAYER_BACK_RIDE_LASH)) {
                 m_lashCnt--;
                 if (m_lashCnt == 0) {
                     m_lashRecoverTime = m_hio->m.full_spur_recovery_time;

@@ -3,6 +3,7 @@
 
 #include "cr/core/config/config.hpp"
 #include "cr/core/input/setup.hpp"
+#include "cr/core/settings/catalog.hpp"
 #include "cr/utility/log.hpp"
 CR_FILENAME_LOGGER();
 
@@ -29,6 +30,7 @@ namespace cr::ui::bridge {
         public:
             Setting() {
                 on("setting/set", &Setting::set);
+                on("setting/action", &Setting::runAction);
                 on("setting/rebind", &Setting::rebind);
                 on("setting/rebind-cancel", &Setting::rebindCancel);
 
@@ -98,6 +100,23 @@ namespace cr::ui::bridge {
 
                 settings::set(*entry, *value);
                 settings::save();
+            }
+
+            void runAction(const Json &message) {
+                const std::string id = message.value("id", "");
+                for (const MenuOption *option: settings::actions()) {
+                    if (id != option->actionId)
+                        continue;
+
+                    option->onChange(0.0f);
+                    emit({
+                        {"type", "setting/changed"},
+                        {"id", id},
+                        {"value", option->actionStatus()},
+                    });
+                    return;
+                }
+                LOG_WARN("setting/action: unknown id {}", id);
             }
 
             void rebind(const Json &message) {

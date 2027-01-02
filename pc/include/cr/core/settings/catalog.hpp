@@ -66,6 +66,8 @@ struct MenuOption {
     void (*onChange)(float newVal) = nullptr;
 
     std::string actionText = "";
+    const char* actionId = "";
+    const char* (*actionStatus)() = nullptr;
 
     [[nodiscard]] float cycleAdvance(int dir) const {
         assert(type == OptionType::Cycle);
@@ -179,6 +181,8 @@ struct MenuOption {
         std::vector<const char*> choices = {};
         std::vector<float> rawValues = {};
         const std::string actionText = "";
+        const char* actionId = "";
+        const char* (*actionStatus)() = nullptr;
         float  sliderMin       = 0.0f;
         float  sliderMax       = 100;
         float  sliderStep      = 1.0f;
@@ -202,6 +206,7 @@ struct MenuOption {
         , valuePtr(i.valuePtr), fvaluePtr(i.fvaluePtr), boolPtr(i.boolPtr)
         , unit(i.unit), confirmOnChange(i.confirmOnChange), preview(i.preview), target(i.target)
         , onChange(i.onChange), actionText(i.actionText)
+        , actionId(i.actionId), actionStatus(i.actionStatus)
     {}
 };
 
@@ -226,6 +231,9 @@ namespace cr::settings {
 const std::vector<MenuItem>& rootItems();
 
 const std::vector<MenuItem>& nativeItems();
+
+// Every Action option that the CR menu can run, which are those with an actionId
+const std::vector<const MenuOption*>& actions();
 }
 
 #endif

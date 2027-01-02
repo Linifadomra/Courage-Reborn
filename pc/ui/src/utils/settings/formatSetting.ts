@@ -10,5 +10,7 @@ export function formatSetting(item: TSettingItem, value: TSettingValue | undefin
 
   if (item.kind === ESettingKind.Controls) return "Open";
 
+  if (item.kind === ESettingKind.Action) return typeof value === "string" ? value : "";
+
   return "";
 }

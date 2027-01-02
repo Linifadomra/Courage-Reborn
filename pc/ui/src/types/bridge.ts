@@ -64,6 +64,7 @@ export enum EDispatchType {
   SetupFinish = "setup/finish",
   PlayStyleChoose = "playstyle/choose",
   SettingSet = "setting/set",
+  SettingAction = "setting/action",
   InputAssignPad = "input/assign-pad",
   InputSticksWatch = "input/sticks-watch",
   InputSticksTest = "input/sticks-test",
@@ -250,6 +251,7 @@ export type TCommand =
   | { type: EDispatchType.SetupFinish }
   | { type: EDispatchType.PlayStyleChoose; style: EPlayStyle; menuEnabled: boolean }
   | { type: EDispatchType.SettingSet; id: string; value: TSettingValue }
+  | { type: EDispatchType.SettingAction; id: string }
   | { type: EDispatchType.SettingRebind; action: number; slot: number; source: "keyboard" | "gamepad" }
   | { type: EDispatchType.SettingRebindCancel }
   | { type: EDispatchType.InputAssignPad; slot: number; id: number }

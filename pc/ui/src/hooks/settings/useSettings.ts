@@ -10,7 +10,7 @@ import { usePads } from "@/hooks/input/usePads";
 export function useSettings(): TSettings {
   const bridge = useAppBridge();
   const schema = useBridgeQuery(bridge, EBridgeQuery.SettingsSchema);
-  const { values, set } = useSettingValues();
+  const { values, set, run } = useSettingValues();
 
   const { pads, assign } = usePads();
 
@@ -24,5 +24,6 @@ export function useSettings(): TSettings {
     schema: schema.data?.map((category) => withPadSlots(groupControls(category), pads)) ?? null,
     values: { ...values, ...padSlotValues(pads) },
     set: change,
+    run,
   };
 }

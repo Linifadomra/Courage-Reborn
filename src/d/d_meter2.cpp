@@ -25,6 +25,8 @@
 #include <cstring>
 
 #if PLATFORM_PC
+#include "cr/cheats/cheats.hpp"
+#include "cr/core/config/config.hpp"
 #include "cr/freecam/freecam.hpp"
 #endif
 
@@ -269,6 +271,10 @@ int dMeter2_c::_execute() {
     checkStatus();
     mpMeterDraw->exec(mStatus);
 
+#if PLATFORM_PC
+    cr::cheats::update();
+#endif
+
     moveLife();
     moveKantera();
     moveOxygen();
@@ -418,6 +424,13 @@ int dMeter2_c::emphasisButtonDelete() {
 }
 
 void dMeter2_c::setLifeZero() {
+#if PLATFORM_PC
+    // This death is scripted, and the cheat would refill the hearts before it happens
+    if (Config::cheats.infinite_health.value) {
+        daPy_getPlayerActorClass()->onForceGameOver();
+        return;
+    }
+#endif
     dComIfGs_setLife(1);
     setNowLifeGauge(1);
     dComIfGp_setItemLifeCount(-1.0f, 0);

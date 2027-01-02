@@ -11,7 +11,7 @@ function desktopPauseSettings(ui: TUiScale): TSettingsLayout {
   const content = pageContent(ui);
   const area = snapBox({ ...content, width: Math.round(content.width * areaShare) });
 
-  return settingsLayout(ui, area, area.width);
+  return settingsLayout(ui, area, area.width, ui.px(16));
 }
 
 export function pauseSettingsLayout(ui: TUiScale): TSettingsLayout {

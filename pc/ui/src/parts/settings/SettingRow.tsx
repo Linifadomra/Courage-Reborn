@@ -7,6 +7,7 @@ import { useUiScale } from "@/hooks";
 import { useScrollIntoView } from "@/hooks/lists/useScrollIntoView";
 import { ArrowButton } from "@/components/buttons/ArrowButton/ArrowButton";
 import { formatSetting } from "@/utils/settings/formatSetting";
+import { isPressed } from "@/utils/settings/isPressed";
 import { rowGeometry } from "@/utils/settings/rowGeometry";
 import { stepSetting } from "@/utils/settings/stepSetting";
 import { SettingPill } from "./SettingPill";
@@ -41,7 +42,7 @@ export function SettingRow({ item, value, width, height, font, selected, followe
     anchorRef?.(handle);
   };
 
-  const opens = item.kind === ESettingKind.Controls;
+  const pressed = isPressed(item);
 
   const step = (delta: number): void => {
     const next = stepSetting(item, value, delta);
@@ -52,9 +53,9 @@ export function SettingRow({ item, value, width, height, font, selected, followe
     <box
       className="settingRowArrow"
       style={{ width: geometry.arrowHitWidth, height: geometry.arrowHitHeight }}
-      onClick={selected && !opens ? () => step(delta) : undefined}
+      onClick={selected && !pressed ? () => step(delta) : undefined}
     >
-      {selected && !opens && <ArrowButton direction={direction} size={geometry.arrowSize} onPress={() => step(delta)} />}
+      {selected && !pressed && <ArrowButton direction={direction} size={geometry.arrowSize} onPress={() => step(delta)} />}
     </box>
   );
 
@@ -84,7 +85,7 @@ export function SettingRow({ item, value, width, height, font, selected, followe
             onDrag={onDrag}
           />
         ) : (
-          <box className="settingRowPillHit" style={{ width: geometry.controlWidth, height: geometry.controlHitHeight }} onClick={() => (opens ? onChange("") : step(1))}>
+          <box className="settingRowPillHit" style={{ width: geometry.controlWidth, height: geometry.controlHitHeight }} onClick={() => (pressed ? onChange("") : step(1))}>
             <SettingPill width={geometry.controlWidth} height={geometry.controlHeight} lit={selected}>
               {item.kind === ESettingKind.Toggle && (
                 <box

@@ -3,6 +3,7 @@ import { EMenuKey } from "@/types/input";
 import { ESettingKind, ESettingsZone } from "@/types/settings";
 import type { TControlsItem, TSettings, TSettingsFocus, TSettingValue, TValueItem } from "@/types/settings";
 import { useUiSound } from "@/hooks";
+import { isPressed } from "@/utils/settings/isPressed";
 import { nextRow } from "@/utils/settings/nextRow";
 import { stepSetting } from "@/utils/settings/stepSetting";
 import { useSettingConfirm } from "./useSettingConfirm";
@@ -74,6 +75,11 @@ export function useSettingsFocus(settings: TSettings): TSettingsFocus {
       return;
     }
 
+    if (item.kind === ESettingKind.Action) {
+      settings.run(item.id);
+      return;
+    }
+
     if (item.confirm) {
       confirm.choose(item, value);
       return;
@@ -107,7 +113,7 @@ export function useSettingsFocus(settings: TSettings): TSettingsFocus {
       if (following >= 0) stepRow(following);
     } else if (key === EMenuKey.Left) stepFocused(-1);
     else if (key === EMenuKey.Right) stepFocused(1);
-    else if (key === EMenuKey.Confirm && focusedItem?.kind === ESettingKind.Controls) change(focusedItem, "");
+    else if (key === EMenuKey.Confirm && focusedItem && isPressed(focusedItem)) change(focusedItem, "");
     else if (key === EMenuKey.Confirm && focusedItem?.kind !== ESettingKind.Slider) stepFocused(1);
   };
 

@@ -21,5 +21,7 @@ export function useSettingValues(): TSettingValueStore {
     bridge.dispatch({ type: EDispatchType.SettingSet, id, value });
   };
 
-  return { values: { ...stored.data, ...changed }, set };
+  const run = (id: string): void => bridge.dispatch({ type: EDispatchType.SettingAction, id });
+
+  return { values: { ...stored.data, ...changed }, set, run };
 }

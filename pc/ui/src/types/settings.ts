@@ -9,12 +9,14 @@ export type TSettingValues = Readonly<Record<string, TSettingValue>>;
 export type TSettingValueStore = {
   values: TSettingValues;
   set: (id: string, value: TSettingValue) => void;
+  run: (id: string) => void;
 };
 
 export type TSettings = {
   schema: readonly TSettingsCategory[] | null;
   values: TSettingValues;
   set: (id: string, value: TSettingValue) => void;
+  run: (id: string) => void;
 };
 
 export enum ESettingKind {
@@ -24,6 +26,7 @@ export enum ESettingKind {
   Select = "select",
   Rebind = "rebind",
   Controls = "controls",
+  Action = "action",
 }
 
 export enum ESliderUnit {
@@ -100,7 +103,17 @@ export type TControlsItem = {
   confirm?: boolean;
 };
 
-export type TValueItem = TToggleItem | TSliderItem | TSelectItem | TControlsItem;
+export type TActionItem = {
+  kind: ESettingKind.Action;
+  id: string;
+  label: string;
+  description: string;
+  note?: string;
+  preview?: boolean;
+  confirm?: boolean;
+};
+
+export type TValueItem = TToggleItem | TSliderItem | TSelectItem | TControlsItem | TActionItem;
 
 export type TRebind = {
   waitingId: string | null;
