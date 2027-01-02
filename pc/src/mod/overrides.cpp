@@ -67,6 +67,13 @@ namespace cr::mod::overrides {
         struct Source {
             fs::path path;
             std::string modId;
+            int order = 0;
+        };
+
+        struct Member {
+            std::string name;
+            const Source *source;
+            bool loose = false;
         };
 
         struct Stamp {
@@ -88,7 +95,7 @@ namespace cr::mod::overrides {
         };
 
         std::mutex sMutex;
-        std::unordered_map<std::string, Source> sFiles;
+        std::map<std::string, Source> sFiles;
         std::unordered_map<std::string, std::map<std::string, Source> > sMembers;
         std::unordered_map<std::string, Built> sBuilt;
         std::atomic<bool> sStale{true};
@@ -140,7 +147,7 @@ namespace cr::mod::overrides {
             return out;
         }
 
-        void addOverride(const fs::path &relative, const fs::path &file, const std::string &modId) {
+        void addOverride(const fs::path &relative, const fs::path &file, const std::string &modId, int order) {
             std::vector<std::string> parts;
             for (const fs::path &part: relative)
                 parts.push_back(lowerAscii(pathString(part)));
@@ -159,19 +166,19 @@ namespace cr::mod::overrides {
                 const std::string key = join(parts, 0, archive + 1);
                 const std::string member = join(parts, archive + 1, parts.size());
                 auto &members = sMembers[key];
-                const auto [it, inserted] = members.try_emplace(member, Source{file, modId});
+                const auto [it, inserted] = members.try_emplace(member, Source{file, modId, order});
                 if (!inserted)
                     LOG_WARN("mod {}: override of {}/{} is shadowed by mod {}", modId, key, member, it->second.modId);
                 return;
             }
 
             const std::string key = join(parts, 0, parts.size());
-            const auto [it, inserted] = sFiles.try_emplace(key, Source{file, modId});
+            const auto [it, inserted] = sFiles.try_emplace(key, Source{file, modId, order});
             if (!inserted)
                 LOG_WARN("mod {}: override of {} is shadowed by mod {}", modId, key, it->second.modId);
         }
 
-        void scanMod(const registry::Record &record) {
+        void scanMod(const registry::Record &record, int order) {
             const fs::path root = record.dir / "assets" / "overrides";
             std::error_code ec;
             if (!fs::is_directory(root, ec))
@@ -181,7 +188,7 @@ namespace cr::mod::overrides {
                 std::error_code typeEc;
                 if (!it->is_regular_file(typeEc))
                     continue;
-                addOverride(it->path().lexically_relative(root), it->path(), record.info.id);
+                addOverride(it->path().lexically_relative(root), it->path(), record.info.id, order);
             }
         }
 
@@ -190,11 +197,12 @@ namespace cr::mod::overrides {
             sMembers.clear();
             sBuilt.clear();
             for (const auto &[key, path, modId]: api::AssetsOverrideManager::instance().snapshot())
-                addOverride(fs::path(key), fs::path(path), modId);
+                addOverride(fs::path(key), fs::path(path), modId, 0);
+            int order = 0;
             for (const registry::Record &record: registry::snapshot()) {
                 if (!record.info.enabled || !record.loaded)
                     continue;
-                scanMod(record);
+                scanMod(record, ++order);
             }
             sStale.store(false, std::memory_order_release);
 
@@ -406,6 +414,29 @@ namespace cr::mod::overrides {
             return fs::path(std::u8string(full.begin(), full.end()));
         }
 
+        std::vector<Member> membersOf(const std::string &key) {
+            std::vector<Member> members;
+            if (const auto archive = sMembers.find(key); archive != sMembers.end()) {
+                for (const auto &[name, source]: archive->second)
+                    members.push_back({name, &source});
+            }
+            if (!key.ends_with(".arc"))
+                return members;
+
+            const auto whole = sFiles.find(key);
+            const std::string folder = key.substr(0, key.size() - 4) + "/";
+            for (auto it = sFiles.lower_bound(folder); it != sFiles.end() && it->first.starts_with(folder); ++it) {
+                const auto &[path, source] = *it;
+                if (whole != sFiles.end() && whole->second.modId == source.modId)
+                    continue;
+                std::error_code ec;
+                if (fs::is_regular_file(diskPath(path), ec))
+                    continue;
+                members.push_back({path.substr(folder.size()), &source, true});
+            }
+            return members;
+        }
+
         Bytes buildFile(const std::string &key, const Source &source) {
             std::vector<std::uint8_t> bytes;
             if (!readFile(source.path, bytes)) {
@@ -418,7 +449,7 @@ namespace cr::mod::overrides {
         }
 
         Bytes buildArchive(std::string_view gamePath, const std::string &key,
-                           const std::map<std::string, Source> &members,
+                           const std::vector<Member> &members,
                            const Source *whole) {
             std::vector<std::uint8_t> base;
             fs::path basePath;
@@ -450,8 +481,10 @@ namespace cr::mod::overrides {
                                                ? std::string()
                                                : lowerAscii(archive->nodes[0].name) + "/";
             std::size_t applied = 0;
+            std::unordered_map<std::size_t, int> appliedOrder;
 
-            for (const auto &[member, source]: members) {
+            for (const auto &[member, memberSource, loose]: members) {
+                const Source &source = *memberSource;
                 auto found = index.find(member);
                 if (found == index.end() && !rootPrefix.empty() && member.starts_with(rootPrefix))
                     found = index.find(member.substr(rootPrefix.size()));
@@ -459,6 +492,10 @@ namespace cr::mod::overrides {
                     LOG_WARN("mod {}: {} has no member {}, override ignored", source.modId, key, member);
                     continue;
                 }
+
+                const auto earlier = appliedOrder.find(found->second);
+                if (loose && earlier != appliedOrder.end() && earlier->second <= source.order)
+                    continue;
 
                 std::vector<std::uint8_t> data;
                 if (!readFile(source.path, data)) {
@@ -477,6 +514,7 @@ namespace cr::mod::overrides {
                 entry.dataSize = static_cast<std::uint32_t>(entry.data.size());
                 entry.typeFlags &= static_cast<std::uint8_t>(~(kEntryCompressed | kEntryYaz0));
                 mods.insert(source.modId);
+                appliedOrder[found->second] = source.order;
                 ++applied;
             }
 
@@ -506,8 +544,8 @@ namespace cr::mod::overrides {
 
         const std::string key = gameKey(gamePath);
         const auto file = sFiles.find(key);
-        const auto members = sMembers.find(key);
-        if (file == sFiles.end() && members == sMembers.end())
+        const std::vector<Member> members = membersOf(key);
+        if (file == sFiles.end() && members.empty())
             return {};
 
         if (const auto built = sBuilt.find(key); built != sBuilt.end() && current(built->second.stamps))
@@ -515,14 +553,12 @@ namespace cr::mod::overrides {
 
         Built built;
         built.stamps.push_back(stampOf(file != sFiles.end() ? file->second.path : diskPath(gamePath)));
-        if (members != sMembers.end()) {
-            for (const auto &[member, source]: members->second)
-                built.stamps.push_back(stampOf(source.path));
-        }
+        for (const Member &member: members)
+            built.stamps.push_back(stampOf(member.source->path));
 
         try {
-            if (members != sMembers.end())
-                built.bytes = buildArchive(gamePath, key, members->second,
+            if (!members.empty())
+                built.bytes = buildArchive(gamePath, key, members,
                                            file != sFiles.end() ? &file->second : nullptr);
             else
                 built.bytes = buildFile(key, file->second);

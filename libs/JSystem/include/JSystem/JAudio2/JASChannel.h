@@ -6,6 +6,9 @@
 #include "JSystem/JAudio2/JASOscillator.h"
 #include "JSystem/JAudio2/JASSoundParams.h"
 #include "JSystem/JAudio2/JASWaveInfo.h"
+#if PLATFORM_PC
+#include <memory>
+#endif
 #include <dolphin/os.h>
 
 class JASDSPChannel;
@@ -175,6 +178,9 @@ public:
         uintptr_t mOscillatorSomething;
         uintptr_t field_0x104;
     };
+#if PLATFORM_PC
+    std::shared_ptr<const void> mSampleOwner;
+#endif
 
     static OSMessageQueue sBankDisposeMsgQ;
     static OSMessage sBankDisposeMsg[16];
