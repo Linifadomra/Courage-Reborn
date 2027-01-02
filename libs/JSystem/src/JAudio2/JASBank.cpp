@@ -6,6 +6,24 @@
 #include "JSystem/JAudio2/JASBasicWaveBank.h"
 #include "JSystem/JAudio2/JASChannel.h"
 
+#if PLATFORM_PC
+#include "JSystem/JAudio2/JAUSectionHeap.h"
+#include "cr/mod/waves.hpp"
+
+static cr::mod::waves::WavePtr findReplacement(const JASWaveBank* waveBank, u32 waveId) {
+    JAUSectionHeap* sectionHeap = JASGlobalInstance<JAUSectionHeap>::getInstance();
+    if (!sectionHeap) {
+        return nullptr;
+    }
+    for (u32 bank = 0; bank < cr::mod::waves::kBankCount; bank++) {
+        if (sectionHeap->getWaveBankTable().getWaveBank(bank) == waveBank) {
+            return cr::mod::waves::find(bank, waveId);
+        }
+    }
+    return nullptr;
+}
+#endif
+
 // NONMATCHING JASPoolAllocObject_MultiThreaded<_> locations
 JASChannel* JASBank::noteOn(JASBank const* param_0, int param_1, u8 param_2, u8 param_3, u16 param_4,
                          void (*param_5)(u32, JASChannel*, JASDsp::TChannel*, void*),
@@ -36,6 +54,16 @@ JASChannel* JASBank::noteOn(JASBank const* param_0, int param_1, u8 param_2, u8 
     if (!wavePtr) {
         return NULL;
     }
+#if PLATFORM_PC
+    const cr::mod::waves::WavePtr replacement = findReplacement(waveBank, stack_60.field_0x1a);
+    JASWaveInfo replacementInfo;
+    if (replacement) {
+        replacementInfo = replacement->info;
+        replacementInfo.field_0x20 = waveInfo->field_0x20;
+        waveInfo = &replacementInfo;
+        wavePtr = (intptr_t)replacement->samples.data();
+    }
+#endif
 
     JASChannel* channel = JKR_NEW JASChannel(param_5, param_6);
     if (!channel) {
@@ -44,6 +72,9 @@ JASChannel* JASBank::noteOn(JASBank const* param_0, int param_1, u8 param_2, u8 
     channel->setPriority(param_4);
     channel->field_0xdc.mWaveInfo = *waveInfo;
     channel->mWaveAramAddress = wavePtr;
+#if PLATFORM_PC
+    channel->mSampleOwner = replacement;
+#endif
     channel->field_0xdc.mChannelType = stack_60.field_0x1c;
     channel->setBankDisposeID(param_0);
     channel->setInitPitch(stack_60.mPitch * (waveInfo->mSampleRate / JASDriver::getDacRate()));

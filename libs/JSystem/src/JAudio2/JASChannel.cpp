@@ -247,6 +247,9 @@ s32 JASChannel::initialUpdateDSPChannel(JASDsp::TChannel* i_channel) {
 
     switch (field_0xdc.mChannelType) {
     case 0:
+#if PLATFORM_PC
+        mDspCh->mSampleOwner = mSampleOwner;
+#endif
         i_channel->setWaveInfo(field_0xdc.mWaveInfo, mWaveAramAddress, mSkipSamples);
         break;
     case 2:

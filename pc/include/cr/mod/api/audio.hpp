@@ -2,6 +2,7 @@
 #define CR_MOD_API_AUDIO_HPP
 
 #include "cr/mod/module.hpp"
+#include "cr/mod/waves.hpp"
 
 #include <cstdint>
 #include <string_view>
@@ -19,6 +20,8 @@ public:
     void setVolume(int handle, float volume);
     bool isPlaying(int handle) const;
     void stopAll();
+    int replaceWave(const char *bank, double id, const char *file, waves::Options options);
+    bool removeWave(int handle);
     void releaseMod(std::string_view modId);
     void shutdown();
     void onModUnload(std::string_view modId) override { releaseMod(modId); }

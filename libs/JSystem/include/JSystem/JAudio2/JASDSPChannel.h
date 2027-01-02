@@ -2,6 +2,9 @@
 #define JASDSPCHANNEL_H
 
 #include "JSystem/JAudio2/JASDSPInterface.h"
+#if PLATFORM_PC
+#include <memory>
+#endif
 
 /**
  * @ingroup jsystem-jaudio
@@ -76,6 +79,9 @@ struct JASDSPChannel {
     /* 0x10 */ Callback mCallback;
     /* 0x14 */ void* mCallbackData;
     /* 0x18 */ JASDsp::TChannel* mChannel;
+#if PLATFORM_PC
+    std::shared_ptr<const void> mSampleOwner;
+#endif
 };  // Size: 0x1C
 
 #endif /* JASDSPCHANNEL_H */

@@ -147,7 +147,7 @@ static bool pcDspGetWaveByteCount(const JASDsp::TChannel* channel, size_t* outBy
     u64 bytes = 0;
     if (bytesPerBlock == 9 && channel->mSamplesPerBlock == 16) {
         bytes = ((totalWaveSamples + 15) / 16) * 9;
-    } else if (bytesPerBlock == 2) {
+    } else if (bytesPerBlock == 16) {
         bytes = totalWaveSamples * 2;
     } else if (bytesPerBlock == 1) {
         bytes = totalWaveSamples;
@@ -471,7 +471,7 @@ static void mixChannelADPCM(JASDsp::TChannel* channel, const JASDsp::TChannel* s
 
     if (totalWaveSamples == 0 || pitch == 0) return;
 
-    if (bytesPerBlock != 9 && bytesPerBlock != 2 && bytesPerBlock != 1) {
+    if (bytesPerBlock != 9 && bytesPerBlock != 16 && bytesPerBlock != 1) {
         pcDspDeactivateVoice(channel, voice, false);
         return;
     }
@@ -634,7 +634,7 @@ static void mixChannelADPCM(JASDsp::TChannel* channel, const JASDsp::TChannel* s
                     idx = (s64)loopStart + (idx - (s64)totalWaveSamples);
                     if (idx >= (s64)totalWaveSamples) return fallback;
                 }
-                if (bytesPerBlock == 2) {
+                if (bytesPerBlock == 16) {
                     const u8* ptr = waveData + idx * 2;
                     return (s16)((ptr[0] << 8) | ptr[1]);
                 }
